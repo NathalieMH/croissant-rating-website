@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lookbook – Bureau International des Croissants</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(vendor/fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:400;src:url(vendor/fonts/inter-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Inter;font-weight:500;src:url(vendor/fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Serif Display";src:url(vendor/fonts/dm-serif-display-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Serif Display";src:url(vendor/fonts/dm-serif-display-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-024F,U+1E00-1EFF}
+:root{--navy:#1E2A44;--red:#B3261E;--muted:#6B7280;--rule:#E5E5E5;--gray:#8A8F99}
+*{box-sizing:border-box}
+body{margin:0;background:#EEF0F3;font-family:Inter,system-ui,sans-serif;color:var(--navy)}
+.intro{max-width:1300px;margin:0 auto;padding:28px 24px 8px}
+.intro h1{font-family:"DM Serif Display";font-weight:400;font-size:30px;margin:0}
+.intro p{color:var(--muted);font-size:14px;margin:6px 0 0;max-width:760px;line-height:1.5}
+.wall{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:24px}
+.screen{width:390px}
+.cap{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px 4px}
+.phone{background:#fff;border-radius:28px;border:1px solid #cfd3da;overflow:hidden;min-height:780px}
+.rule{height:4px;background:var(--red)}
+.serif{font-family:"DM Serif Display";font-weight:400}
+.k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sm{font-size:12px;color:var(--muted)}
+.hdr{display:flex;align-items:center;gap:9px;padding:12px 16px 8px}
+.hdr .t{flex:1;font-family:"DM Serif Display";font-size:16px;line-height:1.1}
+.lang{font-size:12px}.lang b{font-weight:500}.lang span{color:var(--gray)}
+.seg{display:flex;margin:6px 16px 8px;border:1px solid var(--navy);font-size:13px}
+.seg div{flex:1;text-align:center;padding:7px}.seg .on{background:var(--navy);color:#fff}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;padding:10px;border:1px solid var(--navy);color:var(--navy)}
+.btn.pri{background:var(--navy);color:#fff}
+.orn{display:flex;align-items:center;gap:8px;margin:18px 0 8px}.orn i{flex:1;height:1px;background:var(--navy);opacity:.6}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+.rn{width:20px;font-family:"DM Serif Display";font-size:15px;color:var(--gray)}
+.nm{font-family:"DM Serif Display";font-size:17px;line-height:1.15}
+.gd{font-family:"DM Serif Display";font-size:22px;color:var(--red);min-width:32px;text-align:right}
+.sel{flex:1;border:1px solid var(--navy);padding:7px;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+.chip{border:1px solid var(--navy);padding:6px 0;width:44px;text-align:center;font-family:"DM Serif Display";font-size:16px}
+.chip.on{background:var(--navy);color:#fff}
+.field{border:1px solid var(--navy);padding:11px 12px;font-size:15px;display:flex;align-items:center;gap:8px}
+.sug{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #eee}
+.tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--navy);padding:2px 5px}
+.gg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.gb{border:1px solid #cfd3da;height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.gb .n{font-family:"DM Serif Display";font-size:17px;color:var(--red)}
+.gb.on{border:2px solid var(--navy);background:#F4F5F8}
+.ico{display:inline-flex}
+.ico svg{display:block}
+</style>
+</head>
+<body>
+<div class="intro"><p style="float:right;margin:0;font-size:13px"><a href="lookbook.html" style="color:var(--navy)">English</a> · <a href="lookbook.html?lang=de" style="color:var(--navy)">Deutsch</a></p>
+<h1>Bureau International des Croissants: lookbook</h1>
+<p>The approved visual direction. Every screen is a phone mockup (390 px wide). All names, notes and numbers are invented sample data. Basemaps here are drawn from Natural Earth outlines to stand in for the real light OpenStreetMap tiles; the Google preview in the logging flow is shown as a placeholder box.</p>
+</div>
+<div class="wall">
+
+<section class="screen" id="s-brand"><p class="cap">1 · Brand and icon system</p>
+<div class="phone"><div class="rule"></div><div style="padding:18px">
+<div style="display:flex;gap:12px;align-items:center"><span class="ico" data-i="seal" data-s="56"></span><div><div class="serif" style="font-size:24px;line-height:1.1">Bureau International des Croissants</div><div class="sm" style="margin-top:4px">The world's only official croissant authority</div></div></div>
+<p class="k" style="margin:22px 0 8px">Colors</p>
+<div style="display:flex;gap:6px;font-size:11px">
+<div style="flex:1;background:#1E2A44;color:#fff;padding:36px 6px 6px">Navy<br>#1E2A44</div><div style="flex:1;background:#B3261E;color:#fff;padding:36px 6px 6px">Red<br>#B3261E</div><div style="flex:1;border:1px solid #ddd;padding:36px 6px 6px;color:var(--muted)">Paper<br>#FFFFFF</div><div style="flex:1;background:#8A8F99;color:#fff;padding:36px 6px 6px">Gray<br>#8A8F99</div></div>
+<p class="sm" style="margin:6px 0 0">Red means verdict. Nothing else is red.</p>
+<p class="k" style="margin:22px 0 8px">Type</p>
+<div style="display:flex;align-items:baseline;gap:14px"><span class="serif" style="font-size:44px">Aa</span><div><div class="serif" style="font-size:18px">DM Serif Display</div><div class="sm">Places, headlines, grades</div></div></div>
+<div style="display:flex;align-items:baseline;gap:14px"><span style="font-size:38px;font-weight:500">Aa</span><div><div style="font-size:16px;font-weight:500">Inter</div><div class="sm">Everything else</div></div></div>
+<p class="k" style="margin:22px 0 8px">Croissant icons</p>
+<div style="display:flex;justify-content:space-between;text-align:center;font-size:11px;color:var(--muted)">
+<div><span class="ico" data-i="croissant-line" data-s="48"></span><br>Line<br>default</div><div><span class="ico" data-i="croissant-solid" data-s="48"></span><br>Solid<br>pins, selected</div><div><span class="ico" data-i="croissant-engraved" data-s="48"></span><br>Engraved<br>large only</div><div><span class="ico" data-i="seal" data-s="48"></span><br>Seal<br>logo, favicon</div></div>
+<p class="k" style="margin:22px 0 8px">Grade marks</p>
+<div style="display:flex;justify-content:space-between;text-align:center">
+<div><span class="ico" data-i="grade-1plus" data-s="46" data-c="#B3261E"></span><div class="gd" style="text-align:center">1+</div></div>
+<div><span class="ico" data-i="grade-1" data-s="46" data-c="#B3261E"></span><div class="gd" style="text-align:center">1</div></div>
+<div><span class="ico" data-i="grade-1minus" data-s="46" data-c="#B3261E"></span><div class="gd" style="text-align:center">1−</div></div>
+<div><span class="ico" data-i="grade-2" data-s="46" data-c="#B3261E"></span><div class="gd" style="text-align:center">2±</div></div>
+<div><span class="ico" data-i="grade-3" data-s="46" data-c="#1E2A44"></span><div class="gd" style="text-align:center;color:var(--navy)">3±</div></div>
+<div><span class="ico" data-i="grade-4" data-s="46" data-c="#8A8F99"></span><div class="gd" style="text-align:center;color:var(--gray)">4±</div></div><div style="padding-top:20px"><div class="gd" style="color:var(--gray);text-align:center;white-space:nowrap">5–6</div></div></div>
+<p class="k" style="margin:22px 0 8px">Map pins</p>
+<div style="display:flex;justify-content:space-around;align-items:flex-end;text-align:center;font-size:11px;color:var(--muted)">
+<div><span class="pin" data-g="1+" data-s="1.12"></span><br>1+</div><div><span class="pin" data-g="1" data-s="1.12"></span><br>1</div><div><span class="pin" data-g="1-" data-s="1.12"></span><br>1−</div><div><span class="pin" data-g="2" data-s="1.12"></span><br>2</div><div><span class="pin" data-g="3" data-s="1.12"></span><br>3</div><div><span class="pin" data-g="4" data-s="0.88"></span><br>4</div><div><span class="pin" data-g="5" data-s="0.88"></span><br><span style="white-space:nowrap">5–6</span></div></div>
+<p class="k" style="margin:22px 0 8px">Ornament</p>
+<div class="orn" style="margin:0"><i></i><span class="ico" data-i="croissant-line" data-s="18"></span><i></i></div>
+</div></div></section>
+
+<section class="screen" id="s-map"><p class="cap">2 · Inspection map (everyone)</p>
+<div class="phone"><div class="rule"></div>
+<div class="hdr"><span class="ico" data-i="seal" data-s="30"></span><div class="t">Bureau International des Croissants</div><div class="lang"><b>EN</b> <span>| DE</span></div></div>
+<div class="seg"><div class="on">Inspection map</div><div>Rankings</div></div>
+<div style="padding:0 16px 8px">
+<div style="display:flex;gap:6px;align-items:center">
+<div class="btn" style="padding:6px 9px;font-size:12px"><span class="ico" data-u="funnel" data-s="14"></span>Filter<span style="background:var(--navy);color:#fff;font-size:10px;padding:1px 6px;border-radius:999px">1</span></div>
+<div class="chip" style="width:34px;padding:4px 0;font-size:14px">1</div><div class="chip" style="width:34px;padding:4px 0;font-size:14px">2</div><div class="chip" style="width:34px;padding:4px 0;font-size:14px">3</div><div class="chip" style="width:34px;padding:4px 0;font-size:14px">4</div><div class="chip" style="width:34px;padding:4px 0;font-size:14px">5</div><div class="chip" style="width:34px;padding:4px 0;font-size:14px">6</div></div>
+<div style="display:flex;gap:6px;align-items:center;margin-top:7px"><span class="tag" style="display:inline-flex;gap:4px;align-items:center;font-size:12px;padding:3px 7px;text-transform:none;letter-spacing:0">Inspected in 2026<span class="ico" data-u="x" data-s="12"></span></span><span class="sm" style="font-size:11px">12 of 37 croissants shown</span></div>
+</div>
+<div id="map" style="background:#F6F7F9;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);position:relative"></div>
+<div style="display:flex;justify-content:space-between;padding:6px 16px" class="sm"><span>© OpenStreetMap contributors</span><span class="ico" data-u="locate" data-s="18"></span></div>
+<div style="margin:6px 16px 12px;border:1px solid #ddd;padding:12px">
+<div style="display:flex;gap:10px;align-items:center">
+<div style="width:62px;height:62px;background:#F3EEE4;display:flex;align-items:center;justify-content:center;flex:none;color:#9C8A6A"><span class="ico" data-i="croissant-engraved" data-s="40" data-c="#9C8A6A"></span></div>
+<div style="flex:1;min-width:0"><div class="nm">Kōji Bakery</div><div class="sm">Tokyo · Japan · 3 Nov 2026</div><div style="font-size:12px;margin-top:3px;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">"Shatters like a dropped chandelier."</div></div>
+<div style="text-align:center"><span class="ico" data-i="grade-1plus" data-s="42" data-c="#B3261E"></span><div class="gd" style="text-align:center;line-height:1">1+</div></div></div>
+<div style="display:flex;gap:8px;margin-top:10px"><div class="btn" style="flex:1">Full verdict</div><div class="btn pri" style="flex:1"><span class="ico" data-u="map-pin" data-s="15"></span>Open in Google Maps</div></div></div>
+<div style="display:flex;justify-content:flex-end;padding:0 16px 16px"><div class="btn pri" style="border-radius:999px;padding:10px 16px"><span class="ico" data-u="plus" data-s="15"></span>Log an inspection</div></div>
+<div class="sm" style="padding:0 16px 16px">The "Log an inspection" button is shown only to a logged-in inspector.</div>
+</div></section>
+
+<section class="screen" id="s-insp"><p class="cap">3 · Inspection page</p>
+<div class="phone"><div class="rule"></div>
+<div style="padding:12px 16px;font-size:13px;display:flex;gap:6px;align-items:center"><span class="ico" data-u="arrow-left" data-s="16"></span>Rankings</div>
+<div style="height:170px;background:#F3EEE4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#9C8A6A"><span class="ico" data-i="croissant-engraved" data-s="74" data-c="#9C8A6A"></span><span class="sm">Inspector's photo (max. one)</span></div>
+<div style="padding:16px">
+<div class="k">Inspection No. 0042 · 3 Nov 2026</div>
+<div class="serif" style="font-size:30px;line-height:1.1;margin-top:6px">Kōji Bakery</div>
+<div class="sm" style="margin-top:3px">2-14-5 Jingumae, Shibuya · Tokyo · Japan · Asia</div>
+<div style="display:flex;align-items:center;gap:14px;margin:16px 0;padding:12px 0;border-top:1px solid var(--navy);border-bottom:1px solid var(--navy);position:relative">
+<span class="ico" data-i="grade-1plus" data-s="76" data-c="#B3261E"></span>
+<div><div class="k">Official verdict</div><div class="serif" style="font-size:46px;color:var(--red);line-height:1">1+</div><div style="font-size:13px">excellent plus</div></div>
+<div style="position:absolute;right:0;top:14px;border:1.5px solid var(--red);color:var(--red);font-size:9.5px;letter-spacing:.12em;padding:4px 7px;transform:rotate(-8deg);text-align:center;line-height:1.3">BIC<br>INSPECTED</div></div>
+<div class="k">Inspector's remarks</div>
+<div class="serif" style="font-size:18px;line-height:1.4;margin:6px 0 16px">"Shatters like a dropped chandelier. The honeycomb is architectural. Butter is audible. No notes."</div>
+<div class="btn pri"><span class="ico" data-u="map-pin" data-s="15"></span>Open in Google Maps</div>
+<div class="k" style="margin-top:20px">Inspection history</div>
+<div style="padding:8px 0;border-bottom:1px solid #eee"><div style="display:flex;justify-content:space-between;font-size:13px"><span>No. 0017 · 2 Mar 2025</span><span class="serif" style="font-size:16px;color:var(--red)">1−</span></div><div class="sm" style="font-style:italic;margin-top:2px">"Superb, slightly underbaked at the tips."</div><div class="sm" style="margin-top:4px;text-decoration:underline">Remove from history (inspector only)</div></div>
+<div class="orn"><i></i><span class="ico" data-i="croissant-line" data-s="16"></span><i></i></div>
+<div class="sm" style="text-align:center">Inspected by Alexander Hager<br>Chief Croissant Inspector</div>
+</div></div></section>
+
+<section class="screen" id="s-rank"><p class="cap">4 · Rankings</p>
+<div class="phone"><div class="rule"></div>
+<div class="hdr"><span class="ico" data-i="seal" data-s="30"></span><div class="t">Bureau International des Croissants</div><div class="lang"><b>EN</b> <span>| DE</span></div></div>
+<div class="seg"><div>Inspection map</div><div class="on">Rankings</div></div>
+<div style="padding:4px 16px 16px">
+<div class="sm" style="margin-bottom:10px">12 of 37 croissants shown · Filter: inspected in 2026</div>
+<div style="display:flex;gap:8px">
+<div class="btn" style="flex:1;justify-content:flex-start;padding:8px 10px"><span class="ico" data-u="funnel" data-s="15"></span>Filter<span style="margin-left:auto;background:var(--navy);color:#fff;font-size:11px;padding:1px 7px;border-radius:999px">1</span></div>
+<div class="sel" style="flex:1.3"><span style="display:flex;gap:6px;align-items:center"><span class="ico" data-u="arrow-up-narrow-wide" data-s="14"></span>Best grade first</span><span class="ico" data-u="chevron-down" data-s="14"></span></div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+<span class="tag" style="display:inline-flex;gap:4px;align-items:center;font-size:12px;padding:3px 7px;text-transform:none;letter-spacing:0">Inspected in 2026<span class="ico" data-u="x" data-s="12"></span></span>
+<span class="sm" style="text-decoration:underline;font-size:11px;align-self:center">Clear all</span></div>
+<div style="display:flex;gap:6px;align-items:center;margin-top:10px"><span class="sm" style="margin-right:4px;min-width:44px">Grade</span><div class="chip">1</div><div class="chip">2</div><div class="chip">3</div><div class="chip">4</div><div class="chip">5</div><div class="chip">6</div></div>
+<div style="margin-top:8px">
+<div class="row"><span class="rn">1</span><span class="ico" data-i="grade-1plus" data-s="36" data-c="#B3261E"></span><div style="flex:1"><div class="nm">Kōji Bakery</div><div class="sm">Tokyo · Japan</div></div><span class="gd">1+</span></div>
+<div class="row"><span class="rn">2</span><span class="ico" data-i="grade-1" data-s="36" data-c="#B3261E"></span><div style="flex:1"><div class="nm">Maison Feuilleté</div><div class="sm">Paris · France</div></div><span class="gd">1</span></div>
+<div class="row"><span class="rn">3</span><span class="ico" data-i="grade-1minus" data-s="36" data-c="#B3261E"></span><div style="flex:1"><div class="nm">Laminated</div><div class="sm">New York · United States</div></div><span class="gd">1−</span></div>
+<div class="row"><span class="rn">4</span><span class="ico" data-i="grade-2" data-s="36" data-c="#B3261E"></span><div style="flex:1"><div class="nm">Bäckerei Morgenrot</div><div class="sm">Düsseldorf · Germany</div></div><span class="gd">2+</span></div>
+<div class="row"><span class="rn">5</span><span class="ico" data-i="grade-2" data-s="36" data-c="#B3261E"></span><div style="flex:1"><div class="nm">Café Zuckerl</div><div class="sm">Vienna · Austria</div></div><span class="gd">2−</span></div>
+</div>
+<p class="sm" style="margin:16px 0 6px">The filter panel, opened:</p>
+<div style="border:1px solid var(--navy);padding:12px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span class="serif" style="font-size:18px">Filter</span><span class="ico" data-u="x" data-s="18"></span></div>
+<p class="k" style="margin:12px 0 6px">Location</p>
+<div style="display:flex;flex-direction:column;gap:6px"><div class="sel"><span>All continents</span><span class="ico" data-u="chevron-down" data-s="14"></span></div><div class="sel"><span>All countries</span><span class="ico" data-u="chevron-down" data-s="14"></span></div><div class="sel"><span>All cities</span><span class="ico" data-u="chevron-down" data-s="14"></span></div></div>
+<p class="k" style="margin:14px 0 6px">Inspected in</p>
+<div style="display:flex;gap:6px"><div class="sel"><span>2026</span><span class="ico" data-u="chevron-down" data-s="14"></span></div><div class="sel"><span>All months</span><span class="ico" data-u="chevron-down" data-s="14"></span></div></div>
+<p class="k" style="margin:14px 0 6px">More</p>
+<div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+<label style="display:flex;gap:8px;align-items:center"><span style="width:16px;height:16px;border:1px solid var(--navy)"></span>With photo only</label>
+<label style="display:flex;gap:8px;align-items:center"><span style="width:16px;height:16px;border:1px solid var(--navy)"></span>Inspected more than once</label></div>
+<div style="display:flex;gap:8px;margin-top:14px"><div class="btn" style="flex:1">Clear all</div><div class="btn pri" style="flex:1.6">Show 12 places</div></div></div>
+<p class="sm" style="margin:16px 0 6px">The sort menu, opened:</p>
+<div style="border:1px solid var(--navy);font-size:13px">
+<div class="sug" style="justify-content:space-between"><span style="display:flex;gap:10px;align-items:center"><span class="ico" data-u="arrow-up-narrow-wide" data-s="15"></span>Best grade first (default)</span><span class="ico" data-u="check" data-s="15"></span></div>
+<div class="sug"><span class="ico" data-u="arrow-down-wide-narrow" data-s="15"></span><span>Worst grade first</span></div>
+<div class="sug"><span class="ico" data-u="arrow-down-a-z" data-s="15"></span><span>Name A–Z</span></div>
+<div class="sug" style="border:none"><span class="ico" data-u="arrow-up-z-a" data-s="15"></span><span>Name Z–A</span></div></div>
+<p class="sm" style="margin:14px 0 6px">With the "3" or "4" chip on, rows look like these; a 5 or 6 looks like the last row:</p>
+<div class="row"><span class="rn">6</span><span class="ico" data-i="grade-3" data-s="36" data-c="#1E2A44"></span><div style="flex:1"><div class="nm">Bageriet Nord</div><div class="sm">Copenhagen · Denmark</div></div><span class="gd" style="color:var(--navy)">3</span></div>
+<div class="row"><span class="rn">19</span><span class="ico" data-i="grade-4" data-s="36" data-c="#8A8F99"></span><div style="flex:1"><div class="nm">Café am Markt</div><div class="sm">Mainz · Germany</div></div><span class="gd" style="color:var(--gray)">4</span></div>
+<div class="row" style="border:none"><span class="rn">23</span><span style="width:36px"></span><div style="flex:1"><div class="nm" style="color:var(--gray)">Gate B12 kiosk</div><div class="sm">Frankfurt · Germany</div></div><span class="gd" style="color:var(--gray)">5</span></div>
+</div></div></section>
+
+<section class="screen" id="s-log1"><p class="cap">5 · Log an inspection: find the bakery</p>
+<div class="phone"><div class="rule"></div>
+<div style="display:flex;align-items:center;padding:12px 16px"><div class="serif" style="flex:1;font-size:22px">Log an inspection</div><span class="ico" data-u="x" data-s="20"></span></div>
+<div style="padding:0 16px">
+<div class="k" style="margin-bottom:6px">Which bakery?</div>
+<div class="field"><span class="ico" data-u="search" data-s="17"></span><span>Kōji</span><span style="width:1px;height:18px;background:var(--navy)"></span></div>
+<div style="border:1px solid #ddd;border-top:none">
+<div class="sug"><div style="flex:1"><div class="nm" style="font-size:16px">Kōji Bakery</div><div class="sm">2-14-5 Jingumae, Shibuya, Tokyo</div></div><div style="text-align:right"><div style="font-size:13px">80 m</div><span class="tag">Nearby</span></div></div>
+<div class="sug"><div style="flex:1"><div class="nm" style="font-size:16px">Kōji Bakery Ginza</div><div class="sm">Ginza, Chūō, Tokyo</div></div><div style="font-size:13px">4.1 km</div></div>
+<div class="sug" style="border:none"><div style="flex:1"><div class="nm" style="font-size:16px">Kojiya Café</div><div class="sm">Meguro, Tokyo</div></div><div style="font-size:13px">3.3 km</div></div>
+<div class="sm" style="text-align:right;padding:4px 10px 6px;font-size:11px">Google attribution as required</div></div>
+<p class="k" style="margin:22px 0 6px">After tapping a suggestion</p>
+<div style="border:1px solid var(--navy);padding:12px">
+<div class="sm" style="margin-bottom:4px">Name (from OpenStreetMap · editable)</div>
+<div class="field" style="padding:8px 10px"><span class="serif" style="font-size:18px">Kōji Bakery</span></div>
+<div class="sm" style="margin-top:8px">2-14-5 Jingumae, Shibuya, Tokyo · Japan</div>
+<div style="font-size:14px;margin-top:4px">You are <b style="font-weight:500">80 m</b> away</div>
+<div style="height:120px;margin-top:10px;background:#E9EDF2;border:1px dashed #b9c0cb;display:flex;align-items:center;justify-content:center;text-align:center" class="sm">Google Maps preview<br>(Embed API, loads in background,<br>never blocks saving)</div>
+<div class="sm" style="margin-top:8px;text-decoration:underline">Not this one? Search again</div>
+</div>
+<p class="sm" style="margin:14px 0 18px">This screen contains no OpenStreetMap map. Only the place ID is stored from Google.</p>
+</div></div></section>
+
+<section class="screen" id="s-log2"><p class="cap">6 · Log an inspection: verdict</p>
+<div class="phone"><div class="rule"></div>
+<div style="display:flex;align-items:center;padding:12px 16px"><div class="serif" style="flex:1;font-size:22px">Kōji Bakery</div><span class="ico" data-u="x" data-s="20"></span></div>
+<div style="padding:0 16px">
+<div class="k" style="margin-bottom:8px">Official verdict</div>
+<div class="gg" id="grid"></div>
+<div class="k" style="margin:18px 0 6px">Inspector's remarks (optional)</div>
+<div style="border:1px solid #cfd3da;padding:10px;min-height:64px" class="serif"><span style="font-size:16px">Shatters like a dropped chandelier.</span></div>
+<div style="display:flex;gap:8px;margin-top:12px"><div class="btn" style="flex:1"><span class="ico" data-u="camera" data-s="16"></span>Add photo (optional)</div></div>
+<div style="display:flex;align-items:center;gap:6px;margin-top:14px;font-size:13px"><span class="ico" data-u="calendar" data-s="15"></span>Today, 14 Dec 2026 · <span style="text-decoration:underline">change</span></div>
+<div class="btn pri" style="margin-top:16px;padding:13px;font-size:14px">File verdict</div>
+<p class="k" style="margin:22px 0 6px">If the bakery was inspected before</p>
+<div style="border:1px solid var(--navy);padding:14px">
+<div class="serif" style="font-size:18px">Kōji Bakery has already been inspected.</div>
+<div style="font-size:13px;margin-top:6px">Current verdict: <span class="serif" style="color:var(--red);font-size:16px">1−</span> (2 Mar 2025). File an updated verdict? Your previous verdict will be kept in the inspection history.</div>
+<div style="display:flex;gap:8px;margin-top:12px"><div class="btn" style="flex:1">Cancel</div><div class="btn pri" style="flex:1.6">File updated verdict</div></div></div>
+<div style="height:18px"></div>
+</div></div></section>
+
+</div>
+<script src="vendor/icons.js"></script>
+<script src="vendor/de.js"></script>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="vendor/countries-110m.js"></script>
+<script>
+const R="#B3261E",N="#1E2A44";
+if(new URLSearchParams(location.search).get("lang")==="de"){document.documentElement.lang="de";document.title="Lookbook – Bureau International des Croissants (Deutsch)";const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const ns=[];let n;while(n=w.nextNode())ns.push(n);ns.forEach(n=>{const v=n.nodeValue.trim();if(v&&DE[v]!==undefined)n.nodeValue=n.nodeValue.replace(v,DE[v])});}
+function svgSized(src,s){return src.replace(/width="\d+"/,`width="${s}"`).replace(/height="\d+"/,`height="${s}"`)}
+document.querySelectorAll("[data-i]").forEach(e=>{e.innerHTML=svgSized(BIC_ICONS[e.dataset.i],e.dataset.s);e.style.color=e.dataset.c||N});
+document.querySelectorAll("[data-u]").forEach(e=>{e.innerHTML=svgSized(UI_ICONS[e.dataset.u],e.dataset.s)});
+function rays(n,r1,r2,w,off,taper,alt){let s="";for(let i=0;i<n;i++){const a=(off+i*360/n)*Math.PI/180,c=Math.cos(a),si=Math.sin(a);const rr=(taper&&i%2)?alt:r2;if(taper){const ww=i%2?w*.7:w;s+=`<polygon fill="${R}" points="${12+r1*c-si*ww},${12+r1*si+c*ww} ${12+rr*c},${12+rr*si} ${12+r1*c+si*ww},${12+r1*si-c*ww}"/>`}else s+=`<line stroke="${R}" stroke-width="${w}" stroke-linecap="round" x1="${12+r1*c}" y1="${12+r1*si}" x2="${12+r2*c}" y2="${12+r2*si}"/>`}return s}
+function solidIn(col){return BIC_ICONS["croissant-solid"].replace(/<svg[^>]*>/,"").replace("</svg>","").replace(/currentColor/g,"#fff").replace('stroke="#fff" stroke-width="1.25"',`stroke="${col}" stroke-width="1.25"`)}
+function pinInner(g){if(g[0]==="4")return `<path fill="#8A8F99" d="M12 0C5.4 0 0 5.4 0 12C0 21 12 32 12 32S24 21 24 12C24 5.4 18.6 0 12 0Z"/><g transform="translate(4.6 4.4) scale(.62)">${solidIn("#8A8F99")}</g>`;if(/^[56]/.test(g))return `<path fill="#8A8F99" d="M12 0C5.4 0 0 5.4 0 12C0 21 12 32 12 32S24 21 24 12C24 5.4 18.6 0 12 0Z"/><circle cx="12" cy="12" r="3.6" fill="#fff"/>`;const col=g.startsWith("3")?N:R;let r="";
+if(g==="1+")r=rays(16,13.5,19.5,1.6,-90,1,16.8);else if(g==="1")r=rays(8,14,18,1.6,-90);else if(g==="1-")r=rays(8,14,16.5,1.3,-67.5);
+return r+`<path fill="${col}" d="M12 0C5.4 0 0 5.4 0 12C0 21 12 32 12 32S24 21 24 12C24 5.4 18.6 0 12 0Z"/><g transform="translate(4.6 4.4) scale(.62)">${solidIn(col)}</g>`}
+document.querySelectorAll(".pin").forEach(e=>{const s=+e.dataset.s;e.innerHTML=`<svg width="${44*s}" height="${44*s}" viewBox="-10 -10 44 44">${pinInner(e.dataset.g)}</svg>`});
+const grades=["1+","1","1-","2+","2","2-","3+","3","3-","4+","4","4-","5+","5","5-","6"];
+const mark=g=>g==="1+"?"grade-1plus":g==="1"?"grade-1":g==="1-"?"grade-1minus":g[0]==="2"?"grade-2":g[0]==="3"?"grade-3":g[0]==="4"?"grade-4":null;
+document.getElementById("grid").innerHTML=grades.map(g=>{const m=mark(g);const c=g[0]==="3"?N:g[0]==="4"?"#8A8F99":R;const col=+g[0]>=4?"#8A8F99":c;
+return `<div class="gb${g==="1+"?" on":""}">${m?`<span class="ico" style="color:${c}">${svgSized(BIC_ICONS[m],28)}</span>`:`<span style="height:28px"></span>`}<span class="n" style="color:${col}">${g.replace("-","−")}</span></div>`}).join("");
+const W=388,H=210;
+const svg=d3.select("#map").append("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("width","100%").style("display","block");
+const land=topojson.feature(WORLD,WORLD.objects.countries);land.features=land.features.filter(f=>f.properties.name!=="Antarctica");
+const proj=d3.geoNaturalEarth1().fitExtent([[6,8],[W-6,H-4]],land);const path=d3.geoPath(proj);
+svg.append("g").selectAll("path").data(land.features).join("path").attr("d",path).attr("fill","#E6E9EE").attr("stroke","#fff").attr("stroke-width",.5);
+const s=.68;
+[[-99.13,19.43,"4"],[18.42,-33.92,"5"]].forEach(([lo,la,gr])=>{const [x,y]=proj([lo,la]);const g=s*.75;svg.append("g").attr("transform",`translate(${x-12*g} ${y-32*g}) scale(${g})`).html(pinInner(gr))});
+[[144.96,-37.81,"3"],[-58.38,-34.6,"2"],[-73.57,45.5,"2"],[-74,40.71,"1-"],[103.82,1.35,"1"],[139.69,35.69,"1+"]].forEach(([lo,la,g])=>{const [x,y]=proj([lo,la]);svg.append("g").attr("transform",`translate(${x-12*s} ${y-32*s}) scale(${s})`).html(pinInner(g))});
+const [ex,ey]=proj([7,49]);
+svg.append("circle").attr("cx",ex).attr("cy",ey).attr("r",14).attr("fill","none").attr("stroke",R).attr("stroke-width",1.5);
+svg.append("circle").attr("cx",ex).attr("cy",ey).attr("r",11.5).attr("fill",N);
+svg.append("text").attr("x",ex).attr("y",ey+5).attr("text-anchor","middle").attr("fill","#fff").attr("style","font-family:'DM Serif Display';font-size:14px").text("5");
+document.body.dataset.ready="1";
+</script>
+</body>
+</html>

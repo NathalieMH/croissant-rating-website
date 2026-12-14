@@ -1,0 +1,162 @@
+// The inspection page: current verdict, remarks, history and inspector actions.
+import { h, append, confirmDialog, toast, clear } from '../dom.js';
+import { t, formatDate, countryName, continentName, gradeWord, number4 } from '../i18n.js';
+import { uiIcon, bicIcon } from '../icons.js';
+import { app, findPlace, inspectorOf, photoUrl, googleMapsUrl, adoptDoc } from '../data.js';
+import { ornament, gradeNumeral, gradeMarkWithLabel, quoted } from '../components.js';
+import { call } from '../api.js';
+import { reverseGeocode } from '../osm.js';
+import { errorMessage } from './errors.js';
+
+export function renderPlace(root, id, { backHref }) {
+  const d = t();
+  const place = findPlace(id);
+  if (!place || (place.draft && !app.inspector)) return renderNotFound(root);
+  const v = place.inspections[0];
+  const history = place.inspections.slice(1);
+  const inspector = inspectorOf(v.inspectorId);
+  const photo = photoUrl(place);
+
+  const page = h('article', { class: 'inspection' });
+  append(page,
+    h('a', { class: 'back-link', href: backHref }, uiIcon('arrow-left', 16), h('span', { text: backHref.includes('rankings') ? d.rankingsTab : d.mapTab })),
+    photo
+      ? h('button', { type: 'button', class: 'photo-btn', 'aria-label': d.enlargePhoto, onclick: () => enlarge(photo, place) },
+        h('img', { class: 'photo', src: photo, alt: d.photoAlt(place.name), loading: 'lazy' }))
+      : null,
+    h('div', { class: 'inspection-body' },
+      h('p', { class: 'kicker doc-line', 'data-testid': 'inspection-number', text: `${d.inspectionNo(number4(v.number))} · ${formatDate(v.date)}` }),
+      h('h1', { class: 'place-name serif', text: place.name }),
+      h('p', { class: 'muted small', text: [place.address, place.city, countryName(place.country), place.continent ? continentName(place.continent) : ''].filter(Boolean).join(' · ') }),
+      place.demo ? h('p', { class: 'tag tag-quiet', text: d.demoTag }) : null,
+      place.draft ? h('p', { class: 'tag tag-quiet', text: d.draftTag }) : null,
+      h('section', { class: 'verdict', 'aria-label': d.officialVerdict },
+        gradeMarkWithLabel(v.grade, 76),
+        h('div', {},
+          h('p', { class: 'kicker', text: d.officialVerdict }),
+          gradeNumeral(v.grade, 'verdict-grade'),
+          h('p', { class: 'grade-word', text: gradeWord(v.grade) })),
+        h('div', { class: 'stamp', role: 'img', 'aria-label': d.stampLabel }, h('span', { text: d.stampTop }), h('span', { text: d.stampBottom }))),
+      v.note ? [h('p', { class: 'kicker', text: d.remarks }), h('blockquote', { class: 'remarks serif', text: quoted(v.note) })] : null,
+      place.draft ? null : h('a', { class: 'btn btn-primary btn-block', href: googleMapsUrl(place), target: '_blank', rel: 'noopener', 'data-testid': 'gmaps' },
+        uiIcon('map-pin', 15), h('span', { text: d.openInGoogleMaps })),
+      history.length ? h('section', { class: 'history', 'aria-labelledby': 'hist-title' },
+        h('h2', { id: 'hist-title', class: 'kicker', text: d.history }),
+        h('ol', { class: 'history-list' }, history.map((i) => historyRow(place, i)))) : null,
+      ornament(16),
+      h('p', { class: 'byline muted small' }, h('span', { text: `${d.byline} ${inspector.name}` }), h('br'), h('span', { text: inspector.title })),
+      app.inspector ? inspectorActions(place) : null),
+  );
+  root.append(page);
+}
+
+function historyRow(place, i) {
+  const d = t();
+  return h('li', { class: 'history-row', 'data-testid': 'history-row' },
+    h('div', { class: 'history-head' },
+      h('span', { text: `${d.noShort(number4(i.number))} · ${formatDate(i.date)}` }),
+      gradeNumeral(i.grade, 'history-grade')),
+    i.note ? h('p', { class: 'muted small italic', text: quoted(i.note) }) : null,
+    app.inspector
+      ? h('button', { type: 'button', class: 'link small', 'data-testid': 'remove-history', text: d.removeFromHistory, onclick: () => removeHistory(place, i) })
+      : null);
+}
+
+async function removeHistory(place, i) {
+  const d = t();
+  const ok = await confirmDialog({ text: d.removeHistoryConfirm, note: d.gitNote, confirmLabel: d.removeButton, destructive: true });
+  if (!ok) return;
+  await mutate(() => call(`/api/places/${encodeURIComponent(place.id)}/inspections/${i.number}`, { method: 'DELETE' }), `#/place/${place.id}`);
+}
+
+async function removePlace(place) {
+  const d = t();
+  const ok = await confirmDialog({ text: d.deletePlaceConfirm(place.name), note: d.gitNote, confirmLabel: d.deleteButton, destructive: true });
+  if (!ok) return;
+  await mutate(() => call(`/api/places/${encodeURIComponent(place.id)}`, { method: 'DELETE' }), '#/map');
+}
+
+/** Runs a write, adopts the returned register, shows the result and navigates. */
+export async function mutate(fn, target) {
+  try {
+    const res = await fn();
+    adoptDoc(res.doc);
+    toast(t().publicUpdateNote);
+    if (location.hash === target) window.dispatchEvent(new HashChangeEvent('hashchange'));
+    else location.hash = target;
+    return res;
+  } catch (e) {
+    toast(errorMessage(e));
+    throw e;
+  }
+}
+
+function inspectorActions(place) {
+  const d = t();
+  const v = place.inspections[0];
+  return h('section', { class: 'inspector-actions', 'aria-label': d.inspectorActions },
+    place.draft ? pinPlacer(place) : null,
+    h('div', { class: 'quiet-actions' },
+      h('a', { class: 'link small', href: `#/log/${encodeURIComponent(place.id)}`, 'data-testid': 'update-verdict' }, uiIcon('plus', 14), h('span', { text: d.updateVerdict })),
+      h('a', { class: 'link small', href: `#/edit/${encodeURIComponent(place.id)}/${v.number}`, 'data-testid': 'edit-verdict' }, uiIcon('pencil', 14), h('span', { text: d.editVerdict })),
+      h('button', { type: 'button', class: 'link small', 'data-testid': 'delete-place', onclick: () => removePlace(place) }, uiIcon('trash-2', 14), h('span', { text: d.deletePlace }))));
+}
+
+/** OpenStreetMap map for placing a draft's pin. No Google content on this screen. */
+function pinPlacer(place) {
+  const d = t();
+  const el = h('div', { class: 'pin-map', 'data-testid': 'pin-map' });
+  const save = h('button', { type: 'button', class: 'btn btn-primary', disabled: true, text: d.savePin });
+  const box = h('div', { class: 'pin-placer' }, h('p', { class: 'kicker', text: d.placePin }), h('p', { class: 'small', text: d.placePinHelp }), el, save);
+  let chosen = null;
+  requestAnimationFrame(() => {
+    el.classList.add('muted-tiles');
+    const m = L.map(el).setView([place.lat ?? 48.85, place.lng ?? 2.35], place.lat ? 16 : 3);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(m);
+    let marker = null;
+    navigator.geolocation?.getCurrentPosition((p) => !chosen && m.setView([p.coords.latitude, p.coords.longitude], 16), () => {}, { timeout: 8000 });
+    m.on('click', (e) => {
+      chosen = e.latlng.wrap();
+      if (marker) marker.setLatLng(e.latlng);
+      else marker = L.circleMarker(e.latlng, { radius: 8, color: '#fff', weight: 2, fillColor: '#1E2A44', fillOpacity: 1 }).addTo(m);
+      save.disabled = false;
+    });
+  });
+  save.addEventListener('click', async () => {
+    save.disabled = true;
+    try {
+      const addr = await reverseGeocode(chosen.lat, chosen.lng);
+      await mutate(() => call(`/api/places/${encodeURIComponent(place.id)}`, { method: 'PATCH', body: { lat: chosen.lat, lng: chosen.lng, ...addr } }), `#/place/${place.id}`);
+    } catch (e) {
+      save.disabled = false;
+      toast(errorMessage(e));
+    }
+  });
+  return box;
+}
+
+function enlarge(src, place) {
+  const d = t();
+  const dlg = h('dialog', { class: 'lightbox', 'aria-label': d.photoAlt(place.name) },
+    h('button', { type: 'button', class: 'icon-btn lightbox-close', 'aria-label': d.close, onclick: () => { dlg.close(); dlg.remove(); } }, uiIcon('x', 20)),
+    h('img', { src, alt: d.photoAlt(place.name) }));
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg) {
+      dlg.close();
+      dlg.remove();
+    }
+  });
+  document.body.append(dlg);
+  dlg.showModal();
+}
+
+export function renderNotFound(root) {
+  const d = t();
+  clear(root).append(
+    h('section', { class: 'not-found' },
+      bicIcon('croissant-engraved', 96),
+      h('h1', { class: 'serif', text: d.notFoundTitle }),
+      h('p', { class: 'muted', text: d.notFoundText }),
+      h('a', { class: 'btn btn-primary', href: '#/map', text: d.toTheMap })),
+  );
+}

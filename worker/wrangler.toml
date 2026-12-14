@@ -1,0 +1,36 @@
+# Bureau gatekeeper. Public configuration only: secrets are set with `wrangler secret put` (see SECURITY.md).
+name = "bic-gatekeeper"
+main = "src/index.js"
+compatibility_date = "2025-12-01"
+workers_dev = true
+
+[vars]
+# The site's origin (scheme + host, no path) and its passkey relying-party ID (the host).
+SITE_ORIGIN = "https://OWNER.github.io"
+RP_ID = "OWNER.github.io"
+RP_NAME = "Bureau International des Croissants"
+# Full URL of the site, used for enrollment links.
+SITE_URL = "https://OWNER.github.io/REPO/"
+# The repository the Worker commits to, and its branch.
+GITHUB_REPO = "OWNER/REPO"
+GITHUB_BRANCH = "main"
+
+[[kv_namespaces]]
+binding = "BIC_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Workers Rate Limiting API (free). Keys: client IP for sign-in, inspector ID for writes and Google.
+[[ratelimits]]
+name = "AUTH_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "WRITE_LIMITER"
+namespace_id = "1002"
+simple = { limit = 20, period = 60 }
+
+[[ratelimits]]
+name = "GOOGLE_LIMITER"
+namespace_id = "1003"
+simple = { limit = 60, period = 60 }

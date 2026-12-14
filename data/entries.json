@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "inspectors": {
+    "alexander": { "name": "Alexander Hager", "title": "Chief Croissant Inspector" }
+  },
+  "places": [
+    {
+      "id": "boulangerie-exemple-demo-paris-d001",
+      "demo": true,
+      "name": "Boulangerie Exemple (Demo)",
+      "nameSource": "inspector",
+      "address": "Place de l'Exemple",
+      "city": "Paris",
+      "country": "FR",
+      "continent": "europe",
+      "lat": 48.8606,
+      "lng": 2.3376,
+      "inspections": [
+        { "number": 3, "date": "2026-11-03", "timeZone": "Europe/Paris", "grade": "1+", "note": "Demo entry. Shatters on contact; the honeycomb is architectural. No objections.", "inspectorId": "alexander", "createdAt": "2026-11-03T08:12:00.000Z" },
+        { "number": 1, "date": "2025-03-02", "timeZone": "Europe/Paris", "grade": "1-", "note": "Demo entry. Superb, slightly pale at the tips.", "inspectorId": "alexander", "createdAt": "2025-03-02T09:30:00.000Z" }
+      ]
+    },
+    {
+      "id": "kissaten-mihon-demo-tokyo-d002",
+      "demo": true,
+      "name": "Kissaten Mihon (Demo)",
+      "nameSource": "inspector",
+      "address": "Sample-dōri 1-2-3",
+      "city": "Tokyo",
+      "country": "JP",
+      "continent": "asia",
+      "lat": 35.6595,
+      "lng": 139.7005,
+      "inspections": [
+        { "number": 2, "date": "2026-04-18", "timeZone": "Asia/Tokyo", "grade": "2-", "note": "Demo entry. Respectable lamination, timid butter.", "inspectorId": "alexander", "createdAt": "2026-04-18T23:05:00.000Z" }
+      ]
+    },
+    {
+      "id": "sample-street-bakery-demo-new-york-d003",
+      "demo": true,
+      "name": "Sample Street Bakery (Demo)",
+      "nameSource": "inspector",
+      "address": "1 Sample Street",
+      "city": "New York",
+      "country": "US",
+      "continent": "north-america",
+      "lat": 40.7411,
+      "lng": -73.9897,
+      "inspections": [
+        { "number": 4, "date": "2026-12-01", "timeZone": "America/New_York", "grade": "4", "note": "Demo entry. Technically a croissant. The Bureau has seen worse, but not often.", "inspectorId": "alexander", "createdAt": "2026-12-01T14:40:00.000Z" }
+      ]
+    }
+  ]
+}
