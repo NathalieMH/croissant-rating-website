@@ -125,6 +125,19 @@ test.describe('language', () => {
   });
 });
 
+test.describe('narrow phone', () => {
+  test.use({ viewport: { width: 320, height: 640 }, locale: 'de-DE', hasTouch: true, isMobile: true });
+
+  for (const route of ['map', 'rankings', 'about', 'place/boulangerie-exemple-demo-paris-d001']) {
+    test(`no sideways scrolling on ${route}`, async ({ page }) => {
+      await stubSite(page);
+      await page.goto(`/#/${route}`);
+      await page.waitForTimeout(800);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    });
+  }
+});
+
 test.describe('mini map on a verdict', () => {
   test.use({ viewport: VIEWPORTS.iphone, locale: 'en-US' });
 

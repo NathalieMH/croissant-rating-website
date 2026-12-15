@@ -25,6 +25,8 @@
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+/* Outside the maps, sideways swipes do nothing, and quick taps never count as Safari's double-tap zoom. Vertical scrolling and pinch zoom stay. */
+html, body, dialog, .filter-panel, .facet-options, .pane-list, button, a, label, .maplibregl-ctrl { touch-action: pan-y pinch-zoom; overscroll-behavior-x: none; }
 body {
   margin: 0;
   background: var(--paper);
@@ -138,8 +140,8 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
   transition: background var(--fast), color var(--fast);
 }
 .chip.on { background: var(--navy); color: #fff; }
-.grade-chips.compact { flex-wrap: nowrap; gap: 5px; }
-.grade-chips.compact .chip { min-width: 38px; flex: 1 1 0; font-size: 15px; padding: 0; }
+.grade-chips.compact { flex-wrap: nowrap; gap: 5px; flex: 1; min-width: 0; }
+.grade-chips.compact .chip { min-width: 0; max-width: 44px; flex: 1 1 0; font-size: 15px; padding: 0; }
 .chip-label { font-size: 13px; min-width: 44px; }
 .active-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
 .tag {
@@ -393,7 +395,8 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 .prose ul, .prose ol { padding-left: 20px; }
 .seal-large { width: 160px; height: 160px; margin: 8px auto 4px; }
 /* Read down the columns: 1+ to 3−, then 4+ to 6. */
-.scale { list-style: none; padding: 0 !important; display: grid; grid-template: repeat(9, auto) / repeat(2, 1fr); grid-auto-flow: column; gap: 4px 16px; }
+.scale { list-style: none; padding: 0 !important; display: grid; grid-template: repeat(9, auto) / repeat(2, minmax(0, 1fr)); grid-auto-flow: column; gap: 4px 16px; }
+.scale li > :last-child { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .scale li { display: flex; align-items: center; gap: 10px; margin: 0 !important; }
 .scale .grade-num { font-size: 20px; min-width: 30px; }
 .scale .mark-none { width: 32px; height: 32px; }
