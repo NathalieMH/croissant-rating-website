@@ -114,9 +114,9 @@ test.describe.serial('inspector', () => {
     const state = await mockState();
     const place = state.entries.places.find((p) => p.id === placeId);
     expect(place.nameSource).toBe('osm');
-    expect(place.lat).toBeCloseTo(GPS.latitude, 4);
-    expect(place.lng).toBeCloseTo(GPS.longitude, 4);
-    expect(place.address).toBe('Jingumae 2-14-5');
+    // The bakery's own position and address, not those of the inspector standing nearby.
+    expect([place.lat, place.lng]).toEqual([35.6694, 139.707]);
+    expect(place.address).toBe('Omotesando 1');
     expect(place.country).toBe('JP');
     expect(place.continent).toBe('asia');
     expect(Object.keys(place).sort()).toEqual(['address', 'city', 'continent', 'country', 'id', 'inspections', 'lat', 'lng', 'name', 'nameSource', 'photo', 'photoVersion']);

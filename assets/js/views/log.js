@@ -19,8 +19,6 @@ const PENDING_KEY = 'bic.pending';
 const NEAR_M = 300;
 /** A coarser position than this (in metres) only guides the search: no distances, no pin. */
 const COARSE_M = 2000;
-/** His GPS replaces OpenStreetMap's position for the pin only when it is at least this accurate. */
-const PRECISE_M = 100;
 const SEARCH_TIMEOUT_MS = 4000;
 const DEBOUNCE_MS = 300;
 /** Waits before searching again: the free search service is sometimes busy for a moment. */
@@ -436,12 +434,12 @@ function keepAsPendingDraft() {
 
 async function pick(r) {
   mem.abort?.abort();
-  form.bakery = { source: 'osm', label: r.name, secondary: r.secondary, distanceMeters: r.distanceMeters, osm: { name: r.name, lat: r.lat, lng: r.lng } };
+  form.bakery = { source: 'osm', label: r.name, secondary: r.secondary, distanceMeters: r.distanceMeters, osm: { name: r.name, street: r.street, lat: r.lat, lng: r.lng } };
   form.name = r.name;
   form.nameSource = 'osm';
   form.nameConfirmed = true;
-  // His GPS when he stands within ~300 m of the bakery (more precise for the shop's door), else the OSM position.
-  form.coords = mem.gps && !(mem.gps.accuracy > PRECISE_M) && distanceMeters(mem.gps, r) <= NEAR_M ? { lat: mem.gps.lat, lng: mem.gps.lng } : { lat: r.lat, lng: r.lng };
+  // Always the bakery's own position: he may be filing from home or from the café next door.
+  form.coords = { lat: r.lat, lng: r.lng };
   if (await offerExisting()) return;
   renderBakery();
   saveForm();
@@ -672,6 +670,8 @@ async function submit() {
       const coords = form.coords;
       const neu = { name: form.name.trim(), nameSource: form.nameSource || 'inspector' };
       if (coords) Object.assign(neu, coords, await reverseGeocode(coords.lat, coords.lng));
+      // The bakery's own address in OpenStreetMap, not the nearest building's.
+      if (form.bakery.osm?.street) neu.address = form.bakery.osm.street;
       res = await call('/api/inspections', { method: 'POST', body: { ...base, place: { new: neu } } });
     }
     adoptDoc(res.doc);

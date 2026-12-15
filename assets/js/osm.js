@@ -17,6 +17,7 @@ function fromFeature(f) {
   const city = p.city || p.town || p.village || p.district || '';
   return {
     name: p.name,
+    street,
     secondary: [street || p.district, [p.postcode, city].filter(Boolean).join(' ')].filter(Boolean).join(', '),
     lat,
     lng,
