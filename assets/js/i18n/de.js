@@ -212,7 +212,7 @@ export default {
   conflictError: 'Das Register wurde zwischenzeitlich geändert. Bitte versuchen Sie es erneut.',
 
   footerAbout: 'Über das Bureau',
-  footerLegal: 'Impressum & Datenschutz',
+  footerLegal: 'Datenschutz',
 
   continents: {
     europe: 'Europa',
@@ -244,11 +244,8 @@ export default {
   },
 
   legal: {
-    title: 'Impressum & Datenschutz',
-    imprintTitle: 'Impressum',
-    imprintText: 'Dies ist eine private, nicht kommerzielle Hobby-Website.',
-    imprintPlaceholder: '[PLATZHALTER: Name, Anschrift und E-Mail-Adresse der verantwortlichen Person]',
-    privacyTitle: 'Datenschutz',
+    title: 'Datenschutz',
+    siteText: 'Dies ist eine nicht kommerzielle Hobby-Website, die von den USA aus betrieben wird. Sie enthält keine Werbung und erzielt keine Einnahmen.',
     privacyText: [
       'Diese Website setzt keine Tracking-Cookies und verwendet keine Analysewerkzeuge.',
       'Ihre Sprachwahl wird im lokalen Speicher Ihres Browsers abgelegt. Sie verlässt Ihr Gerät nicht.',
@@ -263,7 +260,5 @@ export default {
       'Nur für den Inspektor: Das Erfassungsformular nutzt OpenStreetMap (Photon, Nominatim), um Bäckereien und Adressen zu finden.',
       'Die Schaltfläche „In Google Maps öffnen“ führt zu Google Maps; dort gilt die Datenschutzerklärung von Google.',
     ],
-    contactTitle: 'Kontakt',
-    contactPlaceholder: '[PLATZHALTER: Kontakt-E-Mail]',
   },
 };

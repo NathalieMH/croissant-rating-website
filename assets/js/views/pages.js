@@ -30,12 +30,7 @@ export function renderLegal(root) {
   const l = t().legal;
   root.append(h('article', { class: 'prose narrow' },
     h('h1', { class: 'serif', text: l.title }),
-    h('h2', { class: 'serif', text: l.imprintTitle }),
-    h('p', { text: l.imprintText }),
-    h('p', { class: 'placeholder', text: l.imprintPlaceholder }),
-    h('h2', { class: 'serif', text: l.contactTitle }),
-    h('p', { class: 'placeholder', text: l.contactPlaceholder }),
-    h('h2', { class: 'serif', text: l.privacyTitle }),
+    h('p', { text: l.siteText }),
     l.privacyText.map((p) => h('p', { text: p })),
     h('h3', { class: 'kicker', text: l.thirdTitle }),
     h('ul', {}, l.third.map((p) => h('li', { text: p })))));

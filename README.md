@@ -144,7 +144,7 @@ For text inside `entries.json`, use `git filter-repo --replace-text`. Then ask G
 
 **Custom domain.** Passkeys are tied to the domain (`RP_ID`) for life. Moving the site to a custom domain means: update `SITE_ORIGIN`, `RP_ID` and `SITE_URL`, redeploy the Worker, and send new enrollment links so the inspector registers new passkeys.
 
-**Imprint.** The *Imprint & privacy* page contains placeholders. Fill them in, and check whether German imprint rules (§ 5 DDG) apply to a private, non-commercial site like this one; this README is not legal advice.
+**Imprint.** The site has none: it is non-commercial and run from the United States. Check again whether German imprint rules (§ 18 MStV, § 5 DDG) apply if it is ever run from Germany or earns money. This README is not legal advice.
 
 **Security.** Which secrets exist, where they live and how to rotate them: `SECURITY.md`. Design decisions: `DECISIONS.md`.
 
