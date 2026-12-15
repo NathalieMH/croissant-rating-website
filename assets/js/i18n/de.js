@@ -8,7 +8,7 @@ export default {
   viewSwitch: 'Ansicht',
   mapTab: 'Inspektionskarte',
   rankingsTab: 'Rangliste',
-  loading: 'Das Register wird aufgeschlagen …',
+  loading: 'Die Croissants sind noch im Ofen …',
   loadError: 'Das Register konnte nicht geladen werden. Bitte versuchen Sie es später erneut.',
 
   croissants: (n) => (n === 1 ? '1 Croissant' : `${n} Croissants`),

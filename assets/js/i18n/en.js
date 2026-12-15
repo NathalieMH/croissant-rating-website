@@ -8,7 +8,7 @@ export default {
   viewSwitch: 'View',
   mapTab: 'Inspection map',
   rankingsTab: 'Rankings',
-  loading: 'Consulting the register…',
+  loading: 'Loading buttery goodness…',
   loadError: 'The register could not be loaded. Please try again later.',
 
   croissants: (n) => (n === 1 ? '1 croissant' : `${n} croissants`),
