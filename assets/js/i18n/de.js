@@ -212,7 +212,7 @@ export default {
   conflictError: 'Das Register wurde zwischenzeitlich geändert. Bitte versuchen Sie es erneut.',
 
   footerAbout: 'Über das Bureau',
-  footerLegal: 'Datenschutz',
+  footerLegal: 'Datenschutz und Kontakt',
 
   continents: {
     europe: 'Europa',
@@ -244,7 +244,7 @@ export default {
   },
 
   legal: {
-    title: 'Datenschutz',
+    title: 'Datenschutz und Kontakt',
     siteText: 'Dies ist eine nicht kommerzielle Hobby-Website, die von den USA aus betrieben wird. Sie enthält keine Werbung und erzielt keine Einnahmen.',
     privacyText: [
       'Diese Website setzt keine Tracking-Cookies und verwendet keine Analysewerkzeuge.',
@@ -260,8 +260,8 @@ export default {
       'Nur für den Inspektor: Das Erfassungsformular nutzt OpenStreetMap (Photon, Nominatim), um Bäckereien und Adressen zu finden.',
       'Die Schaltfläche „In Google Maps öffnen“ führt zu Google Maps; dort gilt die Datenschutzerklärung von Google.',
     ],
-    correctionsTitle: 'Korrekturen',
-    correctionsText: 'Wünschen Sie eine Korrektur, schreiben Sie uns bitte auf GitHub. Dafür benötigen Sie ein GitHub-Konto.',
+    correctionsTitle: 'Kontakt',
+    correctionsText: 'Bei Fragen oder Korrekturwünschen schreiben Sie uns bitte auf GitHub. Dafür benötigen Sie ein GitHub-Konto. Ihre Nachricht ist dort öffentlich sichtbar.',
     correctionsLink: 'Zum Projekt auf GitHub',
   },
 };

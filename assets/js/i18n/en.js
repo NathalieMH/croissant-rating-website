@@ -211,7 +211,7 @@ export default {
   conflictError: 'The register changed in the meantime. Please try again.',
 
   footerAbout: 'About the Bureau',
-  footerLegal: 'Privacy',
+  footerLegal: 'Privacy and contact',
 
   continents: {
     europe: 'Europe',
@@ -243,7 +243,7 @@ export default {
   },
 
   legal: {
-    title: 'Privacy',
+    title: 'Privacy and contact',
     siteText: 'This is a non-commercial hobby website run from the United States. It carries no advertising and earns no money.',
     privacyText: [
       'This website sets no tracking cookies and uses no analytics.',
@@ -259,8 +259,8 @@ export default {
       'Only for the inspector: the logging form uses OpenStreetMap (Photon, Nominatim) to find bakeries and addresses.',
       'The “Open in Google Maps” button takes you to Google Maps, where Google’s privacy policy applies.',
     ],
-    correctionsTitle: 'Corrections',
-    correctionsText: 'To ask for a correction, please write to us on GitHub. You need a GitHub account for this.',
+    correctionsTitle: 'Contact',
+    correctionsText: 'For questions or corrections, please write to us on GitHub. You need a GitHub account for this. Your message will be public there.',
     correctionsLink: 'Go to the project on GitHub',
   },
 };

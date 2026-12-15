@@ -71,7 +71,7 @@ test.describe('viewer on iPhone', () => {
     await expect(page.locator('.scale li')).toHaveCount(16);
     await screenshot(page, 'iphone-about-en');
     await page.goto('/?lang=de#/legal');
-    await expect(page.locator('h1')).toHaveText('Datenschutz');
+    await expect(page.locator('h1')).toHaveText('Datenschutz und Kontakt');
     await expect(page.locator('main')).toContainText('OpenFreeMap');
     await screenshot(page, 'iphone-legal-de');
     errs.check();
