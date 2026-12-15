@@ -225,7 +225,7 @@ export default {
   about: {
     title: 'Über das Bureau',
     intro: [
-      'Das Bureau International des Croissants ist die weltweit einzige selbsternannte offizielle Croissant-Prüfstelle. Es prüft Croissants überall dort, wo sie angeboten werden, und hält seine Urteile in einem öffentlichen Register fest.',
+      'Das Bureau International des Croissants ist die einzige weltweit tätige, selbsternannte offizielle Croissant-Prüfstelle. Es prüft Croissants überall dort, wo sie angeboten werden, und hält seine Urteile in einem öffentlichen Register fest.',
       'Jede Inspektion erfolgt persönlich durch den Chief Croissant Inspector, unangekündigt und auf Kosten des Bureaus.',
     ],
     scaleTitle: 'Die Notenskala',
