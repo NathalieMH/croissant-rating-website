@@ -257,28 +257,6 @@
       ]
     },
     {
-      "id": "odd-fox-new-york-grea",
-      "name": "Odd Fox",
-      "nameSource": "osm",
-      "address": "Manhattan Avenue",
-      "city": "New York",
-      "lat": 40.732719,
-      "lng": -73.954516,
-      "country": "US",
-      "continent": "north-america",
-      "inspections": [
-        {
-          "number": 13,
-          "date": "2026-12-15",
-          "grade": "1-",
-          "inspectorId": "nathalie",
-          "createdAt": "2026-12-15T18:38:18.952Z",
-          "timeZone": "America/New_York",
-          "updatedAt": "2026-12-15T18:39:13.539Z"
-        }
-      ]
-    },
-    {
       "id": "little-armenia-cafe-new-york-iyvf",
       "name": "Little Armenia Cafe",
       "nameSource": "osm",
