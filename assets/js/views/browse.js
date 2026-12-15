@@ -7,7 +7,7 @@ import { applyFilters, sortPlaces, ranks, stats, anyFilterActive } from '../filt
 import { getFilters, getSort, subscribe, queryString } from '../store.js';
 import { app, visiblePlaces, mappablePlaces, thumbUrl, googleMapsUrl } from '../data.js';
 import { regionFrame } from '../framing.js';
-import { groupPlaces, splitZoom, zoomStep } from '../clusters.js';
+import { groupPlaces, zoomStep } from '../clusters.js';
 import { maplibregl, createMap, dotMarker, gradeMarker, STREET_ZOOM } from '../basemap.js';
 import { filterButton, gradeChips, activeFilterChips, sortSelect, gradeNumeral, gradeMarkWithLabel, quoted, placeLine } from '../components.js';
 import { pendingDraftsBanner } from './log.js';
@@ -200,6 +200,17 @@ function pinElement(place) {
   return marker;
 }
 
+/** Zooms in as far as it can with every one of these places still in view, clear of the buttons on the map. */
+function zoomToAll(places) {
+  const bounds = new maplibregl.LngLatBounds();
+  for (const p of places) bounds.extend([p.lng, p.lat]);
+  map.fitBounds(bounds, {
+    padding: { top: 60, left: 40, right: 70, bottom: 60 },
+    maxZoom: APART_ZOOM,
+    duration: prefersReducedMotion() ? 0 : 700,
+  });
+}
+
 function clusterMarker(places) {
   const el = document.createElement('div');
   el.className = 'cluster-icon';
@@ -213,7 +224,7 @@ function clusterMarker(places) {
   el.addEventListener('click', (e) => {
     e.stopPropagation();
     hideCard();
-    map.easeTo({ center: centre(places), zoom: splitZoom(places, map.getZoom(), APART_ZOOM), duration: prefersReducedMotion() ? 0 : 500 });
+    zoomToAll(places);
   });
   return new maplibregl.Marker({ element: el });
 }

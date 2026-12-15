@@ -43,7 +43,7 @@ Interface copy. Use these exact strings, and write any others in the same voice.
 | Name confirm button | Use this name | Diesen Namen übernehmen |
 | Entry heading | Inspection No. 0042 | Inspektion Nr. 0042 |
 | Verdict label | Official verdict | Offizielles Urteil |
-| Grade word example | excellent plus | sehr gut plus |
+| Grade word example | excellent plus | erstklassig |
 | Stamp | BIC · INSPECTED | BIC · GEPRÜFT |
 | Note label | Inspector's remarks | Anmerkungen des Inspektors |
 | Photo button | Add photo (optional) | Foto hinzufügen (optional) |
@@ -406,7 +406,7 @@ Subtle only: 150–200 ms fades and slides. The one exception is the "Verdict fi
   - Add a `SECURITY.md` listing which secrets exist, where each lives, and how to rotate each one.
 - **Accessibility:**
   - Semantic HTML, labelled form controls, visible focus states, AA contrast.
-  - Grade marks need `aria-label`s such as "Grade 1+, sehr gut plus", so the mark is never the only carrier of meaning.
+  - Grade marks need `aria-label`s such as "Note 1+, erstklassig", so the mark is never the only carrier of meaning.
   - Tap targets at least 44 px.
 - **Performance:** fast on a phone over hotel Wi-Fi. Lazy-load photos, use thumbnails in lists and map cards, and avoid heavy frameworks.
 

@@ -38,10 +38,3 @@ export function groupPlaces(places, zoom) {
     groups[best.i] = { places: [...a.places, ...b.places], x: (a.x * n + b.x * m) / (n + m), y: (a.y * n + b.y * m) / (n + m) };
   }
 }
-
-/** The zoom at which a group first comes apart, at most maxZoom. */
-export function splitZoom(places, zoom, maxZoom) {
-  let z = zoomStep(zoom) + STEP;
-  while (z < maxZoom && groupPlaces(places, z).length === 1) z += STEP;
-  return Math.min(z, maxZoom);
-}

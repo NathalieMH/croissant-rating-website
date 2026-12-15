@@ -93,7 +93,7 @@ test.describe('language', () => {
     await screenshot(page, 'iphone-rankings-de');
     await page.goto('/#/place/boulangerie-exemple-demo-paris-d001');
     await expect(page.getByTestId('inspection-number')).toHaveText('Inspektion Nr. 0003 · 3. Nov. 2026');
-    await expect(page.locator('.grade-word')).toHaveText('Note: sehr gut plus');
+    await expect(page.locator('.grade-word')).toHaveText('Note: erstklassig');
     await expect(page.locator('.stamp')).toHaveAttribute('aria-label', 'BIC · GEPRÜFT');
     await expect(page.locator('.remarks')).toHaveText(/^„.*“$/);
     await screenshot(page, 'iphone-inspection-de');
@@ -122,6 +122,31 @@ test.describe('language', () => {
     await page.goto('/#/about');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await ctx.close();
+  });
+});
+
+test.describe('circles on the map', () => {
+  test.use({ viewport: VIEWPORTS.iphone, locale: 'en-US' });
+
+  test('tapping a circle zooms in close, with all its places in view', async ({ page }) => {
+    const doc = JSON.parse(readFileSync('tests/fixtures/entries.json', 'utf8'));
+    const first = doc.places.find((p) => p.id === 'boulangerie-exemple-demo-paris-d001');
+    const spots = [[0, 0], [0.004, 0.003], [0.03, 0.05], [-0.02, 0.04]];
+    doc.places = spots.map(([lat, lng], i) => ({ ...first, id: `p${i}`, lat: first.lat + lat, lng: first.lng + lng, inspections: [{ ...first.inspections[0], number: i + 1 }] }));
+    doc.places.push({ ...first, id: 'far', lat: 40.7, lng: -74, inspections: [{ ...first.inspections[0], number: 9 }] });
+    await stubSite(page);
+    await page.route('**/data/entries.json*', (r) => r.fulfill({ json: doc }));
+    await page.goto('/#/map');
+    await page.locator('.cluster-icon').click();
+    await page.waitForTimeout(1500);
+    const { map, marks, total } = await page.evaluate(() => {
+      const m = document.querySelector('.map').getBoundingClientRect();
+      const inside = [...document.querySelectorAll('.pin, .cluster-icon')].map((e) => ({ r: e.getBoundingClientRect(), n: Number(e.textContent) || 1 }))
+        .filter(({ r }) => r.left >= m.left && r.right <= m.right && r.top >= m.top && r.bottom <= m.bottom);
+      return { map: m.width, marks: inside.map(({ r }) => r.left + r.width / 2), total: inside.reduce((sum, { n }) => sum + n, 0) };
+    });
+    expect(total).toBe(4);
+    expect(Math.max(...marks) - Math.min(...marks)).toBeGreaterThan(map / 2);
   });
 });
 

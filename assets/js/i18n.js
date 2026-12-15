@@ -75,9 +75,10 @@ export function continentName(key) {
   return t().continents[key] || key;
 }
 
-/** "excellent plus", "sehr gut", "gut minus". */
+/** "excellent plus", "sehr gut", "gut minus". A grade with a word of its own ("erstklassig") uses that. */
 export function gradeWord(g) {
   const d = t();
+  if (d.gradeWords[g]) return d.gradeWords[g];
   const word = d.gradeWords[gradeGroup(g)];
   if (g.endsWith('+')) return `${word} ${d.plus}`;
   if (g.endsWith('-')) return `${word} ${d.minus}`;
