@@ -697,7 +697,7 @@ async function submit() {
   }
 }
 
-/** The red "Verdict filed." rubber stamp. */
+/** The red "Verdict issued." rubber stamp. */
 function stamp() {
   const d = t();
   const el = h('div', { class: 'filed-overlay', role: 'status', 'data-testid': 'filed' }, h('div', { class: 'filed-stamp', text: d.verdictFiled }));

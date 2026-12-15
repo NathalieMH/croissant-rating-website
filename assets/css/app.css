@@ -350,7 +350,7 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 .date-input { min-height: 44px; border: 1px solid var(--navy); padding: 4px 8px; font-size: 16px; }
 .form-status { min-height: 20px; margin-top: 10px; }
 
-/* "Verdict filed." stamp */
+/* "Verdict issued." stamp */
 .filed-overlay { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .86); }
 .filed-stamp {
   border: 3px solid var(--red); color: var(--red); padding: 12px 22px;

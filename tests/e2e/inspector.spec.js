@@ -106,7 +106,7 @@ test.describe.serial('inspector', () => {
     await expect(page.locator('.log-date')).toContainText('Today,');
     await screenshot(page, 'iphone-log-verdict-en');
     await page.getByTestId('file-verdict').click();
-    await expect(page.getByTestId('filed')).toHaveText('Verdict filed.');
+    await expect(page.getByTestId('filed')).toHaveText('Verdict issued.');
     await expect(page).toHaveURL(/#\/place\//);
     await expect(page.locator('h1')).toHaveText('Kōji Bakery');
     placeId = decodeURIComponent(page.url().split('#/place/')[1]);
