@@ -222,7 +222,10 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 .cluster-top { box-shadow: 0 0 0 1.5px var(--red); }
 .map-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 2px #fff; }
 .maplibregl-map { font: 12px/1.4 var(--sans); background: #F6F7F9; }
-.maplibregl-cooperative-gesture-screen { background: rgba(30, 42, 68, .55); font: 17px/1.4 var(--sans); }
+/* Phones: steep swipes scroll the page past the map (see shareSwipes in browse.js). */
+@media (max-width: 767px) and (pointer: coarse) {
+  .map .maplibregl-canvas-container, .map .maplibregl-canvas-container .maplibregl-canvas { touch-action: pan-y !important; }
+}
 .maplibregl-ctrl-attrib { font-size: 11px; background: rgba(255, 255, 255, .85) !important; }
 .maplibregl-ctrl-attrib a { color: var(--navy); }
 .maplibregl-ctrl-group { border: 1px solid var(--rule); box-shadow: none !important; border-radius: 2px; }
@@ -283,6 +286,8 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 .pin-placer { margin-bottom: 16px; }
 .mini-map { height: 200px; margin: 18px 0 10px; border: 1px solid var(--rule); }
 /* Taps go through it to a neighbour it overlaps. */
+/* No hint over the map each time the page is scrolled past it. */
+.mini-map .maplibregl-cooperative-gesture-screen { display: none; }
 .mini-map .pin-main { z-index: 4 !important; pointer-events: none; }
 .pin-label { z-index: 5; pointer-events: none; }
 /* No box: like the map's own labels, a light halo keeps the text readable over streets. */

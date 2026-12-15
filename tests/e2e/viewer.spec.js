@@ -45,7 +45,7 @@ test.describe('viewer on iPhone', () => {
     await expect(page.getByTestId('inspection-number')).toHaveText('Inspection No. 0003 · 3 Nov 2026');
     await expect(page.locator('.verdict-grade')).toHaveText('1+');
     await expect(page.locator('.verdict-grade')).toHaveAttribute('aria-label', 'Grade 1+, excellent plus');
-    await expect(page.locator('.grade-word')).toHaveText('excellent plus');
+    await expect(page.locator('.grade-word')).toHaveText('Grade: excellent plus');
     await expect(page.locator('.stamp')).toHaveAttribute('aria-label', 'BIC · INSPECTED');
     await expect(page.locator('.history-grade')).toHaveText('1−');
     await expect(page.locator('.byline')).toContainText('Inspected by Alexander Hager');
@@ -93,7 +93,7 @@ test.describe('language', () => {
     await screenshot(page, 'iphone-rankings-de');
     await page.goto('/#/place/boulangerie-exemple-demo-paris-d001');
     await expect(page.getByTestId('inspection-number')).toHaveText('Inspektion Nr. 0003 · 3. Nov. 2026');
-    await expect(page.locator('.grade-word')).toHaveText('sehr gut plus');
+    await expect(page.locator('.grade-word')).toHaveText('Note: sehr gut plus');
     await expect(page.locator('.stamp')).toHaveAttribute('aria-label', 'BIC · GEPRÜFT');
     await expect(page.locator('.remarks')).toHaveText(/^„.*“$/);
     await screenshot(page, 'iphone-inspection-de');
@@ -144,31 +144,72 @@ test.describe('mini map on a verdict', () => {
 test.describe('map on a touch screen', () => {
   test.use({ viewport: VIEWPORTS.iphone, locale: 'en-US', hasTouch: true, isMobile: true });
 
-  test('one finger scrolls the page past the map, two fingers move the map', async ({ page }) => {
+  test('a vertical swipe scrolls the page, a sideways or diagonal one moves the map', async ({ page }) => {
     await stubSite(page);
-    await page.goto('/#/map');
+    await page.goto('/#/map?country=FR');
     await expect(page.locator('.pin').first()).toBeVisible();
+    await page.waitForTimeout(1000);
     const cdp = await page.context().newCDPSession(page);
     const box = await page.getByTestId('map').boundingBox();
-    const swipe = async (fingers) => {
-      const at = (y) => fingers.map((x, id) => ({ x, y, id }));
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(box.y + 300) });
-      for (let y = 285; y >= 120; y -= 15) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(box.y + y) });
+    const swipe = async (dx, dy) => {
+      const at = (f) => [{ x: 200 + dx * f, y: box.y + 280 + dy * f }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+      for (let f = 0.1; f <= 1.01; f += 0.1) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(f) });
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(900);
     };
-    const pinTop = () => page.locator('.pin').first().evaluate((e) => e.getBoundingClientRect().top - e.closest('.map').getBoundingClientRect().top);
-    const before = await pinTop();
-    await swipe([60]);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(40);
-    expect(Math.abs((await pinTop()) - before)).toBeLessThan(2);
+    const pin = () => page.locator('.pin').first().evaluate((e) => {
+      const p = e.getBoundingClientRect();
+      const m = e.closest('.map').getBoundingClientRect();
+      return { x: p.left - m.left, y: p.top - m.top, scrolled: window.scrollY };
+    });
+    const before = await pin();
+    await swipe(10, -160);
+    const scrolled = await pin();
+    expect(scrolled.scrolled).toBeGreaterThan(40);
+    expect(Math.abs(scrolled.y - before.y)).toBeLessThan(2);
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.getByRole('button', { name: 'Zoom in' }).click();
-    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await swipe(-90, 0);
+    const sideways = await pin();
+    expect(sideways.x).toBeLessThan(before.x - 40);
+    await swipe(80, -80);
+    const diagonal = await pin();
+    expect(diagonal.x).toBeGreaterThan(sideways.x + 40);
+    expect(diagonal.y).toBeLessThan(before.y - 40);
+    expect(diagonal.scrolled).toBe(0);
+  });
+
+  test('on the mini map one finger scrolls the page and two fingers move the map', async ({ page }) => {
+    await stubSite(page);
+    await page.goto('/#/place/boulangerie-exemple-demo-paris-d001');
+    const pin = page.locator('.pin-main');
+    await expect(pin).toBeVisible();
     await page.waitForTimeout(800);
-    const centred = await page.locator('.map-wrap').screenshot();
-    await swipe([60, 160]);
-    await page.waitForTimeout(800);
-    expect((await page.locator('.map-wrap').screenshot()).equals(centred)).toBe(false);
+    const cdp = await page.context().newCDPSession(page);
+    const swipe = async (xs, dx, dy) => {
+      const box = await page.getByTestId('mini-map').boundingBox();
+      const at = (f) => xs.map((x, id) => ({ x: x + dx * f, y: box.y + 150 + dy * f, id }));
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+      for (let f = 0.1; f <= 1.01; f += 0.1) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(f) });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(900);
+    };
+    const inMap = () => pin.evaluate((e) => {
+      const p = e.getBoundingClientRect();
+      const m = e.closest('.mini-map').getBoundingClientRect();
+      return { x: p.left - m.left, y: p.top - m.top };
+    });
+    await page.getByTestId('mini-map').evaluate((e) => e.scrollIntoView({ block: 'end' }));
+    const before = await inMap();
+    const top = await page.evaluate(() => window.scrollY);
+    await swipe([100], 0, -100);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(top + 40);
+    await swipe([100], 80, 0);
+    expect(await inMap()).toEqual(before);
+    await swipe([100, 180], 60, -50);
+    const moved = await inMap();
+    expect(moved.x).toBeGreaterThan(before.x + 25);
+    expect(moved.y).toBeLessThan(before.y - 20);
   });
 });
 

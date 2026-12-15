@@ -44,7 +44,7 @@ export function renderBrowse(root, view) {
   mapEl.setAttribute('aria-label', d.mapLabel);
   cardEl = h('div', { class: 'place-card', hidden: true, 'data-testid': 'place-card' });
   emptyEl = h('div', { class: 'map-empty', hidden: true, role: 'status', text: d.noMatches });
-  const locate = h('button', { type: 'button', class: 'icon-btn map-locate', 'aria-label': d.locateMe, title: d.locateMe, onclick: locateMe }, uiIcon('locate', 18));
+  const locate = h('button', { type: 'button', class: 'icon-btn map-locate', 'aria-label': d.locateMe, title: d.locateMe, onclick: locateMe }, uiIcon('navigation', 18));
   const logBtn = app.inspector
     ? h('a', { class: 'btn btn-primary btn-pill log-btn', href: '#/log', 'data-testid': 'log-button' }, uiIcon('plus', 15), h('span', { text: d.logInspection }))
     : null;
@@ -82,18 +82,44 @@ export function renderBrowse(root, view) {
   };
 
   setupMap();
-  shareTouch();
   update();
   unsubscribe = subscribe(update);
   // The map needs its final size after the view is laid out.
   requestAnimationFrame(() => map?.resize());
 }
 
-/** On phones the map fills most of the screen: one finger scrolls the page past it, two fingers move the map. */
-function shareTouch() {
-  if (!window.matchMedia('(max-width: 767px) and (pointer: coarse)').matches) return map.cooperativeGestures.disable();
-  map.cooperativeGestures.enable();
-  mapEl.querySelector('.maplibregl-mobile-message').textContent = t().twoFingers;
+/** A one-finger swipe at least this much steeper than it is wide scrolls the page; any other moves the map. */
+const STEEP = 1.7;
+/** Movement (px) before a swipe's direction is judged. */
+const SLOP = 6;
+
+/**
+ * On phones the map fills most of the screen, so the page must scroll past it. The CSS (touch-action) lets
+ * the browser scroll vertically; this keeps steep swipes from MapLibre, which would claim them.
+ */
+function shareSwipes() {
+  const onPhone = window.matchMedia('(max-width: 767px) and (pointer: coarse)');
+  let start = null;
+  let goesTo = null;
+  mapEl.addEventListener('touchstart', (e) => {
+    start = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    goesTo = onPhone.matches && start ? null : 'map';
+  }, { capture: true, passive: true });
+  mapEl.addEventListener('touchmove', (e) => {
+    if (!goesTo) {
+      const dx = Math.abs(e.touches[0].clientX - start.x);
+      const dy = Math.abs(e.touches[0].clientY - start.y);
+      if (Math.hypot(dx, dy) >= SLOP) {
+        goesTo = dy > STEEP * dx ? 'page' : 'map';
+        // Otherwise MapLibre, which never sees the swipe, would take two of them for a double tap.
+        if (goesTo === 'page') {
+          map.doubleClickZoom.disable();
+          map.doubleClickZoom.enable();
+        }
+      }
+    }
+    if (goesTo !== 'map') e.stopPropagation();
+  }, { capture: true, passive: true });
 }
 
 /** On phones the map fills the screen below the controls. */
@@ -109,7 +135,6 @@ function sizeMap() {
 }
 window.addEventListener('resize', () => {
   if (!mapEl?.isConnected) return;
-  shareTouch();
   sizeMap();
 });
 
@@ -149,6 +174,7 @@ const markers = new Map();
 function setupMap() {
   if (map) return;
   map = createMap(mapEl);
+  shareSwipes();
   // Without the country outlines (offline), countries can't be framed; everything else still is.
   fetch('data/country-bounds.json').then((r) => r.json()).catch(() => ({})).then((b) => {
     countryBounds = b;
@@ -297,7 +323,7 @@ function locateMe() {
       const ll = [pos.coords.longitude, pos.coords.latitude];
       if (youMarker) youMarker.setLngLat(ll);
       else youMarker = dotMarker(ll, map);
-      map.flyTo({ center: ll, zoom: STREET_ZOOM - 1, duration: prefersReducedMotion() ? 0 : 800 });
+      map.flyTo({ center: ll, zoom: STREET_ZOOM, duration: prefersReducedMotion() ? 0 : 800 });
     },
     () => toast(t().locateFailed),
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },

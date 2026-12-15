@@ -39,7 +39,7 @@ export function renderPlace(root, id, { backHref }) {
         h('div', {},
           h('p', { class: 'kicker', text: d.officialVerdict }),
           gradeNumeral(v.grade, 'verdict-grade'),
-          h('p', { class: 'grade-word', text: gradeWord(v.grade) })),
+          h('p', { class: 'grade-word', text: `${d.grade}: ${gradeWord(v.grade)}` })),
         h('div', { class: 'stamp', role: 'img', 'aria-label': d.stampLabel }, h('span', { text: d.stampTop }), h('span', { text: d.stampBottom }))),
       v.note ? [h('p', { class: 'kicker', text: d.remarks }), h('blockquote', { class: 'remarks serif', text: quoted(v.note) })] : null,
       place.draft ? null : locationMap(place),
@@ -63,13 +63,16 @@ function labelOffset(grade) {
   return { bottom: up, 'bottom-left': up, 'bottom-right': up, top: below, 'top-left': below, 'top-right': below, left: [14, -20], right: [-14, -20] };
 }
 
-/** A small map with the place's pin, and any neighbours in grey. It stays put under a swipe, so the page scrolls past it; the buttons zoom. */
+/** A small map with the place's pin, and any neighbours in grey. One finger scrolls the page past it; two fingers move and zoom it. */
 function locationMap(place) {
   const el = h('div', { class: 'mini-map', role: 'group', 'aria-label': place.name, 'data-testid': 'mini-map' });
   requestAnimationFrame(() => {
     if (!el.isConnected) return;
     miniMap = createMap(el, { center: [place.lng, place.lat], zoom: 15 });
-    for (const gesture of ['dragPan', 'scrollZoom', 'touchZoomRotate', 'doubleClickZoom', 'boxZoom', 'keyboard']) miniMap[gesture].disable();
+    miniMap.cooperativeGestures.enable();
+    miniMap.doubleClickZoom.disable();
+    // MapLibre would still zoom on a tap followed by a one-finger swipe.
+    el.addEventListener('touchmove', (e) => e.touches.length === 1 && e.stopPropagation(), { capture: true, passive: true });
     const pin = (p, options) => gradeMarker(p.inspections[0].grade, options).setLngLat([p.lng, p.lat]).addTo(miniMap).getElement();
     const label = new maplibregl.Popup({ closeButton: false, className: 'pin-label', maxWidth: '200px', padding: { top: 4, bottom: 22, left: 4, right: 4 } });
     for (const p of visiblePlaces()) {
