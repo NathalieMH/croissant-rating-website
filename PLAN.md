@@ -30,7 +30,7 @@ assets/js/
   osm.js                   Photon search, Nominatim reverse (1 req/s), OSM match
   photo.js                 Resize/re-encode to JPEG (+ thumbnail), HEIC fallback
   views/                   map, rankings, place, log, about, legal, inspector
-data/entries.json          3 demo places
+data/entries.json          8 demo places
 data/continents.json       ISO country → continent
 photos/                    <place-id>.jpg + <place-id>-thumb.jpg
 worker/

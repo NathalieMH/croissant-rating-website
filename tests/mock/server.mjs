@@ -17,7 +17,7 @@ function reset() {
     blobs.set(s, buf);
     return s;
   };
-  const files = new Map([['data/entries.json', put(readFileSync(new URL('data/entries.json', ROOT)))], ['index.html', put(Buffer.from('<!DOCTYPE html>'))]]);
+  const files = new Map([['data/entries.json', put(readFileSync(new URL('tests/fixtures/entries.json', ROOT)))], ['index.html', put(Buffer.from('<!DOCTYPE html>'))]]);
   const trees = new Map();
   const treeSha = sha(JSON.stringify([...files]));
   trees.set(treeSha, files);

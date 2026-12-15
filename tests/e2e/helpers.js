@@ -31,8 +31,9 @@ export async function useConfig(page, { workerUrl = 'http://localhost:8787' } = 
   }));
 }
 
-/** Empty OpenFreeMap tiles and glyphs, so tests never depend on (or load) the real tile server. */
-export async function stubTiles(page) {
+/** Fixture entries, and empty map tiles and glyphs, so tests never depend on the live data or the real tile server. */
+export async function stubSite(page) {
+  await page.route('**/data/entries.json*', (r) => r.fulfill({ path: 'tests/fixtures/entries.json' }));
   await page.route('https://tiles.openfreemap.org/**', (r) => {
     const url = r.request().url();
     if (url.endsWith('/planet')) {

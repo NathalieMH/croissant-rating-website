@@ -125,7 +125,7 @@ It prints a link that works once and expires after 24 hours. Send it to him; he 
 
 ## Running the site
 
-**Demo entries.** The site ships with three fake places marked `"demo": true`, so it isn't empty on the first day. Signed in, open **Inspector access** in the footer and tap **Remove demo entries**. One commit removes them.
+**Demo entries.** The site ships with eight fake places marked `"demo": true`, so it isn't empty on the first day. Signed in, open **Inspector access** in the footer and tap **Remove demo entries**. One commit removes them.
 
 **Freshness.** Visitors read the deployed `data/entries.json`; GitHub Pages redeploys about a minute after each commit. A signed-in inspector reads the latest data through the Worker, so his own changes show at once.
 

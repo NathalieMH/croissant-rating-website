@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validateDoc } from '../../assets/js/shared/model.js';
 
-const entries = JSON.parse(readFileSync(new URL('../../data/entries.json', import.meta.url)));
+const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
+const entries = read('../fixtures/entries.json');
 
-test('shipped entries.json is valid and has 3 demo places', () => {
-  const { doc, warnings } = validateDoc(entries);
+test('shipped entries.json is valid', () => {
+  const shipped = read('../../data/entries.json');
+  const { doc, warnings } = validateDoc(shipped);
   assert.deepEqual(warnings, []);
-  assert.equal(doc.places.length, 3);
-  assert.ok(doc.places.every((p) => p.demo));
+  assert.equal(doc.places.length, shipped.places.length);
 });
 
 test('a malformed place is skipped with a warning, the rest survive', () => {

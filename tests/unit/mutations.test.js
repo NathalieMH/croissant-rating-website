@@ -7,7 +7,7 @@ import {
 import { validateDoc } from '../../assets/js/shared/model.js';
 
 const continents = JSON.parse(readFileSync(new URL('../../data/continents.json', import.meta.url)));
-const base = validateDoc(JSON.parse(readFileSync(new URL('../../data/entries.json', import.meta.url)))).doc;
+const base = validateDoc(JSON.parse(readFileSync(new URL('../fixtures/entries.json', import.meta.url)))).doc;
 const ctx = {
   inspectorId: 'alexander',
   inspector: { name: 'Alexander Hager', title: 'Chief Croissant Inspector' },

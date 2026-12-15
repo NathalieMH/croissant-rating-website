@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { VIEWPORTS, watchErrors, stubTiles, screenshot } from './helpers.js';
+import { VIEWPORTS, watchErrors, stubSite, screenshot } from './helpers.js';
 
 test.describe('viewer on iPhone', () => {
   test.use({ viewport: VIEWPORTS.iphone, locale: 'en-US', deviceScaleFactor: 2 });
 
   test('opens on the map with styled pins and demo data, CSP active, no errors', async ({ page }) => {
     const errs = watchErrors(page);
-    await stubTiles(page);
+    await stubSite(page);
     await page.goto('/');
     await expect(page.locator('.seg a.on')).toHaveText('Inspection map');
     await expect(page.locator('.pin')).toHaveCount(3);
@@ -25,7 +25,7 @@ test.describe('viewer on iPhone', () => {
   });
 
   test('viewers see no write actions', async ({ page }) => {
-    await stubTiles(page);
+    await stubSite(page);
     await page.goto('/#/place/boulangerie-exemple-demo-paris-d001');
     await expect(page.locator('h1')).toHaveText('Boulangerie Exemple (Demo)');
     await expect(page.getByTestId('history-row')).toHaveCount(1);
@@ -39,7 +39,7 @@ test.describe('viewer on iPhone', () => {
 
   test('inspection page reads like an official document', async ({ page }) => {
     const errs = watchErrors(page);
-    await stubTiles(page);
+    await stubSite(page);
     await page.goto('/#/place/boulangerie-exemple-demo-paris-d001');
     await expect(page.getByTestId('inspection-number')).toHaveText('Inspection No. 0003 · 3 Nov 2026');
     await expect(page.locator('.verdict-grade')).toHaveText('1+');
@@ -82,7 +82,7 @@ test.describe('language', () => {
   test('German browser gets German', async ({ browser }) => {
     const ctx = await browser.newContext({ locale: 'de-DE', viewport: VIEWPORTS.iphone, deviceScaleFactor: 2 });
     const page = await ctx.newPage();
-    await stubTiles(page);
+    await stubSite(page);
     await page.goto('/#/rankings');
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
     await expect(page.locator('.seg a.on')).toHaveText('Rangliste');
@@ -101,7 +101,7 @@ test.describe('language', () => {
   test('English browser gets English; the toggle works and is remembered; ?lang wins', async ({ browser }) => {
     const ctx = await browser.newContext({ locale: 'en-US', viewport: VIEWPORTS.iphone });
     const page = await ctx.newPage();
-    await stubTiles(page);
+    await stubSite(page);
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await page.getByTestId('lang-toggle').click();
@@ -127,7 +127,7 @@ test.describe('rankings and filters', () => {
   test.use({ viewport: VIEWPORTS.iphone, locale: 'en-US' });
 
   test('default ranking, sort options, grade chips', async ({ page }) => {
-    await stubTiles(page);
+    await stubSite(page);
     await page.goto('/#/rankings');
     const names = () => page.locator('.row .name').allTextContents();
     expect(await names()).toEqual(['Boulangerie Exemple (Demo)', 'Kissaten Mihon (Demo)', 'Sample Street Bakery (Demo)']);
@@ -152,7 +152,7 @@ test.describe('rankings and filters', () => {
   });
 
   test('filter panel cascades and active chips can be removed', async ({ page }) => {
-    await stubTiles(page);
+    await stubSite(page);
     await page.goto('/#/rankings');
     await page.getByTestId('filter-button').first().click();
     const panel = page.getByTestId('filter-panel');
@@ -197,7 +197,7 @@ test.describe('rankings and filters', () => {
   });
 
   test('filters carry over between map and rankings, and survive a reload', async ({ page }) => {
-    await stubTiles(page);
+    await stubSite(page);
     await page.goto('/#/map');
     await page.locator('.map-controls .chip', { hasText: '1' }).click();
     await expect(page.locator('.pin')).toHaveCount(1);
@@ -213,7 +213,7 @@ test.describe('rankings and filters', () => {
   });
 
   test('deep link with filters and sort', async ({ page }) => {
-    await stubTiles(page);
+    await stubSite(page);
     await page.goto('/#/rankings?continent=europe&sort=za');
     await expect(page.locator('.row')).toHaveCount(1);
     await expect(page.locator('.list-controls .tag-filter')).toHaveText('Europe');
@@ -240,7 +240,7 @@ test.describe('map framing', () => {
 
   test('frames regions for place filters, and stays put for grade filters and manual panning', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await stubTiles(page);
+    await stubSite(page);
     await page.goto('/#/map');
     await expect(page.locator('.pin')).toHaveCount(3);
     expect(await pinsInside(page, 30)).toBe(true);
@@ -315,7 +315,7 @@ test.describe('screens on all viewports', () => {
         const ctx = await browser.newContext({ viewport: vp, locale: lang === 'de' ? 'de-DE' : 'en-US', deviceScaleFactor: 2 });
         const page = await ctx.newPage();
         const errs = watchErrors(page);
-        await stubTiles(page);
+        await stubSite(page);
         for (const [screen, hash] of [['map', '#/map'], ['rankings', '#/rankings'], ['inspection', '#/place/boulangerie-exemple-demo-paris-d001'], ['about', '#/about']]) {
           await page.goto(`/${hash}`);
           await page.waitForTimeout(400);

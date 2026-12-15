@@ -16,7 +16,7 @@
       "lat": 48.8606,
       "lng": 2.3376,
       "inspections": [
-        { "number": 3, "date": "2026-11-03", "timeZone": "Europe/Paris", "grade": "1+", "note": "Demo entry. Shatters on contact; the honeycomb is architectural. No objections.", "inspectorId": "alexander", "createdAt": "2026-11-03T08:12:00.000Z" },
+        { "number": 8, "date": "2026-11-03", "timeZone": "Europe/Paris", "grade": "1+", "note": "Demo entry. Shatters on contact; the honeycomb is architectural. No objections.", "inspectorId": "alexander", "createdAt": "2026-11-03T08:12:00.000Z" },
         { "number": 1, "date": "2025-03-02", "timeZone": "Europe/Paris", "grade": "1-", "note": "Demo entry. Superb, slightly pale at the tips.", "inspectorId": "alexander", "createdAt": "2025-03-02T09:30:00.000Z" }
       ]
     },
@@ -32,7 +32,7 @@
       "lat": 35.6595,
       "lng": 139.7005,
       "inspections": [
-        { "number": 2, "date": "2026-04-18", "timeZone": "Asia/Tokyo", "grade": "2-", "note": "Demo entry. Respectable lamination, timid butter.", "inspectorId": "alexander", "createdAt": "2026-04-18T23:05:00.000Z" }
+        { "number": 5, "date": "2026-04-18", "timeZone": "Asia/Tokyo", "grade": "2-", "note": "Demo entry. Respectable lamination, timid butter.", "inspectorId": "alexander", "createdAt": "2026-04-18T23:05:00.000Z" }
       ]
     },
     {
@@ -47,7 +47,83 @@
       "lat": 40.7411,
       "lng": -73.9897,
       "inspections": [
-        { "number": 4, "date": "2026-12-01", "timeZone": "America/New_York", "grade": "4", "note": "Demo entry. Technically a croissant. The Bureau has seen worse, but not often.", "inspectorId": "alexander", "createdAt": "2026-12-01T14:40:00.000Z" }
+        { "number": 10, "date": "2026-12-01", "timeZone": "America/New_York", "grade": "4", "note": "Demo entry. Technically a croissant. The Bureau has seen worse, but not often.", "inspectorId": "alexander", "createdAt": "2026-12-01T14:40:00.000Z" }
+      ]
+    },
+    {
+      "id": "maison-modele-demo-lyon-d004",
+      "demo": true,
+      "name": "Maison Modèle (Demo)",
+      "nameSource": "inspector",
+      "address": "1 rue du Modèle",
+      "city": "Lyon",
+      "country": "FR",
+      "continent": "europe",
+      "lat": 45.764,
+      "lng": 4.8357,
+      "inspections": [
+        { "number": 6, "date": "2026-06-14", "timeZone": "Europe/Paris", "grade": "1", "note": "Demo entry. Crisp, deep amber, properly buttered. The Bureau nodded.", "inspectorId": "alexander", "createdAt": "2026-06-14T09:00:00.000Z" }
+      ]
+    },
+    {
+      "id": "piekarnia-przyklad-demo-warsaw-d005",
+      "demo": true,
+      "name": "Piekarnia Przykład (Demo)",
+      "nameSource": "inspector",
+      "address": "ul. Przykładowa 1",
+      "city": "Warsaw",
+      "country": "PL",
+      "continent": "europe",
+      "lat": 52.2297,
+      "lng": 21.0122,
+      "inspections": [
+        { "number": 9, "date": "2026-11-21", "timeZone": "Europe/Warsaw", "grade": "3+", "note": "Demo entry. Much improved since the first visit. The crumb has found its purpose.", "inspectorId": "alexander", "createdAt": "2026-11-21T09:00:00.000Z" },
+        { "number": 3, "date": "2025-09-09", "timeZone": "Europe/Warsaw", "grade": "5+", "note": "Demo entry. Bread, shaped like a croissant.", "inspectorId": "alexander", "createdAt": "2025-09-09T09:00:00.000Z" }
+      ]
+    },
+    {
+      "id": "baeckerei-muster-demo-berlin-d006",
+      "demo": true,
+      "name": "Bäckerei Muster (Demo)",
+      "nameSource": "inspector",
+      "address": "Musterstraße 1",
+      "city": "Berlin",
+      "country": "DE",
+      "continent": "europe",
+      "lat": 52.52,
+      "lng": 13.405,
+      "inspections": [
+        { "number": 4, "date": "2025-12-06", "timeZone": "Europe/Berlin", "grade": "5", "note": "Demo entry. Soft where it should be crisp, and silent when broken.", "inspectorId": "alexander", "createdAt": "2025-12-06T09:00:00.000Z" }
+      ]
+    },
+    {
+      "id": "specimen-bakehouse-demo-melbourne-d007",
+      "demo": true,
+      "name": "Specimen Bakehouse (Demo)",
+      "nameSource": "inspector",
+      "address": "1 Specimen Lane",
+      "city": "Melbourne",
+      "country": "AU",
+      "continent": "oceania",
+      "lat": -37.8136,
+      "lng": 144.9631,
+      "inspections": [
+        { "number": 7, "date": "2026-08-02", "timeZone": "Australia/Melbourne", "grade": "2+", "note": "Demo entry. Excellent lift. A little too proud of its glaze.", "inspectorId": "alexander", "createdAt": "2026-08-02T09:00:00.000Z" }
+      ]
+    },
+    {
+      "id": "panaderia-ejemplo-demo-buenos-aires-d008",
+      "demo": true,
+      "name": "Panadería Ejemplo (Demo)",
+      "nameSource": "inspector",
+      "address": "Calle Ejemplo 1",
+      "city": "Buenos Aires",
+      "country": "AR",
+      "continent": "south-america",
+      "lat": -34.6037,
+      "lng": -58.3816,
+      "inspections": [
+        { "number": 2, "date": "2025-07-19", "timeZone": "America/Argentina/Buenos_Aires", "grade": "6", "note": "Demo entry. No layers were found. The search has been called off.", "inspectorId": "alexander", "createdAt": "2025-07-19T09:00:00.000Z" }
       ]
     }
   ]

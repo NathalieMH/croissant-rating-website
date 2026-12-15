@@ -1,6 +1,6 @@
 // Full inspector flows against the local Worker, a mocked GitHub and stubbed OpenStreetMap search.
 import { test, expect } from '@playwright/test';
-import { VIEWPORTS, MOCK, invites, mockState, resetMock, useConfig, stubTiles, stubOsm, photonFeature, addAuthenticator, screenshot, watchErrors, asNewClient } from './helpers.js';
+import { VIEWPORTS, MOCK, invites, mockState, resetMock, useConfig, stubSite, stubOsm, photonFeature, addAuthenticator, screenshot, watchErrors, asNewClient } from './helpers.js';
 
 const GPS = { latitude: 35.6696, longitude: 139.7072 }; // standing in Kōji Bakery
 const PHOTO = 'tests/fixtures/croissant-with-gps.jpg';
@@ -39,7 +39,7 @@ test.describe.serial('inspector', () => {
     const ctx = await browser.newContext({ viewport: VIEWPORTS.iphone, locale: 'en-US', geolocation: GPS, permissions: ['geolocation'], bypassCSP: true, deviceScaleFactor: 2 });
     page = await ctx.newPage();
     await useConfig(page);
-    await stubTiles(page);
+    await stubSite(page);
     await stubOsm(page, { photon: osm });
     auth = await addAuthenticator(page);
   });
