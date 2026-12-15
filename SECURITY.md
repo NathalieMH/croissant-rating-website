@@ -19,7 +19,7 @@ The repository and the website are public. Assume everyone can read every file h
 ## How the pieces protect each other
 
 - The Worker refuses every write without a valid, signed, unexpired session of a user with role `inspector`. Sessions can be revoked per user (generation counter).
-- Sign-in is a passkey (WebAuthn, verified with `@simplewebauthn/server`, user verification required). There is no password. Enrollment needs a one-time link that expires after 24 hours (only its hash is stored) or the recovery code.
+- Sign-in is a passkey (WebAuthn, verified with `@simplewebauthn/server`, user verification required). There is no password. Enrollment needs a one-time link that expires after 24 hours (or on a date set with `--until`; keep that window short, because whoever uses the link first becomes that inspector) (only its hash is stored) or the recovery code.
 - CORS allows only the site's origin; requests from other origins are refused. Sign-in and writes are rate-limited (Workers Rate Limiting API).
 - Every request is validated (grades, dates, note length, image type and size, body size) by the same code that validates `entries.json` on the site. Bodies are capped at 64 KB (2.6 MB with a photo).
 - The Worker never logs tokens, keys or request bodies.

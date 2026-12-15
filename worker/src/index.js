@@ -1,7 +1,7 @@
 // The Bureau gatekeeper: sign-in and saving to the repository.
 // Everyone except a signed-in inspector can only reach /health and the sign-in endpoints.
 import { HttpError, json, readJson, limit, clientIp, b64url, randomBytes } from './util.js';
-import { requireInspector, publicUser, revokeAll, enrollOptions, enrollVerify, loginOptions, loginVerify } from './auth.js';
+import { requireInspector, publicUser, revokeAll, inviteInfo, enrollOptions, enrollVerify, loginOptions, loginVerify } from './auth.js';
 import { readLatest, commitChange } from './github.js';
 import {
   fileInspection, editInspection, editPlace, removeHistoryEntry, deletePlace, removeDemoEntries, MutationError,
@@ -65,6 +65,7 @@ async function route(request, env) {
     const body = await readJson(request, SMALL_BODY);
     if (path === '/auth/login/options') return loginOptions(env);
     if (path === '/auth/login/verify') return loginVerify(env, body);
+    if (path === '/auth/enroll/invite') return inviteInfo(env, body);
     if (path === '/auth/enroll/options') return enrollOptions(env, body);
     if (path === '/auth/enroll/verify') return enrollVerify(env, body);
     throw new HttpError(404, 'not_found');

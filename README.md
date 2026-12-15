@@ -117,7 +117,7 @@ cd worker
 npm run invite -- alexander --name "Alexander Hager" --title "Chief Croissant Inspector"
 ```
 
-It prints a link that works once and expires after 24 hours. Send it to him; he follows the German guide below. The same command later creates links for extra devices.
+It prints a link that works once and expires after 24 hours. Add `--until 2026-12-28` to keep it valid through the end of that day, e.g. for a printed QR code. Send it to him; he follows the German guide below. The same command later creates links for extra devices.
 
 **More inspectors:** run `npm run invite -- <id> --name "…" --title "…"` for the new person. No code change is needed; their name and title are added to `data/entries.json` with their first verdict, and an Inspector filter appears automatically once there is more than one.
 
@@ -154,7 +154,7 @@ For text inside `entries.json`, use `git filter-repo --replace-text`. Then ask G
 
 ### 1. Face ID einrichten (einmalig)
 
-1. Öffnen Sie auf dem iPhone den Link, den Sie bekommen haben. Er funktioniert nur einmal und nur 24 Stunden lang.
+1. Öffnen Sie auf dem iPhone den Link, den Sie bekommen haben. Er funktioniert nur einmal und nur für begrenzte Zeit.
 2. Tippen Sie auf **„Passkey erstellen“** und bestätigen Sie mit Face ID.
 3. Fertig. Ein Passwort gibt es nicht. Über den iCloud-Schlüsselbund steht der Passkey auch auf Ihrem iPad und Mac zur Verfügung.
 

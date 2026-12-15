@@ -1,10 +1,13 @@
 // Inspector access: passkey sign-in, enrollment by invite link, recovery code.
 import { h, clear, confirmDialog, toast } from '../dom.js';
-import { t } from '../i18n.js';
+import { t, getLanguage, setLanguage } from '../i18n.js';
 import { bicIcon } from '../icons.js';
 import { call, setSession, clearSession, workerConfigured } from '../api.js';
 import { app, loadInspector, loadLatest, loadPublic, adoptDoc } from '../data.js';
 import { errorMessage } from './errors.js';
+
+/** The Chief Croissant Inspector, welcomed as the Bureau's only one. */
+const SOLE_INSPECTOR = 'alexander';
 
 let webauthnLoader = null;
 function webauthn() {
@@ -124,7 +127,7 @@ async function register(body, status, root) {
   else location.hash = '#/map';
 }
 
-export function renderEnroll(root, token) {
+export async function renderEnroll(root, token) {
   const d = t();
   if (!workerConfigured()) return shell(root, d.enrollTitle, h('p', { class: 'muted', text: d.workerMissing }));
   const status = h('p', { class: 'form-status small', role: 'status' });
@@ -134,12 +137,27 @@ export function renderEnroll(root, token) {
     status.textContent = '';
     try {
       await register({ invite: token }, status, root);
+      setLanguage(getLanguage(), { remember: true });
     } catch (e) {
       status.textContent = e && e.code === 'invalid_invite' ? d.inviteInvalid : passkeyError(e);
       btn.disabled = false;
     }
   });
-  shell(root, d.enrollTitle, h('p', { text: d.enrollText }), btn, status);
+  const setUp = () => [h('p', { class: 'muted', text: d.enrollText }), btn, status];
+  let user;
+  try {
+    ({ user } = await call('/auth/enroll/invite', { method: 'POST', body: { invite: token }, auth: false }));
+  } catch (e) {
+    if (e.code === 'invalid_invite') return shell(root, d.enrollTitle, h('p', { 'data-testid': 'invite-invalid', text: d.inviteInvalid }));
+    return shell(root, d.enrollTitle, setUp());
+  }
+  shell(root, d.welcomeInspector(user.name),
+    h('p', { class: 'kicker', text: d.onboardingKicker }),
+    h('p', { 'data-testid': 'welcome', text: user.id === SOLE_INSPECTOR ? d.welcomeSole : d.welcomeGeneral }),
+    h('div', { class: 'agenda' },
+      h('h2', { class: 'kicker', text: d.agendaTitle }),
+      h('ol', {}, d.agenda.map((step) => h('li', { text: step })))),
+    setUp());
 }
 
 export function renderRecover(root) {

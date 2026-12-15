@@ -111,17 +111,28 @@ async function takeChallenge(env, id, type) {
   return data;
 }
 
+/** The KV key and user of a valid invite token. */
+async function readInvite(env, token) {
+  if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{20,100}$/.test(token)) throw new HttpError(400, 'invalid_invite');
+  const inviteKey = `invite:${await sha256Hex(token)}`;
+  const invite = await env.BIC_KV.get(inviteKey, 'json');
+  const user = invite && (await getUser(env, invite.userId));
+  if (!user || user.role !== 'inspector') throw new HttpError(400, 'invalid_invite');
+  return { inviteKey, user };
+}
+
+/** Who an invite is for, to greet them by name. Does not use the invite up. */
+export async function inviteInfo(env, body) {
+  return { user: publicUser((await readInvite(env, body.invite)).user) };
+}
+
 /** Enrollment starts with a one-time invite token or with the user's recovery code. */
 export async function enrollOptions(env, body) {
   let user;
   let via;
   let inviteKey;
   if (typeof body.invite === 'string') {
-    if (!/^[A-Za-z0-9_-]{20,100}$/.test(body.invite)) throw new HttpError(400, 'invalid_invite');
-    inviteKey = `invite:${await sha256Hex(body.invite)}`;
-    const invite = await env.BIC_KV.get(inviteKey, 'json');
-    if (!invite) throw new HttpError(400, 'invalid_invite');
-    user = await getUser(env, invite.userId);
+    ({ inviteKey, user } = await readInvite(env, body.invite));
     via = 'invite';
   } else {
     user = await getUser(env, body.userId);
@@ -129,7 +140,7 @@ export async function enrollOptions(env, body) {
     if (!ok) throw new HttpError(400, 'invalid_recovery');
     via = 'recovery';
   }
-  if (!user || user.role !== 'inspector') throw new HttpError(400, via === 'invite' ? 'invalid_invite' : 'invalid_recovery');
+  if (user.role !== 'inspector') throw new HttpError(400, 'invalid_recovery');
   const { rpID, rpName } = rp(env);
   const options = await generateRegistrationOptions({
     rpName,
