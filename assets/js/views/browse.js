@@ -203,12 +203,14 @@ function pinElement(place) {
   return marker;
 }
 
-/** Zooms in as far as it can with every one of these places still in view, clear of the buttons on the map. */
+/** Zooms in close on these places: all in view, clear of the buttons on the map, with a tenth of the map to spare on each side. */
 function zoomToAll(places) {
   const bounds = new maplibregl.LngLatBounds();
   for (const p of places) bounds.extend([p.lng, p.lat]);
+  const x = mapEl.clientWidth / 10;
+  const y = mapEl.clientHeight / 10;
   map.fitBounds(bounds, {
-    padding: { top: 60, left: 40, right: 70, bottom: 60 },
+    padding: { top: 60 + y, left: 40 + x, right: 70 + x, bottom: 60 + y },
     maxZoom: APART_ZOOM,
     duration: prefersReducedMotion() ? 0 : 700,
   });
