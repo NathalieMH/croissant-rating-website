@@ -146,7 +146,7 @@ test.describe('circles on the map', () => {
       return { map: m.width, marks: inside.map(({ r }) => r.left + r.width / 2), total: inside.reduce((sum, { n }) => sum + n, 0) };
     });
     expect(total).toBe(4);
-    expect(Math.max(...marks) - Math.min(...marks)).toBeGreaterThan(map / 3);
+    expect(Math.max(...marks) - Math.min(...marks)).toBeGreaterThan(map / 4);
   });
 });
 

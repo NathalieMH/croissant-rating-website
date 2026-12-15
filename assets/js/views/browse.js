@@ -203,17 +203,12 @@ function pinElement(place) {
   return marker;
 }
 
-/** Zooms in close on these places: all in view, clear of the buttons on the map, with a tenth of the map to spare on each side. */
+/** Zooms in on these places: one tap on the minus button further out than the closest view that shows them all. */
 function zoomToAll(places) {
   const bounds = new maplibregl.LngLatBounds();
   for (const p of places) bounds.extend([p.lng, p.lat]);
-  const x = mapEl.clientWidth / 10;
-  const y = mapEl.clientHeight / 10;
-  map.fitBounds(bounds, {
-    padding: { top: 60 + y, left: 40 + x, right: 70 + x, bottom: 60 + y },
-    maxZoom: APART_ZOOM,
-    duration: prefersReducedMotion() ? 0 : 700,
-  });
+  const closest = map.cameraForBounds(bounds, { padding: { top: 60, left: 40, right: 70, bottom: 60 } });
+  map.easeTo({ center: closest.center, zoom: Math.min(closest.zoom - 1, APART_ZOOM), duration: prefersReducedMotion() ? 0 : 700 });
 }
 
 function clusterMarker(places) {
