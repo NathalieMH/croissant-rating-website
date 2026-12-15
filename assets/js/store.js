@@ -29,9 +29,9 @@ export function filtersFromParams(params) {
   const f = emptyFilters();
   const grades = (params.get('g') || '').split(',').map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 6);
   f.grades = [...new Set(grades)].sort();
-  f.continent = params.get('continent') || '';
+  f.continents = [...new Set((params.get('continent') || '').split(',').filter(Boolean))];
   f.countries = [...new Set((params.get('country') || '').toUpperCase().split(',').filter((c) => /^[A-Z]{2}$/.test(c)))];
-  f.city = params.get('city') || '';
+  f.cities = [...new Set(params.getAll('city').filter((c) => /^[A-Z]{2}:./.test(c)))];
   f.year = /^\d{4}$/.test(params.get('year') || '') ? params.get('year') : '';
   const m = Number(params.get('month'));
   f.month = f.year && m >= 1 && m <= 12 ? String(m) : '';
@@ -44,9 +44,10 @@ export function filtersFromParams(params) {
 export function queryString(f = filters, s = sort) {
   const p = new URLSearchParams();
   if (f.grades.length) p.set('g', f.grades.join(','));
-  if (f.continent) p.set('continent', f.continent);
+  if (f.continents.length) p.set('continent', f.continents.join(','));
   if (f.countries.length) p.set('country', f.countries.join(','));
-  for (const k of ['city', 'year', 'month', 'inspector']) if (f[k]) p.set(k, f[k]);
+  for (const c of f.cities) p.append('city', c);
+  for (const k of ['year', 'month', 'inspector']) if (f[k]) p.set(k, f[k]);
   if (f.photo) p.set('photo', '1');
   if (f.multi) p.set('multi', '1');
   if (s !== 'best') p.set('sort', s);

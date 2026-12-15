@@ -237,7 +237,7 @@ let countryBounds = null;
 
 /** The map re-frames when a place filter changes, never for grade, date or photo filters. */
 function geoKey(f) {
-  return [f.continent, f.countries.join(','), f.city].join('|');
+  return JSON.stringify([f.continents, f.countries, f.cities]);
 }
 
 function updateMap(shown, all) {

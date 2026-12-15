@@ -157,30 +157,36 @@ test.describe('rankings and filters', () => {
     await page.getByTestId('filter-button').first().click();
     const panel = page.getByTestId('filter-panel');
     await expect(panel).toBeVisible();
-    await expect(panel.getByTestId('f-continent')).toHaveValue('');
     await expect(panel.getByTestId('f-month')).toBeDisabled();
-    expect(await panel.getByTestId('f-country').locator('option').count()).toBe(4);
-    await panel.getByTestId('f-continent').selectOption('asia');
-    expect(await panel.getByTestId('f-country').locator('option').allTextContents()).toEqual(['All countries', 'Japan']);
-    await panel.getByTestId('f-country').selectOption('JP');
-    await expect(panel.getByTestId('f-countries')).toHaveText('Japan');
-    await expect(panel.getByTestId('f-country')).toBeDisabled();
-    expect(await panel.getByTestId('f-city').locator('option').allTextContents()).toEqual(['All cities', 'Tokyo']);
+    // Each level opens a list that stays open while several are ticked.
+    await panel.getByTestId('f-continent').click();
+    await panel.getByTestId('f-continent-asia').check();
+    await panel.getByTestId('f-continent-europe').check();
+    await expect(panel.getByTestId('f-continent-asia')).toBeChecked();
+    await expect(panel.getByTestId('f-continent')).toContainText('Asia, Europe');
+    await expect(panel.getByTestId('show-places')).toHaveText('Show 2 places');
+    await panel.getByTestId('f-continent-europe').uncheck();
+    await panel.getByTestId('f-country').click();
+    await expect(panel.locator('#f-country-list label')).toHaveText(['Japan']);
+    await panel.getByTestId('f-country-JP').check();
+    await panel.getByTestId('f-city').click();
+    await expect(panel.locator('#f-city-list label')).toHaveText(['Tokyo']);
     await expect(panel.getByTestId('show-places')).toHaveText('Show 1 place');
     await screenshot(page, 'iphone-filter-panel-en');
     await panel.getByTestId('show-places').click();
     await expect(page.locator('.row')).toHaveCount(1);
     await expect(page.locator('.list-controls .badge')).toHaveText('2');
+    // Removing the continent keeps the country chosen inside it.
     await page.locator('.list-controls .tag-filter', { hasText: 'Asia' }).click();
+    await expect(page.locator('.row')).toHaveCount(1);
+    await page.locator('.list-controls .tag-filter', { hasText: 'Japan' }).click();
     await expect(page.locator('.row')).toHaveCount(3);
-    // Several countries at once.
     await page.getByTestId('filter-button').first().click();
-    await panel.getByTestId('f-country').selectOption('FR');
-    await expect(panel.getByTestId('f-country').locator('option').first()).toHaveText('Add a country');
-    await panel.getByTestId('f-country').selectOption('JP');
+    await panel.getByTestId('f-country').click();
+    for (const c of ['FR', 'JP', 'US']) await panel.getByTestId(`f-country-${c}`).check();
+    await expect(panel.getByTestId('f-country')).toContainText('3 selected');
+    await panel.getByTestId('f-country-US').uncheck();
     await expect(panel.getByTestId('show-places')).toHaveText('Show 2 places');
-    await panel.getByTestId('f-countries').getByRole('button', { name: 'Remove filter: France' }).click();
-    await expect(panel.getByTestId('show-places')).toHaveText('Show 1 place');
     await panel.getByRole('button', { name: 'Clear all' }).click();
     await panel.getByTestId('show-places').click();
     // Year and month, "with photo", "inspected more than once"
@@ -281,7 +287,7 @@ test.describe('map framing', () => {
     expect(await pinsInside(page, 30)).toBe(true);
 
     // A city: the whole city, not a single street.
-    await page.goto('/#/map?city=Paris&country=FR&continent=europe');
+    await page.goto('/#/map?city=FR:Paris&country=FR&continent=europe');
     await page.waitForTimeout(500);
     const city = await zoom(page);
     expect(city).toBeGreaterThanOrEqual(10);

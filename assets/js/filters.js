@@ -4,7 +4,7 @@ import { gradeValue, gradeGroup } from './shared/grades.js';
 export const SORTS = ['best', 'worst', 'az', 'za'];
 
 export function emptyFilters() {
-  return { grades: [], continent: '', countries: [], city: '', year: '', month: '', photo: false, multi: false, inspector: '' };
+  return { grades: [], continents: [], countries: [], cities: [], year: '', month: '', photo: false, multi: false, inspector: '' };
 }
 
 const current = (p) => p.inspections[0];
@@ -38,11 +38,27 @@ export function sortPlaces(places, sort, collator) {
   return list.sort(rankingCompare);
 }
 
-function matchLocation(p, f) {
-  if (f.continent && p.continent !== f.continent) return false;
-  if (f.countries.length && !f.countries.includes(p.country)) return false;
-  if (f.city && p.city !== f.city) return false;
-  return true;
+/** Cities are told apart by country: "FR:Paris". */
+export const cityKey = (p) => `${p.country}:${p.city}`;
+
+/**
+ * The regions that count, given every chosen continent, country and city: a choice gives way to the
+ * choices inside it. Europe + Asia + France means France and all of Asia.
+ */
+export function activeRegions(places, f) {
+  const continentOf = new Map(places.map((p) => [p.country, p.continent]));
+  const cityCountries = f.cities.map((c) => c.slice(0, 2));
+  const narrowed = new Set([...f.countries, ...cityCountries].map((c) => continentOf.get(c)));
+  return {
+    continents: f.continents.filter((c) => !narrowed.has(c)),
+    countries: f.countries.filter((c) => !cityCountries.includes(c)),
+    cities: f.cities,
+  };
+}
+
+function inRegions(p, r) {
+  if (!r.continents.length && !r.countries.length && !r.cities.length) return true;
+  return r.continents.includes(p.continent) || r.countries.includes(p.country) || r.cities.includes(cityKey(p));
 }
 
 function matchDate(p, f) {
@@ -52,9 +68,8 @@ function matchDate(p, f) {
   return true;
 }
 
-export function matches(p, f) {
+function matchesOther(p, f) {
   if (f.grades.length && !f.grades.includes(gradeGroup(current(p).grade))) return false;
-  if (!matchLocation(p, f)) return false;
   if (!matchDate(p, f)) return false;
   if (f.photo && !p.photo) return false;
   if (f.multi && p.inspections.length < 2) return false;
@@ -63,15 +78,14 @@ export function matches(p, f) {
 }
 
 export function applyFilters(places, f) {
-  return places.filter((p) => matches(p, f));
+  const regions = activeRegions(places, f);
+  return places.filter((p) => inRegions(p, regions) && matchesOther(p, f));
 }
 
 /** Filters set in the panel (grade chips are separate and always visible). */
 export function panelFilterCount(f) {
   let n = 0;
-  if (f.continent) n++;
-  n += f.countries.length;
-  if (f.city) n++;
+  n += f.continents.length + f.countries.length + f.cities.length;
   if (f.year) n++;
   if (f.month) n++;
   if (f.photo) n++;
@@ -89,10 +103,10 @@ const uniq = (arr) => [...new Set(arr)];
 /** Values that exist in the data, each level narrowed by the levels above it. */
 export function facets(places, f) {
   const continents = uniq(places.map((p) => p.continent));
-  const inContinent = places.filter((p) => !f.continent || p.continent === f.continent);
+  const inContinent = places.filter((p) => !f.continents.length || f.continents.includes(p.continent));
   const countries = uniq(inContinent.map((p) => p.country));
-  const inCountry = inContinent.filter((p) => !f.countries.length || f.countries.includes(p.country));
-  const cities = uniq(inCountry.map((p) => p.city).filter(Boolean));
+  const regions = activeRegions(places, { ...f, cities: [] });
+  const cities = uniq(places.filter((p) => p.city && inRegions(p, regions)).map(cityKey));
   const years = uniq(places.map((p) => current(p).date.slice(0, 4))).sort().reverse();
   const months = f.year
     ? uniq(places.filter((p) => current(p).date.startsWith(`${f.year}-`)).map((p) => Number(current(p).date.slice(5, 7)))).sort((a, b) => a - b)
@@ -104,10 +118,8 @@ export function facets(places, f) {
 /** Clears filter levels that no longer fit after a parent changed. */
 export function cascade(places, f) {
   const next = { ...f };
-  const fa = facets(places, next);
-  next.countries = next.countries.filter((c) => fa.countries.includes(c));
-  const fb = facets(places, next);
-  if (next.city && !fb.cities.includes(next.city)) next.city = '';
+  next.countries = next.countries.filter((c) => facets(places, next).countries.includes(c));
+  next.cities = next.cities.filter((c) => facets(places, next).cities.includes(c));
   if (!next.year) next.month = '';
   return next;
 }

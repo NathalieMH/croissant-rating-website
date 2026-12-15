@@ -5,7 +5,7 @@ import { bicIcon, uiIcon, gradeMarkIcon } from './icons.js';
 import { displayGrade, gradeTone } from './shared/grades.js';
 import { facets, panelFilterCount, applyFilters, cascade, emptyFilters } from './filters.js';
 import { getFilters, getSort, setFilters, setSort, subscribe } from './store.js';
-import { inspectorOf } from './data.js';
+import { app, inspectorOf } from './data.js';
 
 export function ornament(size = 16) {
   return h('div', { class: 'ornament', 'aria-hidden': 'true' }, h('i'), bicIcon('croissant-line', size), h('i'));
@@ -82,9 +82,10 @@ export function activeFilterChips(view, { countLine } = {}) {
     h('button', { type: 'button', class: 'tag tag-filter', 'aria-label': d.removeFilter(label), onclick: () => setFilters(reset, view) },
       h('span', { text: label }), uiIcon('x', 12)),
   );
-  if (f.continent) add(continentName(f.continent), { continent: '', countries: [], city: '' });
-  for (const c of f.countries) add(countryName(c), { countries: f.countries.filter((x) => x !== c), city: '' });
-  if (f.city) add(f.city, { city: '' });
+  const without = (key, v) => cascade(app.doc.places, { ...f, [key]: f[key].filter((x) => x !== v) });
+  for (const c of f.continents) add(continentName(c), without('continents', c));
+  for (const c of f.countries) add(countryName(c), without('countries', c));
+  for (const c of f.cities) add(c.slice(3), without('cities', c));
   if (f.year && f.month) add(d.chipMonth(formatMonth(Number(f.year), Number(f.month), true)), { year: '', month: '' });
   else if (f.year) add(d.chipYear(f.year), { year: '', month: '' });
   if (f.photo) add(d.chipPhoto, { photo: false });
@@ -147,6 +148,16 @@ function checkbox(label, checked, onChange, testid) {
   return h('label', { class: 'check' }, input, h('span', { text: label }));
 }
 
+/** Longer lists get a search field. */
+const FACET_SEARCH_FROM = 12;
+const plain = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** City options by name; the country is added where two cities share a name. */
+function cityOptions(keys) {
+  const name = (k) => k.slice(3);
+  return keys.map((k) => [k, keys.filter((x) => name(x) === name(k)).length > 1 ? `${name(k)} (${countryName(k.slice(0, 2))})` : name(k)]);
+}
+
 /** The filter panel: a bottom sheet on phones, a popover on larger screens. Changes apply live. */
 export function openFilterPanel(view, places, anchor) {
   const d = t();
@@ -158,6 +169,43 @@ export function openFilterPanel(view, places, anchor) {
     dlg.remove();
     unsubscribe();
     anchor?.focus();
+  };
+
+  // Which sections are open and what is typed in their search fields: kept while the panel updates.
+  const open = new Set(['continents', 'countries', 'cities'].filter((k) => getFilters()[k].length));
+  const typed = {};
+
+  /** One level of the location filter: a row that opens a list of checkboxes and stays open while he ticks. */
+  const section = (key, testid, label, allLabel, options) => {
+    const chosen = getFilters()[key];
+    const sorted = options.sort((a, b) => collator().compare(a[1], b[1]));
+    const names = sorted.filter(([v]) => chosen.includes(v)).map(([, name]) => name);
+    const summary = !names.length ? allLabel : names.length < 3 ? names.join(', ') : d.nSelected(names.length);
+    const isOpen = open.has(key);
+    const toggle = h('button', { type: 'button', class: 'facet-toggle', 'aria-expanded': String(isOpen), 'aria-controls': `${testid}-list`, 'data-testid': testid, onclick: () => {
+      if (isOpen) open.delete(key);
+      else open.add(key);
+      refresh();
+    } }, h('span', { class: 'facet-label', text: label }), h('span', { class: `facet-summary${names.length ? ' on' : ''}`, text: summary }), uiIcon('chevron-down', 14));
+    if (!isOpen) return h('div', { class: 'facet' }, toggle);
+    const boxes = sorted.map(([v, name]) => checkbox(name, chosen.includes(v), (on) => {
+      const now = getFilters();
+      setFilters(cascade(places, { ...now, [key]: on ? [...now[key], v] : now[key].filter((x) => x !== v) }), view);
+    }, `${testid}-${v}`));
+    const narrow = () => {
+      const q = plain(typed[key] || '');
+      boxes.forEach((b, i) => (b.hidden = !plain(sorted[i][1]).includes(q)));
+    };
+    const search = sorted.length > FACET_SEARCH_FROM
+      ? h('div', { class: 'field' }, uiIcon('search', 15), h('input', { type: 'search', class: 'field-input', value: typed[key] || '', 'aria-label': d.searchIn(label), placeholder: d.searchIn(label), autocomplete: 'off', 'data-testid': `${testid}-search`, oninput: (e) => {
+        typed[key] = e.target.value;
+        narrow();
+      } }))
+      : null;
+    narrow();
+    return h('div', { class: 'facet open' }, toggle,
+      h('fieldset', { id: `${testid}-list` }, h('legend', { class: 'visually-hidden', text: label }), search,
+        h('div', { class: 'facet-options', 'data-scroll': key }, boxes)));
   };
 
   const render = () => {
@@ -172,19 +220,9 @@ export function openFilterPanel(view, places, anchor) {
         h('button', { type: 'button', class: 'icon-btn', 'aria-label': d.close, onclick: close }, uiIcon('x', 18))),
       h('p', { class: 'kicker', text: d.location }),
       h('div', { class: 'stack' },
-        labelledSelect(d.continentLabel, f.continent, [['', d.allContinents], ...fa.continents.map((c) => [c, continentName(c)]).sort((a, b) => col.compare(a[1], b[1]))],
-          (v) => set({ continent: v }), { testid: 'f-continent' }),
-        labelledSelect(d.countryLabel, '', [['', f.countries.length ? d.addCountry : d.allCountries],
-          ...fa.countries.filter((c) => !f.countries.includes(c)).map((c) => [c, countryName(c)]).sort((a, b) => col.compare(a[1], b[1]))],
-          (v) => set({ countries: [...f.countries, v], city: '' }), { testid: 'f-country', disabled: fa.countries.every((c) => f.countries.includes(c)) }),
-        f.countries.length
-          ? h('div', { class: 'chosen', 'data-testid': 'f-countries' }, f.countries.map((c) => h('button', {
-            type: 'button', class: 'tag tag-filter', 'aria-label': d.removeFilter(countryName(c)),
-            onclick: () => set({ countries: f.countries.filter((x) => x !== c), city: '' }),
-          }, h('span', { text: countryName(c) }), uiIcon('x', 12))))
-          : null,
-        labelledSelect(d.cityLabel, f.city, [['', d.allCities], ...fa.cities.sort(col.compare).map((c) => [c, c])],
-          (v) => set({ city: v }), { testid: 'f-city' })),
+        section('continents', 'f-continent', d.continentLabel, d.allContinents, fa.continents.map((c) => [c, continentName(c)])),
+        section('countries', 'f-country', d.countryLabel, d.allCountries, fa.countries.map((c) => [c, countryName(c)])),
+        section('cities', 'f-city', d.cityLabel, d.allCities, cityOptions(fa.cities))),
       h('p', { class: 'kicker', text: d.inspectedIn }),
       h('div', { class: 'row-2' },
         labelledSelect(d.yearLabel, f.year, [['', d.allYears], ...fa.years.map((y) => [y, y])], (v) => set({ year: v, month: '' }), { testid: 'f-year' }),
@@ -204,11 +242,20 @@ export function openFilterPanel(view, places, anchor) {
     );
   };
 
-  const unsubscribe = subscribe(() => {
+  /** Updates the panel without moving anything under his finger. */
+  const refresh = () => {
     const focused = document.activeElement?.dataset?.testid;
+    const scrolled = [...body.querySelectorAll('[data-scroll]')].map((el) => [el.dataset.scroll, el.scrollTop]);
+    const top = [dlg.scrollTop, body.scrollTop];
     render();
-    if (focused) body.querySelector(`[data-testid="${focused}"]`)?.focus();
-  });
+    for (const [key, y] of scrolled) {
+      const el = body.querySelector(`[data-scroll="${key}"]`);
+      if (el) el.scrollTop = y;
+    }
+    if (focused) body.querySelector(`[data-testid="${focused}"]`)?.focus({ preventScroll: true });
+    [dlg.scrollTop, body.scrollTop] = top;
+  };
+  const unsubscribe = subscribe(refresh);
   render();
   dlg.append(body);
   dlg.addEventListener('cancel', (e) => {
@@ -225,5 +272,5 @@ export function openFilterPanel(view, places, anchor) {
     dlg.style.left = `${Math.max(8, r.left + window.scrollX)}px`;
   }
   dlg.showModal();
-  body.querySelector('select')?.focus();
+  body.querySelector('.facet-toggle').focus();
 }

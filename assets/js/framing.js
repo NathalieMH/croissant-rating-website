@@ -1,5 +1,7 @@
 // Map framing: which longitudes to draw places at, and which bounds to fit. Pure, no map library.
 
+import { activeRegions, cityKey } from './filters.js';
+
 /** Minimum half-size of a frame, in degrees of latitude (about 450 m: a few city blocks). */
 export const MIN_HALF_SPAN = 0.004;
 export const PAD_RATIO = 0.2;
@@ -68,24 +70,24 @@ export function frameBounds(points, shift = datelineShift(points), { pad = PAD_R
 
 const corners = ([w, s, e, n]) => [{ lat: s, lng: w }, { lat: n, lng: e }];
 
+/** The boxes as corner points, with western boxes moved by 360° when that frames them across the Pacific more tightly. */
+function boxPoints(boxes) {
+  const span = (list) => Math.max(...list.map((b) => b[2])) - Math.min(...list.map((b) => b[0]));
+  const shifted = boxes.map(([w, s, e, n]) => (w + e < 0 ? [w + 360, s, e + 360, n] : [w, s, e, n]));
+  return (span(shifted) < span(boxes) ? shifted : boxes).flatMap(corners);
+}
+
 /**
- * What the map frames for the place filters (city, countries, continent), whatever the other filters are:
- * the whole region, even where nothing has been inspected. Without a place filter: every place on the map.
+ * What the map frames for the chosen continents, countries and cities, whatever the other filters are:
+ * the whole regions, even where nothing has been inspected, and whatever lies between them. Without a
+ * place filter: every place on the map.
  * places: all mappable places; countryBounds: { ISO code: [west, south, east, north] }.
  * Returns bounds as frameBounds does, or null to keep the current view.
  */
 export function regionFrame(filters, places, countryBounds) {
-  const countries = (filters.countries || []).filter((c) => countryBounds[c]);
-  if (filters.city) {
-    const inCity = places.filter((p) => p.city === filters.city && (!filters.countries?.length || filters.countries.includes(p.country)));
-    if (inCity.length) return frameBounds(inCity, undefined, { minHalfSpan: CITY_HALF_SPAN });
-  }
-  if (countries.length) {
-    // Several countries: their outlines together, and whatever lies between them.
-    return frameBounds(countries.flatMap((c) => corners(countryBounds[c])), undefined, { pad: 0.05 });
-  }
-  if (filters.continent && CONTINENT_BOUNDS[filters.continent]) {
-    return frameBounds(corners(CONTINENT_BOUNDS[filters.continent]), 0, { pad: 0.03 });
-  }
-  return frameBounds(places);
+  const r = activeRegions(places, filters);
+  const areas = [...r.continents.map((c) => CONTINENT_BOUNDS[c]), ...r.countries.map((c) => countryBounds[c])].filter(Boolean);
+  const cities = places.filter((p) => r.cities.includes(cityKey(p)));
+  if (!areas.length) return cities.length ? frameBounds(cities, undefined, { minHalfSpan: CITY_HALF_SPAN }) : frameBounds(places);
+  return frameBounds(boxPoints([...areas, ...cities.map((p) => [p.lng, p.lat, p.lng, p.lat])]), 0, { pad: 0.05 });
 }
