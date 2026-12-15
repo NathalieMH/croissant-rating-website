@@ -171,7 +171,6 @@ export async function renderLog(root, route, params) {
       googleEnabled = false;
     }
     if (!mem.gps) askLocation();
-    renderBakery();
   }
 }
 
@@ -185,7 +184,8 @@ function askLocation() {
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       mem.gps = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy };
-      renderBakery();
+      // Only the confirmation card shows a distance; never rebuild the search box while he types.
+      if (form?.bakery) renderBakery();
     },
     () => {},
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 120000 },
@@ -429,7 +429,9 @@ function confirmationCard() {
   const d = t();
   const b = form.bakery;
   const g = mem.google;
-  const dist = mem.gps && (form.coords || g?.location) ? distanceMeters(mem.gps, form.coords || g.location) : b.distanceMeters;
+  // Distance from the inspector to the bakery itself (not to the stored pin, which may be his own GPS).
+  const placeLoc = g?.location || b.osm || null;
+  const dist = mem.gps && placeLoc ? distanceMeters(mem.gps, placeLoc) : b.distanceMeters;
   const card = h('div', { class: 'confirm-card', 'data-testid': 'confirm-card' });
   if (b.osm) {
     card.append(nameEditor(d.nameFromOsm));

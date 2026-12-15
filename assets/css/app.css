@@ -210,7 +210,8 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
   border: 2px solid var(--paper);
 }
 .cluster-top { box-shadow: 0 0 0 1.5px var(--red); }
-.muted-tiles .leaflet-tile-pane { filter: grayscale(1) brightness(1.06) contrast(.9); }
+.muted-tiles .leaflet-tile-pane { filter: grayscale(1) brightness(1.18) contrast(.8); }
+.map.muted-tiles, .pin-map.muted-tiles { background: #dadada; }
 .leaflet-container { font: 12px/1.4 var(--sans); background: #F6F7F9; }
 .leaflet-control-attribution { font-size: 11px; background: rgba(255, 255, 255, .85) !important; }
 .leaflet-control-attribution a { color: var(--navy); }

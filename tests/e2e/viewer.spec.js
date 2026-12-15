@@ -1,0 +1,293 @@
+import { test, expect } from '@playwright/test';
+import { VIEWPORTS, watchErrors, stubTiles, screenshot } from './helpers.js';
+
+test.describe('viewer on iPhone', () => {
+  test.use({ viewport: VIEWPORTS.iphone, locale: 'en-US', deviceScaleFactor: 2 });
+
+  test('opens on the map with styled pins and demo data, CSP active, no errors', async ({ page }) => {
+    const errs = watchErrors(page);
+    await stubTiles(page);
+    await page.goto('/');
+    await expect(page.locator('.seg a.on')).toHaveText('Inspection map');
+    await expect(page.locator('.pin')).toHaveCount(3);
+    // 1+ pin has the 16-ray sunburst; the 4-range pin is the smaller gray one.
+    await expect(page.locator('.pin svg polygon')).toHaveCount(16);
+    const sizes = await page.locator('.pin svg').evaluateAll((els) => els.map((e) => Number(e.getAttribute('width'))).sort((a, b) => a - b));
+    expect(sizes).toEqual([33, 44, 48]);
+    await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveCount(1);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByTestId('stats').first()).toBeAttached();
+    await screenshot(page, 'iphone-map-en');
+    await page.locator('.pin').nth(0).click();
+    await expect(page.getByTestId('place-card')).toBeVisible();
+    await screenshot(page, 'iphone-map-card-en');
+    errs.check();
+  });
+
+  test('viewers see no write actions', async ({ page }) => {
+    await stubTiles(page);
+    await page.goto('/#/place/boulangerie-exemple-demo-paris-d001');
+    await expect(page.locator('h1')).toHaveText('Boulangerie Exemple (Demo)');
+    await expect(page.getByTestId('history-row')).toHaveCount(1);
+    for (const id of ['remove-history', 'edit-verdict', 'update-verdict', 'delete-place']) await expect(page.getByTestId(id)).toHaveCount(0);
+    await page.goto('/#/map');
+    await expect(page.getByTestId('log-button')).toHaveCount(0);
+    await page.goto('/#/log');
+    await expect(page).toHaveURL(/#\/login$/);
+    await expect(page.getByTestId('inspector-access')).toHaveText('Inspector access');
+  });
+
+  test('inspection page reads like an official document', async ({ page }) => {
+    const errs = watchErrors(page);
+    await stubTiles(page);
+    await page.goto('/#/place/boulangerie-exemple-demo-paris-d001');
+    await expect(page.getByTestId('inspection-number')).toHaveText('Inspection No. 0003 · 3 Nov 2026');
+    await expect(page.locator('.verdict-grade')).toHaveText('1+');
+    await expect(page.locator('.verdict-grade')).toHaveAttribute('aria-label', 'Grade 1+, excellent plus');
+    await expect(page.locator('.grade-word')).toHaveText('excellent plus');
+    await expect(page.locator('.stamp')).toHaveAttribute('aria-label', 'BIC · INSPECTED');
+    await expect(page.locator('.history-grade')).toHaveText('1−');
+    await expect(page.locator('.byline')).toContainText('Inspected by Alexander Hager');
+    const href = await page.getByTestId('gmaps').getAttribute('href');
+    expect(href).toMatch(/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Boulangerie\+Exemple/);
+    expect(href).not.toContain('query_place_id');
+    await screenshot(page, 'iphone-inspection-en');
+    errs.check();
+  });
+
+  test('unknown places and routes show the not-found page', async ({ page }) => {
+    await page.goto('/#/place/nope');
+    await expect(page.locator('h1')).toHaveText('Not in the register.');
+    await page.goto('/#/whatever');
+    await expect(page.locator('h1')).toHaveText('Not in the register.');
+  });
+
+  test('about and legal pages exist in both languages', async ({ page }) => {
+    const errs = watchErrors(page);
+    await page.goto('/#/about');
+    await expect(page.locator('h1')).toHaveText('About the Bureau');
+    await expect(page.locator('.scale li')).toHaveCount(16);
+    await screenshot(page, 'iphone-about-en');
+    await page.goto('/?lang=de#/legal');
+    await expect(page.locator('h1')).toHaveText('Impressum & Datenschutz');
+    await expect(page.locator('a[href="https://maps.google.com/help/terms_maps/"]')).toHaveCount(1);
+    await expect(page.locator('a[href="https://policies.google.com/privacy"]')).toHaveCount(1);
+    await screenshot(page, 'iphone-legal-de');
+    errs.check();
+  });
+});
+
+test.describe('language', () => {
+  test.use({ viewport: VIEWPORTS.iphone });
+
+  test('German browser gets German', async ({ browser }) => {
+    const ctx = await browser.newContext({ locale: 'de-DE', viewport: VIEWPORTS.iphone, deviceScaleFactor: 2 });
+    const page = await ctx.newPage();
+    await stubTiles(page);
+    await page.goto('/#/rankings');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(page.locator('.seg a.on')).toHaveText('Rangliste');
+    await expect(page.getByTestId('stats')).toHaveText('3 Croissants in 3 Ländern auf 3 Kontinenten geprüft');
+    await expect(page.locator('.row').nth(2)).toContainText('Vereinigte Staaten');
+    await screenshot(page, 'iphone-rankings-de');
+    await page.goto('/#/place/boulangerie-exemple-demo-paris-d001');
+    await expect(page.getByTestId('inspection-number')).toHaveText('Inspektion Nr. 0003 · 3. Nov. 2026');
+    await expect(page.locator('.grade-word')).toHaveText('sehr gut plus');
+    await expect(page.locator('.stamp')).toHaveAttribute('aria-label', 'BIC · GEPRÜFT');
+    await expect(page.locator('.remarks')).toHaveText(/^„.*“$/);
+    await screenshot(page, 'iphone-inspection-de');
+    await ctx.close();
+  });
+
+  test('English browser gets English; the toggle works and is remembered; ?lang wins', async ({ browser }) => {
+    const ctx = await browser.newContext({ locale: 'en-US', viewport: VIEWPORTS.iphone });
+    const page = await ctx.newPage();
+    await stubTiles(page);
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.getByTestId('lang-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(page.locator('.seg a.on')).toHaveText('Inspektionskarte');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await page.goto('/?lang=en#/map');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await ctx.close();
+  });
+
+  test('unknown or missing language preference falls back to English', async ({ browser }) => {
+    const ctx = await browser.newContext({ locale: 'fr-FR' });
+    const page = await ctx.newPage();
+    await page.goto('/#/about');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await ctx.close();
+  });
+});
+
+test.describe('rankings and filters', () => {
+  test.use({ viewport: VIEWPORTS.iphone, locale: 'en-US' });
+
+  test('default ranking, sort options, grade chips', async ({ page }) => {
+    await stubTiles(page);
+    await page.goto('/#/rankings');
+    const names = () => page.locator('.row .name').allTextContents();
+    expect(await names()).toEqual(['Boulangerie Exemple (Demo)', 'Kissaten Mihon (Demo)', 'Sample Street Bakery (Demo)']);
+    await expect(page.locator('.row .row-grade')).toHaveText(['1+', '2−', '4']);
+    await expect(page.locator('.sort-select .select-face')).toHaveText('Best grade first');
+    const options = await page.getByTestId('sort').locator('option').allTextContents();
+    expect(options).toEqual(['Best grade first (default)', 'Worst grade first', 'Name A–Z', 'Name Z–A']);
+    await page.getByTestId('sort').selectOption('worst');
+    expect(await names()).toEqual(['Sample Street Bakery (Demo)', 'Kissaten Mihon (Demo)', 'Boulangerie Exemple (Demo)']);
+    // Rank numbers keep reflecting the ranking.
+    await expect(page.locator('.row .rank')).toHaveText(['3', '2', '1']);
+    await expect(page).toHaveURL(/sort=worst/);
+    await page.getByTestId('sort').selectOption('za');
+    expect(await names()).toEqual(['Sample Street Bakery (Demo)', 'Kissaten Mihon (Demo)', 'Boulangerie Exemple (Demo)']);
+    await page.getByTestId('sort').selectOption('az');
+    expect(await names()).toEqual(['Boulangerie Exemple (Demo)', 'Kissaten Mihon (Demo)', 'Sample Street Bakery (Demo)']);
+    await expect(page.locator('.list-controls .chip')).toHaveCount(6);
+    await page.locator('.list-controls .chip', { hasText: '2' }).click();
+    expect(await names()).toEqual(['Kissaten Mihon (Demo)']);
+    await expect(page.getByTestId('stats')).toHaveText('1 of 3 croissants shown');
+    await expect(page).toHaveURL(/g=2/);
+  });
+
+  test('filter panel cascades and active chips can be removed', async ({ page }) => {
+    await stubTiles(page);
+    await page.goto('/#/rankings');
+    await page.getByTestId('filter-button').first().click();
+    const panel = page.getByTestId('filter-panel');
+    await expect(panel).toBeVisible();
+    await expect(panel.getByTestId('f-continent')).toHaveValue('');
+    await expect(panel.getByTestId('f-month')).toBeDisabled();
+    expect(await panel.getByTestId('f-country').locator('option').count()).toBe(4);
+    await panel.getByTestId('f-continent').selectOption('asia');
+    expect(await panel.getByTestId('f-country').locator('option').allTextContents()).toEqual(['All countries', 'Japan']);
+    await panel.getByTestId('f-country').selectOption('JP');
+    expect(await panel.getByTestId('f-city').locator('option').allTextContents()).toEqual(['All cities', 'Tokyo']);
+    await expect(panel.getByTestId('show-places')).toHaveText('Show 1 place');
+    await screenshot(page, 'iphone-filter-panel-en');
+    await panel.getByTestId('show-places').click();
+    await expect(page.locator('.row')).toHaveCount(1);
+    await expect(page.locator('.list-controls .badge')).toHaveText('2');
+    await page.locator('.list-controls .tag-filter', { hasText: 'Asia' }).click();
+    await expect(page.locator('.row')).toHaveCount(3);
+    // Year and month, "with photo", "inspected more than once"
+    await page.getByTestId('filter-button').first().click();
+    await panel.getByTestId('f-year').selectOption('2026');
+    await expect(panel.getByTestId('f-month')).toBeEnabled();
+    expect(await panel.getByTestId('f-month').locator('option').allTextContents()).toEqual(['All months', 'April', 'November', 'December']);
+    await panel.getByTestId('f-multi').check();
+    await expect(panel.getByTestId('show-places')).toHaveText('Show 1 place');
+    await panel.getByTestId('f-photo').check();
+    await expect(panel.getByTestId('show-places')).toHaveText('Show 0 places');
+    await panel.getByRole('button', { name: 'Clear all' }).click();
+    await expect(panel.getByTestId('show-places')).toHaveText('Show 3 places');
+  });
+
+  test('filters carry over between map and rankings, and survive a reload', async ({ page }) => {
+    await stubTiles(page);
+    await page.goto('/#/map');
+    await page.locator('.map-controls .chip', { hasText: '1' }).click();
+    await expect(page.locator('.pin')).toHaveCount(1);
+    await expect(page.locator('.map-controls')).toContainText('1 of 3 croissants shown');
+    await page.locator('.seg a', { hasText: 'Rankings' }).click();
+    await expect(page.locator('.row')).toHaveCount(1);
+    await expect(page.locator('.list-controls .chip.on')).toHaveText('1');
+    await page.locator('.list-controls .chip', { hasText: '4' }).click();
+    await page.reload();
+    await expect(page.locator('.row')).toHaveCount(2);
+    await page.locator('.seg a', { hasText: 'Inspection map' }).click();
+    await expect(page.locator('.pin')).toHaveCount(2);
+  });
+
+  test('deep link with filters and sort', async ({ page }) => {
+    await stubTiles(page);
+    await page.goto('/#/rankings?continent=europe&sort=za');
+    await expect(page.locator('.row')).toHaveCount(1);
+    await expect(page.locator('.list-controls .tag-filter')).toHaveText('Europe');
+  });
+});
+
+/** All visible pins lie inside the map with at least `margin` px to every edge. */
+async function pinsInside(page, margin) {
+  return page.evaluate((m) => {
+    const map = document.querySelector('.map').getBoundingClientRect();
+    return [...document.querySelectorAll('.pin')].every((p) => {
+      const r = p.getBoundingClientRect();
+      return r.left - map.left >= m && map.right - r.right >= m && r.top - map.top >= m && map.bottom - r.bottom >= m;
+    });
+  }, margin);
+}
+
+async function zoom(page) {
+  const tile = await page.locator('.leaflet-tile').first().getAttribute('src');
+  return Number(/org\/(\d+)\//.exec(tile)[1]);
+}
+
+test.describe('map framing', () => {
+  test.use({ viewport: VIEWPORTS.desktop, locale: 'en-US' });
+
+  test('fits the filtered places with a buffer, caps city zoom, and leaves manual panning alone', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await stubTiles(page);
+    await page.goto('/#/map');
+    await expect(page.locator('.pin')).toHaveCount(3);
+    expect(await pinsInside(page, 30)).toBe(true);
+    await screenshot(page, 'desktop-map-en');
+    // A single city: zoom in, but never beyond street level.
+    await page.goto('/#/map?city=Paris&country=FR&continent=europe');
+    await page.waitForTimeout(500);
+    await expect(page.locator('.pin')).toHaveCount(1);
+    const z = await zoom(page);
+    expect(z).toBeGreaterThanOrEqual(13);
+    expect(z).toBeLessThanOrEqual(15);
+    expect(await pinsInside(page, 40)).toBe(true);
+    // Japan and the US: framed across the Pacific, not across the whole world.
+    await page.goto('/#/map?g=2,4');
+    await page.waitForTimeout(500);
+    await expect(page.locator('.pin')).toHaveCount(2);
+    expect(await pinsInside(page, 30)).toBe(true);
+    const xs = await page.locator('.pin').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
+    const mapBox = await page.locator('.map').boundingBox();
+    expect(Math.abs(xs[0] - xs[1])).toBeLessThan(mapBox.width * 0.8);
+    // Manual panning is not undone by anything but a filter change.
+    const before = await page.locator('.pin').first().boundingBox();
+    await page.mouse.move(mapBox.x + 400, mapBox.y + 300);
+    await page.mouse.down();
+    await page.mouse.move(mapBox.x + 250, mapBox.y + 250, { steps: 5 });
+    await page.mouse.up();
+    await page.getByTestId('sort').selectOption('az');
+    await page.waitForTimeout(400);
+    const after = await page.locator('.pin').first().boundingBox();
+    expect(Math.round(after.x)).not.toBe(Math.round(before.x));
+    // No results: keep the view and say so quietly.
+    await page.locator('.list-controls .chip', { hasText: '6' }).click();
+    await page.locator('.list-controls .chip', { hasText: '2' }).click();
+    await page.locator('.list-controls .chip', { hasText: '4' }).click();
+    await expect(page.locator('.map-empty')).toBeVisible();
+    await expect(page.locator('.map-empty')).toHaveText('No croissants match these filters.');
+  });
+});
+
+test.describe('screens on all viewports', () => {
+  for (const [name, vp] of Object.entries(VIEWPORTS)) {
+    test(`main screens on ${name}`, async ({ browser }) => {
+      for (const lang of ['en', 'de']) {
+        const ctx = await browser.newContext({ viewport: vp, locale: lang === 'de' ? 'de-DE' : 'en-US', deviceScaleFactor: 2 });
+        const page = await ctx.newPage();
+        const errs = watchErrors(page);
+        await stubTiles(page);
+        for (const [screen, hash] of [['map', '#/map'], ['rankings', '#/rankings'], ['inspection', '#/place/boulangerie-exemple-demo-paris-d001'], ['about', '#/about']]) {
+          await page.goto(`/${hash}`);
+          await page.waitForTimeout(400);
+          const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+          expect(overflow, `${screen} on ${name} overflows horizontally`).toBe(false);
+          await screenshot(page, `${name}-${screen}-${lang}`);
+        }
+        errs.check();
+        await ctx.close();
+      }
+    });
+  }
+});

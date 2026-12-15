@@ -10,7 +10,7 @@ import { renderLogin, renderEnroll, renderRecover } from './views/auth.js';
 import { renderAbout, renderLegal } from './views/pages.js';
 
 const root = document.getElementById('app');
-let lastListHash = '#/map';
+let lastListView = 'map';
 
 function header(compact) {
   const d = t();
@@ -62,10 +62,10 @@ function render() {
 
   if (name === 'map' || name === 'rankings') {
     readFromUrl(params);
-    lastListHash = `#/${name}${queryString()}`;
+    lastListView = name;
     renderBrowse(main, name);
   } else if (name === 'place' && rest[0]) {
-    renderPlace(main, rest[0], { backHref: lastListHash });
+    renderPlace(main, rest[0], { backHref: `#/${lastListView}${queryString()}` });
   } else if (name === 'log' || name === 'edit') {
     if (!app.inspector) {
       location.replace('#/login');

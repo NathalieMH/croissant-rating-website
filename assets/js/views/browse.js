@@ -4,7 +4,7 @@ import { t, formatDate, collator } from '../i18n.js';
 import { bicIcon, uiIcon, pinSvg, pinMetrics } from '../icons.js';
 import { gradeGroup } from '../shared/grades.js';
 import { applyFilters, sortPlaces, ranks, stats, anyFilterActive } from '../filters.js';
-import { getFilters, getSort, subscribe } from '../store.js';
+import { getFilters, getSort, subscribe, queryString } from '../store.js';
 import { app, visiblePlaces, mappablePlaces, thumbUrl, googleMapsUrl } from '../data.js';
 import { datelineShift, displayLng, frameBounds } from '../framing.js';
 import { filterButton, gradeChips, activeFilterChips, sortSelect, gradeNumeral, gradeMarkWithLabel, quoted, placeLine } from '../components.js';
@@ -32,9 +32,8 @@ export function renderBrowse(root, view) {
   const wrap = h('section', { class: `browse view-${view}` });
   root.append(wrap);
 
-  const seg = h('nav', { class: 'seg', 'aria-label': d.viewSwitch },
-    h('a', { href: `#/map${location.hash.includes('?') ? `?${location.hash.split('?')[1]}` : ''}`, class: view === 'map' ? 'on' : '', 'aria-current': view === 'map' ? 'page' : null, text: d.mapTab }),
-    h('a', { href: `#/rankings${location.hash.includes('?') ? `?${location.hash.split('?')[1]}` : ''}`, class: view === 'rankings' ? 'on' : '', 'aria-current': view === 'rankings' ? 'page' : null, text: d.rankingsTab }));
+  const tab = (v, label) => h('a', { href: `#/${v}${queryString()}`, class: view === v ? 'on' : '', 'aria-current': view === v ? 'page' : null, 'data-view': v, text: label });
+  const seg = h('nav', { class: 'seg', 'aria-label': d.viewSwitch }, tab('map', d.mapTab), tab('rankings', d.rankingsTab));
   const statsEl = h('p', { class: 'stats muted small', 'data-testid': 'stats' });
   const drafts = pendingDraftsBanner();
   const mapControls = h('div', { class: 'map-controls' });
@@ -59,6 +58,7 @@ export function renderBrowse(root, view) {
 
   const update = ({ filtersChanged }) => {
     const f = getFilters();
+    for (const a of seg.querySelectorAll('a')) a.href = `#/${a.dataset.view}${queryString()}`;
     const shown = applyFilters(places, f);
     const s = stats(places);
     const countLine = anyFilterActive(f) ? d.statsFiltered(shown.length, places.length) : null;
@@ -141,7 +141,6 @@ function tileLayer() {
 function setupMap() {
   if (map) return;
   map = L.map(mapEl, { zoomControl: false, minZoom: 1, attributionControl: true, maxBounds: [[-85, -540], [85, 540]], maxBoundsViscosity: 1 });
-  map.setMinZoom(window.matchMedia('(min-width: 768px)').matches ? 2 : 1.6);
   if (!CONFIG.CARTO_KEY) mapEl.classList.add('muted-tiles');
   L.control.zoom({ position: 'topright' }).addTo(map);
   map.attributionControl.setPrefix(false);
