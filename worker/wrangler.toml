@@ -6,13 +6,13 @@ workers_dev = true
 
 [vars]
 # The site's origin (scheme + host, no path) and its passkey relying-party ID (the host).
-SITE_ORIGIN = "https://OWNER.github.io"
-RP_ID = "OWNER.github.io"
+SITE_ORIGIN = "https://nathaliemh.github.io"
+RP_ID = "nathaliemh.github.io"
 RP_NAME = "Bureau International des Croissants"
 # Full URL of the site, used for enrollment links.
-SITE_URL = "https://OWNER.github.io/REPO/"
+SITE_URL = "https://nathaliemh.github.io/croissant-rating-website/"
 # The repository the Worker commits to, and its branch.
-GITHUB_REPO = "OWNER/REPO"
+GITHUB_REPO = "NathalieMH/croissant-rating-website"
 GITHUB_BRANCH = "main"
 
 [[kv_namespaces]]
