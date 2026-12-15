@@ -273,9 +273,12 @@
           "grade": "1-",
           "inspectorId": "nathalie",
           "createdAt": "2026-12-15T18:38:18.952Z",
-          "timeZone": "America/New_York"
+          "timeZone": "America/New_York",
+          "updatedAt": "2026-12-15T18:38:40.330Z"
         }
-      ]
+      ],
+      "photo": "photos/odd-fox-new-york-grea.jpg",
+      "photoVersion": "2026-12-15T18:38:40.330Z"
     }
   ]
 }
