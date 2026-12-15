@@ -7,6 +7,7 @@ import { applyFilters, sortPlaces, ranks, stats, anyFilterActive } from '../filt
 import { getFilters, getSort, subscribe, queryString } from '../store.js';
 import { app, visiblePlaces, mappablePlaces, thumbUrl, googleMapsUrl } from '../data.js';
 import { regionFrame } from '../framing.js';
+import { groupPlaces, splitZoom, zoomStep } from '../clusters.js';
 import { maplibregl, createMap, dotMarker, gradeMarker, STREET_ZOOM } from '../basemap.js';
 import { filterButton, gradeChips, activeFilterChips, sortSelect, gradeNumeral, gradeMarkWithLabel, quoted, placeLine } from '../components.js';
 import { pendingDraftsBanner } from './log.js';
@@ -138,8 +139,11 @@ function renderList(list, shown, all) {
 
 // ---------- Map ----------
 
-let clusterSource = null;
-let latest = { points: [], byId: new Map() };
+/** From here on every place has its own pin, even two in the same building. */
+const APART_ZOOM = STREET_ZOOM + 2;
+
+let points = [];
+let groupedAt = null;
 const markers = new Map();
 
 function setupMap() {
@@ -150,34 +154,8 @@ function setupMap() {
     countryBounds = b;
     tryFrame();
   });
-  map.on('load', () => {
-    map.addSource('places', {
-      type: 'geojson',
-      data: { type: 'FeatureCollection', features: [] },
-      cluster: true,
-      clusterRadius: 33,
-      clusterMaxZoom: STREET_ZOOM,
-      clusterProperties: { top: ['any', ['==', ['get', 'group'], 1]] },
-    });
-    // Invisible layer: it makes MapLibre build the clusters, which are then drawn as HTML markers.
-    map.addLayer({ id: 'places', type: 'circle', source: 'places', paint: { 'circle-opacity': 0, 'circle-radius': 1 } });
-    clusterSource = map.getSource('places');
-    applyPoints();
-  });
-  map.on('render', syncMarkers);
+  map.on('zoom', syncMarkers);
   map.on('click', hideCard);
-}
-
-function applyPoints() {
-  if (!clusterSource) return;
-  clusterSource.setData({
-    type: 'FeatureCollection',
-    features: latest.points.map((p) => ({
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [p.lng, p.lat] },
-      properties: { id: p.id, group: gradeGroup(p.inspections[0].grade) },
-    })),
-  });
 }
 
 function pinElement(place) {
@@ -196,50 +174,42 @@ function pinElement(place) {
   return marker;
 }
 
-function clusterElement(id, count, top, lngLat) {
+function clusterMarker(places) {
   const el = document.createElement('div');
   el.className = 'cluster-icon';
   el.style.zIndex = '4';
   const inner = document.createElement('span');
-  inner.className = top ? 'cluster cluster-top' : 'cluster';
+  inner.className = places.some((p) => gradeGroup(p.inspections[0].grade) === 1) ? 'cluster cluster-top' : 'cluster';
   const n = document.createElement('span');
-  n.textContent = String(count);
+  n.textContent = String(places.length);
   inner.append(n);
   el.append(inner);
-  el.addEventListener('click', async (e) => {
+  el.addEventListener('click', (e) => {
     e.stopPropagation();
     hideCard();
-    const zoom = await clusterSource.getClusterExpansionZoom(id);
-    map.easeTo({ center: lngLat, zoom, duration: prefersReducedMotion() ? 0 : 500 });
+    map.easeTo({ center: centre(places), zoom: splitZoom(places, map.getZoom(), APART_ZOOM), duration: prefersReducedMotion() ? 0 : 500 });
   });
   return new maplibregl.Marker({ element: el });
 }
 
-/** Keeps one HTML marker per visible pin or cluster in step with MapLibre's clustering. */
+const centre = (places) => ['lng', 'lat'].map((k) => places.reduce((sum, p) => sum + p[k], 0) / places.length);
+
+/** Keeps one HTML marker per pin or circle in step with the zoom. */
 function syncMarkers() {
-  if (!clusterSource || !map.isSourceLoaded('places')) return;
-  const seen = new Set();
-  for (const f of map.querySourceFeatures('places')) {
-    const p = f.properties;
-    const key = p.cluster ? `c${p.cluster_id}:${p.point_count}` : `p${p.id}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    if (markers.has(key)) continue;
-    const lngLat = f.geometry.coordinates;
-    let marker;
-    if (p.cluster) marker = clusterElement(p.cluster_id, p.point_count, p.top, lngLat);
-    else {
-      const place = latest.byId.get(p.id);
-      if (!place) continue;
-      marker = pinElement(place);
-    }
-    markers.set(key, marker.setLngLat(lngLat).addTo(map));
-  }
+  const zoom = map.getZoom();
+  const step = Math.min(zoomStep(zoom), APART_ZOOM);
+  if (step === groupedAt) return;
+  groupedAt = step;
+  const groups = zoom >= APART_ZOOM ? points.map((p) => [p]) : groupPlaces(points, zoom);
+  const wanted = new Map(groups.map((g) => [g.map((p) => p.id).sort().join(' '), g]));
   for (const [key, marker] of markers) {
-    if (!seen.has(key)) {
+    if (!wanted.has(key)) {
       marker.remove();
       markers.delete(key);
     }
+  }
+  for (const [key, g] of wanted) {
+    if (!markers.has(key)) markers.set(key, (g.length > 1 ? clusterMarker(g) : pinElement(g[0])).setLngLat(centre(g)).addTo(map));
   }
 }
 
@@ -252,12 +222,12 @@ function geoKey(f) {
 }
 
 function updateMap(shown, all) {
-  const points = mappablePlaces(shown);
+  points = mappablePlaces(shown);
   allPlaces = mappablePlaces(all);
-  latest = { points, byId: new Map(points.map((p) => [p.id, p])) };
   for (const marker of markers.values()) marker.remove();
   markers.clear();
-  applyPoints();
+  groupedAt = null;
+  syncMarkers();
   emptyEl.hidden = points.length > 0 || !anyFilterActive(getFilters());
   if (cardEl && !cardEl.hidden && !shown.some((p) => p.id === cardEl.dataset.placeId)) hideCard();
   const key = geoKey(getFilters());
