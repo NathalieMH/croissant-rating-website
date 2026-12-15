@@ -183,7 +183,7 @@ export default {
   revokeAllConfirm: 'Sign out on all devices, including this one?',
   welcomeInspector: (name) => `Welcome, Inspector ${name}!`,
   onboardingKicker: 'Your first day at the Bureau',
-  welcomeSole: 'The Bureau has one inspector, and it will stay that way. Judging croissants takes complete objectivity, and you are the only one we trust to have it.',
+  welcomeSole: 'The Bureau International des Croissants has one inspector, and it will stay that way. Judging croissants takes complete objectivity, and you are the only one we trust to have it.',
   welcomeGeneral: 'The Bureau looks forward to your work. Croissants are graded here from 1+ to 6, whatever the bakery’s reputation.',
   agendaTitle: 'On today’s agenda',
   agenda: ['Set up your passkey', 'File your recovery code safely', 'Inspect your first croissant'],

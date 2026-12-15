@@ -184,7 +184,7 @@ export default {
   revokeAllConfirm: 'Auf allen Geräten abmelden, auch auf diesem?',
   welcomeInspector: (name) => `Willkommen, Inspektor ${name}!`,
   onboardingKicker: 'Ihr erster Tag im Bureau',
-  welcomeSole: 'Das Bureau hat nur einen Inspektor, und dabei bleibt es. Croissants zu beurteilen verlangt völlige Objektivität, und die trauen wir nur Ihnen zu.',
+  welcomeSole: 'Das Bureau International des Croissants hat nur einen Inspektor, und dabei bleibt es. Croissants zu beurteilen verlangt völlige Objektivität, und die trauen wir nur Ihnen zu.',
   welcomeGeneral: 'Das Bureau freut sich auf Ihre Arbeit. Croissants werden hier mit Noten von 1+ bis 6 bewertet, ohne Ansehen der Bäckerei.',
   agendaTitle: 'Heute auf der Tagesordnung',
   agenda: ['Passkey einrichten', 'Wiederherstellungscode sicher aufbewahren', 'Das erste Croissant prüfen'],
