@@ -260,5 +260,8 @@ export default {
       'Nur für den Inspektor: Das Erfassungsformular nutzt OpenStreetMap (Photon, Nominatim), um Bäckereien und Adressen zu finden.',
       'Die Schaltfläche „In Google Maps öffnen“ führt zu Google Maps; dort gilt die Datenschutzerklärung von Google.',
     ],
+    correctionsTitle: 'Korrekturen',
+    correctionsText: 'Wünschen Sie eine Korrektur, schreiben Sie uns bitte auf GitHub. Dafür benötigen Sie ein GitHub-Konto.',
+    correctionsLink: 'Zum Projekt auf GitHub',
   },
 };

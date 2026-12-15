@@ -259,5 +259,8 @@ export default {
       'Only for the inspector: the logging form uses OpenStreetMap (Photon, Nominatim) to find bakeries and addresses.',
       'The “Open in Google Maps” button takes you to Google Maps, where Google’s privacy policy applies.',
     ],
+    correctionsTitle: 'Corrections',
+    correctionsText: 'To ask for a correction, please write to us on GitHub. You need a GitHub account for this.',
+    correctionsLink: 'Go to the project on GitHub',
   },
 };

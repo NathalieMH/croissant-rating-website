@@ -6,6 +6,8 @@ import { GRADES } from '../shared/grades.js';
 import { gradeNumeral, ornament } from '../components.js';
 import { gradeWord } from '../i18n.js';
 
+const ISSUES_URL = 'https://github.com/NathalieMH/croissant-rating-website/issues';
+
 export function renderAbout(root) {
   const a = t().about;
   const scale = h('ul', { class: 'scale' },
@@ -33,5 +35,8 @@ export function renderLegal(root) {
     h('p', { text: l.siteText }),
     l.privacyText.map((p) => h('p', { text: p })),
     h('h3', { class: 'kicker', text: l.thirdTitle }),
-    h('ul', {}, l.third.map((p) => h('li', { text: p })))));
+    h('ul', {}, l.third.map((p) => h('li', { text: p }))),
+    h('h3', { class: 'kicker', text: l.correctionsTitle }),
+    h('p', { text: l.correctionsText }),
+    h('p', {}, h('a', { class: 'link', href: ISSUES_URL, target: '_blank', rel: 'noopener', text: l.correctionsLink }))));
 }
