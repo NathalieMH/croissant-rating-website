@@ -275,6 +275,27 @@
           "timeZone": "America/New_York"
         }
       ]
+    },
+    {
+      "id": "sweetleaf-coffee-new-york-cz44",
+      "name": "Sweetleaf Coffee",
+      "nameSource": "osm",
+      "address": "Freeman Street 159",
+      "city": "New York",
+      "lat": 40.734535,
+      "lng": -73.95538,
+      "country": "US",
+      "continent": "north-america",
+      "inspections": [
+        {
+          "number": 14,
+          "date": "2026-12-15",
+          "grade": "2-",
+          "inspectorId": "nathalie",
+          "createdAt": "2026-12-15T21:35:08.528Z",
+          "timeZone": "America/New_York"
+        }
+      ]
     }
   ]
 }
