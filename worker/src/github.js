@@ -3,6 +3,8 @@
 import { validateDoc } from '../../assets/js/shared/model.js';
 import { HttpError } from './util.js';
 
+/** Commits are public: without this, GitHub would sign them with the token owner's name and e-mail. */
+const SIGNATURE = { name: 'NathalieMH', email: '25570965+NathalieMH@users.noreply.github.com' };
 const ENTRIES = 'data/entries.json';
 const MAX_ATTEMPTS = 3;
 
@@ -68,7 +70,7 @@ export async function commitChange(env, change) {
       }
     }
     const newTree = await ghJson(env, '/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: treeSha, tree }) });
-    const commit = await ghJson(env, '/git/commits', { method: 'POST', body: JSON.stringify({ message: result.message, tree: newTree.sha, parents: [commitSha] }) });
+    const commit = await ghJson(env, '/git/commits', { method: 'POST', body: JSON.stringify({ message: result.message, tree: newTree.sha, parents: [commitSha], author: SIGNATURE, committer: SIGNATURE }) });
     const res = await gh(env, `/git/refs/heads/${env.GITHUB_BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha, force: false }) });
     if (res.ok) return { ...result, commit: commit.sha };
     if (res.status !== 422 && res.status !== 409) throw new HttpError(502, 'github_error', { githubStatus: res.status });
