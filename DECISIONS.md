@@ -1,10 +1,8 @@
 # Decisions
 
-## ⚠️ NEEDS YOUR CONFIRMATION: bakery name and Google's terms
+## Bakery name and Google's terms (confirmed by the owner, 2026-12-14)
 
-**Question.** When the inspector picks a Google suggestion and OpenStreetMap has no matching bakery, may he confirm Google's spelling of the name with one tap ("Use this name"), or must he type the name himself?
-
-**Conclusion: the one-tap variant is, in my reading, not compliant. The typing variant is defensible. I recommend keeping `NAME_CONFIRMATION_MODE: 'type'`** (the current default in `assets/js/config.js`). I'm not a lawyer, and this is my reading of the terms, not legal advice.
+**Decision: the inspector types the name himself. There is no one-tap confirmation.** The owner confirmed this on 2026-12-14, and the one-tap variant and its setting (`NAME_CONFIRMATION_MODE`) were removed. When OpenStreetMap knows the bakery, the name comes from OSM. Otherwise it is his own entry, and Google's spelling is shown only as a hint. Going "fully Google" (a Google map with Google's names) was considered and rejected, because storing names is forbidden on any map: see `docs/research/2026-12-14-maps-and-place-names.md`.
 
 **The terms I relied on** (read on 14 Dec 2026):
 
@@ -17,15 +15,6 @@
 **Why one tap is not enough.** With one tap, the stored string is Google's `displayName`, saved verbatim. The tap proves that he agrees with it, but the content still comes from Google. The EEA terms name this exact case: copying and saving business names. The only carve-out for user-confirmed data covers *addresses* a user would have typed anyway, and it explicitly excludes the suggestion list. Stretching it to business names would be arguing by analogy. The typing variant makes that analogy literally true.
 
 **Why typing is defensible.** He is standing in the bakery, and its name is on the shop sign. What gets stored is his own input (`"nameSource": "inspector"`), so no Google content is copied into the repository. One grey area remains: the form shows Google's spelling as a hint, as the brief asks. If he retypes it letter for letter, a strict reader could still call that copying. The most cautious variant hides the hint entirely. That is a one-line change; tell me if you want it.
-
-**Risk of each variant**
-
-| Variant | Compliance risk | Practical risk | Friction for him |
-|---|---|---|---|
-| `type` (default) | Low. His own entry; only the hint is a grey area | Very low | He types a name, but only for bakeries that OpenStreetMap doesn't know. Most of the time the OSM match fills the name with no tap at all |
-| `one-tap` | Medium to high under the EEA terms (§3.3.2(a)(iii)); medium under the global terms (§3.2.3(b), (c)) | Low for a one-user hobby site. If Google objected, the realistic consequence is a suspended Places key; the form would fall back to OpenStreetMap search | One tap |
-
-**Recommendation:** keep `type`. Both variants are built and tested (`tests/e2e/inspector.spec.js`, "typing mode" and "one-tap mode"). **I will not switch the setting, and the project isn't done, until you confirm.**
 
 Related choices that I consider compliant, listed here so you can check them:
 - Only the Google place ID is ever written to `entries.json` or kept on the device (offline drafts drop Google's name, address and position). This is asserted in the tests.
@@ -84,7 +73,7 @@ Related choices that I consider compliant, listed here so you can check them:
 
 ## German copy review
 
-A separate native-German copy-editor sub-agent reviewed `assets/js/i18n/de.js` (all UI strings, aria labels, errors, About, Imprint & privacy), the German section of `README.md` and the German meta description. The fixes below were applied, then re-reviewed. The second pass found two more changes (marked ²). After those, nothing in the German was left to fix. Item 20 in the table below still waits on your bakery-name decision.
+A separate native-German copy-editor sub-agent reviewed `assets/js/i18n/de.js` (all UI strings, aria labels, errors, About, Imprint & privacy), the German section of `README.md` and the German meta description. The fixes below were applied, then re-reviewed. The second pass found two more changes (marked ²). After those, nothing in the German was left to fix. The decision to type the name means README step 4.4 is correct as written.
 
 **Changes to the brief's string table: none.** The reviewer confirmed every table string, with real values, as grammatical and idiomatic. "Geprüft im Zeitraum" was flagged as borderline-acceptable; "Prüfzeitraum" would be tighter. It is kept as given.
 
@@ -110,5 +99,3 @@ A separate native-German copy-editor sub-agent reviewed `assets/js/i18n/de.js` (
 | README 3 | … mit einem Tipp auf das Siegel, im Vollbild. | … auf dem Home-Bildschirm. Die Website erscheint dann im Vollbild.² | Comma; "Sie" ambiguity; says where the seal is |
 | README 3.2 | Teilen-Symbol only | Adds „•••“ / „Mehr anzeigen“ fallbacks for iOS 26's compact Safari layout | **Unverified on a real device** |
 | README 7 | Ist Ihr altes iPhone mit derselben Apple-ID verbunden … | Melden Sie sich auf dem neuen iPhone mit demselben Apple Account an … | The logic was backwards; Apple's current term |
-
-Open: README step 4.4 describes only typing the name. If you choose one-tap, it must mention „Diesen Namen übernehmen“.
