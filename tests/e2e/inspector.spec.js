@@ -198,7 +198,7 @@ test.describe.serial('inspector (Google enabled)', () => {
     await confirm.getByTestId('place-name').fill('Pan Ya Hidden');
     await page.getByTestId('file-verdict').click();
     await expect(page.locator('h1')).toHaveText('Pan Ya Hidden');
-    await expect(page.locator('.tag-quiet')).toHaveText('Draft: pin not yet placed');
+    await expect(page.locator('.tag-quiet')).toHaveText('Pin not yet placed');
     const id = decodeURIComponent(page.url().split('#/place/')[1]);
     let place = (await mockState()).entries.places.find((p) => p.id === id);
     expect(place).toMatchObject({ nameSource: 'inspector', draft: true, googlePlaceId: 'ChIJnoOsmMatchTokyo0003' });
@@ -265,7 +265,7 @@ test.describe.serial('inspector (Google enabled)', () => {
     await page.goto(`/#/place/${placeId}`);
     await page.getByTestId('delete-place').click();
     const dlg = page.locator('dialog.dialog');
-    await expect(dlg).toContainText('Delete Kōji Bakery with all its verdicts and its photo?');
+    await expect(dlg).toContainText('Delete Kōji Bakery with all its verdicts and photos?');
     await dlg.locator('.btn-destructive').click();
     await expect(page).toHaveURL(/#\/map/);
     const state = await mockState();

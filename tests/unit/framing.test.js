@@ -12,7 +12,7 @@ test('Japan and the US are framed across the Pacific', () => {
   const [[, w], [, e]] = frameBounds([tokyo, sf]);
   assert.ok(e - w < 180, `span ${e - w} should be narrower than half the world`);
   assert.ok(w < 139.7 && e > 237.58);
-  assert.equal(displayLng(sf.lng, 360), 237.58);
+  assert.ok(Math.abs(displayLng(sf.lng, 360) - 237.58) < 1e-9);
 });
 
 test('Paris and Lyon are not shifted and both fit with a buffer', () => {

@@ -90,7 +90,7 @@ export default {
   notFoundTitle: 'Not in the register.',
   notFoundText: 'The Bureau has no record of this page.',
   toTheMap: 'To the inspection map',
-  draftTag: 'Draft: pin not yet placed',
+  draftTag: 'Pin not yet placed',
   demoTag: 'Demo entry',
 
   inspectorActions: 'Inspector actions',
@@ -100,7 +100,7 @@ export default {
   placePinHelp: 'Tap the map where the bakery is, then save.',
   savePin: 'Save position',
   deletePlace: 'Delete place',
-  deletePlaceConfirm: (name) => `Delete ${name} with all its verdicts and its photo? This can’t be undone.`,
+  deletePlaceConfirm: (name) => `Delete ${name} with all its verdicts and photos? This can’t be undone.`,
   deleteButton: 'Delete',
   removeFromHistory: 'Remove from history',
   removeHistoryConfirm: 'Remove this inspection from the history? This can’t be undone.',
