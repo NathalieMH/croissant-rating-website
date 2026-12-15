@@ -1,13 +1,13 @@
 // The landing views: inspection map and rankings. Side by side on tablet and desktop.
 import { h, append, clear, prefersReducedMotion, toast } from '../dom.js';
 import { t, formatDate, collator } from '../i18n.js';
-import { bicIcon, uiIcon, pinSvg, pinMetrics } from '../icons.js';
+import { bicIcon, uiIcon } from '../icons.js';
 import { gradeGroup } from '../shared/grades.js';
 import { applyFilters, sortPlaces, ranks, stats, anyFilterActive } from '../filters.js';
 import { getFilters, getSort, subscribe, queryString } from '../store.js';
 import { app, visiblePlaces, mappablePlaces, thumbUrl, googleMapsUrl } from '../data.js';
 import { regionFrame } from '../framing.js';
-import { maplibregl, createMap, dotMarker, STREET_ZOOM } from '../basemap.js';
+import { maplibregl, createMap, dotMarker, gradeMarker, STREET_ZOOM } from '../basemap.js';
 import { filterButton, gradeChips, activeFilterChips, sortSelect, gradeNumeral, gradeMarkWithLabel, quoted, placeLine } from '../components.js';
 import { pendingDraftsBanner } from './log.js';
 
@@ -166,12 +166,8 @@ function applyPoints() {
 }
 
 function pinElement(place) {
-  const g = place.inspections[0].grade;
-  const m = pinMetrics(g);
-  const el = document.createElement('div');
-  el.className = 'pin';
-  el.innerHTML = pinSvg(g); // our own static SVG; no user text
-  el.style.zIndex = String(m.zIndexOffset > 0 ? 3 : m.zIndexOffset < 0 ? 1 : 2);
+  const marker = gradeMarker(place.inspections[0].grade);
+  const el = marker.getElement();
   el.tabIndex = 0;
   el.setAttribute('role', 'button');
   el.setAttribute('aria-label', place.name);
@@ -182,7 +178,7 @@ function pinElement(place) {
   };
   el.addEventListener('click', open);
   el.addEventListener('keydown', (e) => e.key === 'Enter' && open(e));
-  return new maplibregl.Marker({ element: el, anchor: 'top-left', offset: [-m.anchor[0], -m.anchor[1]] });
+  return marker;
 }
 
 function clusterElement(id, count, top, lngLat) {

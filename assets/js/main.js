@@ -4,7 +4,7 @@ import { loadIcons, bicIcon, accountIcon } from './icons.js';
 import { parseHash, readFromUrl, queryString } from './store.js';
 import { app, loadPublic, loadLatest, loadInspector } from './data.js';
 import { renderBrowse, leaveBrowse } from './views/browse.js';
-import { renderPlace, renderNotFound } from './views/place.js';
+import { renderPlace, renderNotFound, leavePlace } from './views/place.js';
 import { renderLog, leaveLog } from './views/log.js';
 import { renderLogin, renderEnroll, renderRecover } from './views/auth.js';
 import { renderAbout, renderLegal } from './views/pages.js';
@@ -49,6 +49,7 @@ function switchLanguage(lang) {
 function render() {
   leaveBrowse();
   leaveLog();
+  leavePlace();
   const { route, params } = parseHash();
   const [name, ...rest] = route;
   const d = t();

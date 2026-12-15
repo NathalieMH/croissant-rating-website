@@ -48,6 +48,7 @@ test.describe('viewer on iPhone', () => {
     await expect(page.locator('.stamp')).toHaveAttribute('aria-label', 'BIC · INSPECTED');
     await expect(page.locator('.history-grade')).toHaveText('1−');
     await expect(page.locator('.byline')).toContainText('Inspected by Alexander Hager');
+    await expect(page.getByTestId('mini-map').locator('.pin')).toHaveCount(1);
     const href = await page.getByTestId('gmaps').getAttribute('href');
     expect(href).toMatch(/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Boulangerie\+Exemple/);
     expect(href).not.toContain('query_place_id');

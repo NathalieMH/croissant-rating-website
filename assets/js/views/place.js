@@ -1,6 +1,6 @@
 // The inspection page: current verdict, remarks, history and inspector actions.
 import { h, append, confirmDialog, toast, clear } from '../dom.js';
-import { createMap, dotMarker } from '../basemap.js';
+import { createMap, dotMarker, gradeMarker } from '../basemap.js';
 import { t, formatDate, countryName, continentName, gradeWord, number4 } from '../i18n.js';
 import { uiIcon, bicIcon } from '../icons.js';
 import { app, findPlace, inspectorOf, photoUrl, googleMapsUrl, adoptDoc } from '../data.js';
@@ -8,6 +8,8 @@ import { ornament, gradeNumeral, gradeMarkWithLabel, quoted } from '../component
 import { call } from '../api.js';
 import { reverseGeocode } from '../osm.js';
 import { errorMessage } from './errors.js';
+
+let miniMap = null;
 
 export function renderPlace(root, id, { backHref }) {
   const d = t();
@@ -39,6 +41,7 @@ export function renderPlace(root, id, { backHref }) {
           h('p', { class: 'grade-word', text: gradeWord(v.grade) })),
         h('div', { class: 'stamp', role: 'img', 'aria-label': d.stampLabel }, h('span', { text: d.stampTop }), h('span', { text: d.stampBottom }))),
       v.note ? [h('p', { class: 'kicker', text: d.remarks }), h('blockquote', { class: 'remarks serif', text: quoted(v.note) })] : null,
+      place.draft ? null : locationMap(place),
       place.draft ? null : h('a', { class: 'btn btn-primary btn-block', href: googleMapsUrl(place), target: '_blank', rel: 'noopener', 'data-testid': 'gmaps' },
         uiIcon('map-pin', 15), h('span', { text: d.openInGoogleMaps })),
       history.length ? h('section', { class: 'history', 'aria-labelledby': 'hist-title' },
@@ -49,6 +52,23 @@ export function renderPlace(root, id, { backHref }) {
       app.inspector ? inspectorActions(place) : null),
   );
   root.append(page);
+}
+
+/** A small map with the place's pin. It stays put under a swipe, so the page scrolls past it; the buttons zoom. */
+function locationMap(place) {
+  const el = h('div', { class: 'mini-map', role: 'group', 'aria-label': place.name, 'data-testid': 'mini-map' });
+  requestAnimationFrame(() => {
+    if (!el.isConnected) return;
+    miniMap = createMap(el, { center: [place.lng, place.lat], zoom: 15 });
+    for (const gesture of ['dragPan', 'scrollZoom', 'touchZoomRotate', 'doubleClickZoom', 'boxZoom', 'keyboard']) miniMap[gesture].disable();
+    gradeMarker(place.inspections[0].grade).setLngLat([place.lng, place.lat]).addTo(miniMap);
+  });
+  return el;
+}
+
+export function leavePlace() {
+  miniMap?.remove();
+  miniMap = null;
 }
 
 function historyRow(place, i) {

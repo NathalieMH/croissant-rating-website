@@ -279,6 +279,8 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 .quiet-actions { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--ink-muted); }
 .quiet-actions .link { color: var(--ink-muted); }
 .pin-placer { margin-bottom: 16px; }
+.mini-map { height: 200px; margin: 18px 0 10px; border: 1px solid var(--rule); }
+.mini-map .pin { cursor: default; }
 .pin-map { height: 280px; margin: 10px 0; border: 1px solid var(--rule); }
 .lightbox { padding: 0; border: 0; max-width: 96vw; max-height: 96vh; background: transparent; }
 .lightbox::backdrop { background: rgba(30, 42, 68, .9); }

@@ -1,5 +1,6 @@
 // The Bureau's basemap: MapLibre GL drawing OpenFreeMap vector tiles in our own style (assets/map/style.json).
 import * as maplibregl from '../vendor/maplibre/maplibre-gl.mjs';
+import { pinMetrics, pinSvg } from './icons.js';
 
 export { maplibregl };
 
@@ -49,6 +50,16 @@ export function createMap(container, { center = [10, 30], zoom = 0.6 } = {}) {
   // Exposes the zoom level, e.g. for checks in the end-to-end tests.
   map.on('moveend', () => { container.dataset.zoom = map.getZoom().toFixed(2); });
   return map;
+}
+
+/** A place's pin, drawn for its grade. */
+export function gradeMarker(grade) {
+  const m = pinMetrics(grade);
+  const el = document.createElement('div');
+  el.className = 'pin';
+  el.innerHTML = pinSvg(grade); // our own static SVG; no user text
+  el.style.zIndex = String(m.zIndexOffset > 0 ? 3 : m.zIndexOffset < 0 ? 1 : 2);
+  return new maplibregl.Marker({ element: el, anchor: 'top-left', offset: [-m.anchor[0], -m.anchor[1]] });
 }
 
 /** A small navy dot: "you are here", or a pin being placed. */
