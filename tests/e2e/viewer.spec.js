@@ -34,7 +34,7 @@ test.describe('viewer on iPhone', () => {
     await expect(page.getByTestId('log-button')).toHaveCount(0);
     await page.goto('/#/log');
     await expect(page).toHaveURL(/#\/login$/);
-    await expect(page.getByTestId('inspector-access')).toHaveText('Inspector access');
+    await expect(page.getByTestId('inspector-access')).toHaveText('Inspector sign-in');
   });
 
   test('inspection page reads like an official document', async ({ page }) => {

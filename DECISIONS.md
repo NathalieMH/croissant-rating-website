@@ -24,6 +24,7 @@
 - **A filed pin can be moved** ("Move the pin" on the place page), because the GPS position of a bakery entered by hand may be wrong.
 - **The button and form are called "Neue Inspektion" in German** (owner, 2026-12-15), not "Inspektion erfassen" as in the brief's table. English stays "Log an inspection".
 - **English says "Issue verdict"** (owner, 2026-12-15), not "File verdict" as in the brief: one files a report but issues a verdict. The stamp reads "Verdict issued." German stays "Urteil fällen".
+- **The footer's account link** (owner, 2026-12-15) reads "Inspector sign-in", or the inspector's name and "Account" once signed in, with an icon of someone biting a croissant. The person is drawn for this; the croissant is the final `croissant-solid.svg`, unaltered. The red rule at the top now scrolls away with the page instead of sticking over the content.
 - **Rate limiting** uses the Workers Rate Limiting API: 10 sign-in requests per minute per IP, and 20 writes per minute per inspector. KV-based counters would spend the free plan's 1,000 KV writes a day.
 - **Workers free plan:** 100,000 requests a day and 10 ms CPU per request. Passkey verification uses WebCrypto. The recovery code is hashed with SHA-256; it is random, so no slow hash is needed. A write costs at most about 24 GitHub subrequests (3 attempts × 8), well under the limit of 50.
 - **Session tokens** are HMAC-signed, last 30 days, and are kept in `localStorage` as the brief specifies. "Sign out on all devices" bumps a per-user generation counter.

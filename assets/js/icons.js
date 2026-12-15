@@ -50,6 +50,17 @@ export function bicIcon(name, size = 24, cls = '') {
   return span;
 }
 
+/** The inspector's account: someone taking a bite of the Bureau's croissant. */
+export function accountIcon(size = 28) {
+  const span = document.createElement('span');
+  span.className = 'ico';
+  const croissant = svgText['croissant-solid'].replace('width="24" height="24"', 'x="18.5" y="6" width="14" height="14"');
+  span.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round((size * 34) / 32)}" height="${size}" viewBox="0 0 34 32" aria-hidden="true" focusable="false">`
+    + '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.42 9.82A8.5 8.5 0 1 0 18.51 16.46L14 12.5Z"/><path d="M2 30c0-5.5 4-8 10-8s10 2.5 10 8"/></g>'
+    + `<circle cx="13.5" cy="6.8" r="1.3" fill="currentColor"/><g transform="rotate(-70 25.5 13)">${croissant}</g></svg>`;
+  return span;
+}
+
 /** A Lucide UI icon element. */
 export function uiIcon(name, size = 16) {
   const span = document.createElement('span');

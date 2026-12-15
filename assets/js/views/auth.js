@@ -66,7 +66,7 @@ export function renderLogin(root) {
 function renderSignedIn(root) {
   const d = t();
   const hasDemo = app.doc.places.some((p) => p.demo);
-  shell(root, d.loginTitle,
+  shell(root, d.accountTitle,
     h('p', { 'data-testid': 'signed-in', text: d.signedInAs(app.inspector.name) }),
     h('div', { class: 'stack' },
       h('a', { class: 'btn btn-primary', href: '#/log', text: d.logInspection }),

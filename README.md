@@ -125,7 +125,7 @@ It prints a link that works once and expires after 24 hours. Add `--until 2026-1
 
 ## Running the site
 
-**Demo entries.** The site ships with eight fake places marked `"demo": true`, so it isn't empty on the first day. Signed in, open **Inspector access** in the footer and tap **Remove demo entries**. One commit removes them.
+**Demo entries.** The site ships with eight fake places marked `"demo": true`, so it isn't empty on the first day. Signed in, open your account (your name in the footer) and tap **Remove demo entries**. One commit removes them.
 
 **Freshness.** Visitors read the deployed `data/entries.json`; GitHub Pages redeploys about a minute after each commit. A signed-in inspector reads the latest data through the Worker, so his own changes show at once.
 
@@ -176,7 +176,7 @@ Ab jetzt öffnen Sie die Website mit einem Tipp auf das Siegel auf dem Home-Bild
 
 ### 4. Eine Inspektion erfassen
 
-1. Tippen Sie auf **„Neue Inspektion“**. Ist die Schaltfläche nicht zu sehen, tippen Sie unten auf **„Zugang für Inspektoren“** und dann auf **„Mit Passkey anmelden“**.
+1. Tippen Sie auf **„Neue Inspektion“**. Ist die Schaltfläche nicht zu sehen, tippen Sie unten auf **„Anmeldung für Inspektoren“** und dann auf **„Mit Passkey anmelden“**.
 2. Beim ersten Mal fragt das iPhone, ob die Website Ihren Standort verwenden darf. Erlauben Sie es: Dann stehen die Bäckereien in Ihrer Nähe oben.
 3. Geben Sie unter **„Welche Bäckerei?“** die ersten Buchstaben ein und tippen Sie auf die richtige Bäckerei.
 4. Steht die Bäckerei nicht in der Liste, tippen Sie auf **„Nicht dabei? Selbst eintragen“** und geben Sie den Namen so ein, wie er am Laden steht. Der Pin wird dort gesetzt, wo Sie gerade stehen.
@@ -196,5 +196,5 @@ Waren Sie schon einmal in derselben Bäckerei, meldet die Website: **„… wurd
 ### 7. Neues iPhone
 
 - Melden Sie sich auf dem neuen iPhone mit demselben Apple Account an wie auf dem alten. Dann ist der Passkey über den iCloud-Schlüsselbund automatisch da.
-- Haben Sie kein Gerät mehr: Tippen Sie unter **„Zugang für Inspektoren“** auf **„Alle Geräte verloren? Wiederherstellungscode verwenden“**, geben Sie Ihre Inspektor-Kennung (`alexander`) und den ausgedruckten Code ein und richten Sie einen neuen Passkey ein. Danach zeigt die Website einen **neuen** Code: Drucken Sie ihn wieder aus, der alte gilt nicht mehr.
+- Haben Sie kein Gerät mehr: Tippen Sie unter **„Anmeldung für Inspektoren“** auf **„Alle Geräte verloren? Wiederherstellungscode verwenden“**, geben Sie Ihre Inspektor-Kennung (`alexander`) und den ausgedruckten Code ein und richten Sie einen neuen Passkey ein. Danach zeigt die Website einen **neuen** Code: Drucken Sie ihn wieder aus, der alte gilt nicht mehr.
 - Oder bitten Sie um einen neuen Einladungslink.

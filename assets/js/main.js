@@ -1,6 +1,6 @@
 import { h, clear } from './dom.js';
 import { t, detectLanguage, setLanguage, getLanguage } from './i18n.js';
-import { loadIcons, bicIcon } from './icons.js';
+import { loadIcons, bicIcon, accountIcon } from './icons.js';
 import { parseHash, readFromUrl, queryString } from './store.js';
 import { app, loadPublic, loadLatest, loadInspector } from './data.js';
 import { renderBrowse, leaveBrowse } from './views/browse.js';
@@ -33,7 +33,7 @@ function footer() {
     h('nav', { class: 'footer-links' },
       h('a', { href: '#/about', text: d.footerAbout }),
       h('a', { href: '#/legal', text: d.footerLegal }),
-      h('a', { href: '#/login', 'data-testid': 'inspector-access', text: app.inspector ? d.signedInAs(app.inspector.name) : d.inspectorAccess })));
+      h('a', { class: 'account', href: '#/login', 'data-testid': 'inspector-access' }, accountIcon(), h('span', { text: app.inspector ? d.accountOf(app.inspector.name) : d.inspectorAccess }))));
 }
 
 function switchLanguage(lang) {

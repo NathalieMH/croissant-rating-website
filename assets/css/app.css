@@ -63,7 +63,7 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 .loading { padding: 48px 16px; text-align: center; }
 
 /* The guidebook spine: a 4 px red rule across the very top. */
-.spine { height: 4px; background: var(--red); position: sticky; top: 0; z-index: 1200; }
+.spine { height: 4px; background: var(--red); }
 
 /* Icons */
 .ico { display: inline-flex; align-items: center; justify-content: center; flex: none; line-height: 0; }
@@ -385,8 +385,9 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 
 /* Footer */
 .site-footer { border-top: 1px solid var(--rule); margin-top: 24px; padding: 16px; }
-.footer-links { display: flex; flex-wrap: wrap; gap: 4px 20px; justify-content: center; font-size: 13px; max-width: 1440px; margin: 0 auto; }
+.footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; justify-content: center; font-size: 13px; max-width: 1440px; margin: 0 auto; }
 .footer-links a { color: var(--ink-muted); min-height: 32px; display: inline-flex; align-items: center; }
+.footer-links .account { gap: 8px; min-height: 44px; }
 
 /* Dialogs, filter sheet and popover */
 .dialog { border: 1px solid var(--navy); padding: 20px; max-width: min(92vw, 420px); color: var(--navy); }

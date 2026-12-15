@@ -169,8 +169,10 @@ export default {
   osmSearchNote: 'Search by OpenStreetMap',
   futureDate: 'The date cannot be in the future.',
 
-  inspectorAccess: 'Inspector access',
-  loginTitle: 'Inspector access',
+  inspectorAccess: 'Inspector sign-in',
+  accountOf: (name) => `${name} · Account`,
+  accountTitle: 'Your account',
+  loginTitle: 'Inspector sign-in',
   loginText: 'Reserved for inspectors of the Bureau.',
   loginButton: 'Sign in with passkey',
   loginFailed: 'Sign-in was not successful.',

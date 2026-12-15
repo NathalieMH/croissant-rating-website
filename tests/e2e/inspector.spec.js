@@ -61,7 +61,7 @@ test.describe.serial('inspector', () => {
     await screenshot(page, 'iphone-recovery-code-en');
     await page.getByTestId('recovery-done').click();
     await expect(page.getByTestId('log-button')).toBeVisible();
-    await expect(page.getByTestId('inspector-access')).toHaveText('Signed in as Alexander Hager');
+    await expect(page.getByTestId('inspector-access')).toHaveText('Alexander Hager · Account');
   });
 
   test('an invite link works only once', async () => {

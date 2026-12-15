@@ -170,8 +170,10 @@ export default {
   osmSearchNote: 'Suche über OpenStreetMap',
   futureDate: 'Das Datum darf nicht in der Zukunft liegen.',
 
-  inspectorAccess: 'Zugang für Inspektoren',
-  loginTitle: 'Zugang für Inspektoren',
+  inspectorAccess: 'Anmeldung für Inspektoren',
+  accountOf: (name) => `${name} · Konto`,
+  accountTitle: 'Ihr Konto',
+  loginTitle: 'Anmeldung für Inspektoren',
   loginText: 'Den Inspektoren des Bureaus vorbehalten.',
   loginButton: 'Mit Passkey anmelden',
   loginFailed: 'Die Anmeldung ist fehlgeschlagen.',
