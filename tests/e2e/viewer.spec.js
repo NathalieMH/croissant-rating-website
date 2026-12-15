@@ -137,7 +137,7 @@ test.describe('mini map on a verdict', () => {
     await page.goto(`/#/place/${main.id}`);
     const map = page.getByTestId('mini-map');
     await map.getByRole('button', { name: 'Next Door' }).click();
-    await expect(page.getByTestId('pin-label')).toHaveText('Next Door2\u2212');
+    await expect(page.getByTestId('pin-label')).toHaveText('Next Door, grade: 2\u2212');
   });
 });
 

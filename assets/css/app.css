@@ -287,7 +287,7 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 .pin-label { z-index: 5; pointer-events: none; }
 /* No box: like the map's own labels, a light halo keeps the text readable over streets. */
 .pin-label .maplibregl-popup-content { padding: 0 4px 1px; border: 0; box-shadow: none; background: none; color: #4A4F59; pointer-events: none; }
-.pin-label p { display: flex; align-items: baseline; gap: 6px; margin: 0; font-size: 15px; line-height: 1.2; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 6px #fff; }
+.pin-label p { margin: 0; text-align: center; font-size: 15px; line-height: 1.2; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 6px #fff; }
 .pin-label .grade-num { font-size: 15px; color: inherit; }
 /* The line from the label to its pin. */
 .maplibregl-popup.pin-label .maplibregl-popup-tip { width: 1px; height: 14px; border: 0; background: #4A4F59; }

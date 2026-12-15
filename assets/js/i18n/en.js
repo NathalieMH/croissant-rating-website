@@ -60,6 +60,7 @@ export default {
   sortZA: 'Name Z–A',
 
   mapLabel: 'Map of inspected places',
+  gradeInline: 'grade',
   twoFingers: 'Use two fingers to move the map.',
   noMatches: 'No croissants match these filters.',
   locateMe: 'Show my location',

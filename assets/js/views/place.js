@@ -82,7 +82,7 @@ function locationMap(place) {
       const show = (e) => {
         e.stopPropagation();
         label.setOffset(labelOffset(grade));
-        label.setLngLat([p.lng, p.lat]).setDOMContent(h('p', { 'data-testid': 'pin-label' }, h('span', { class: 'serif', text: p.name }), gradeNumeral(grade))).addTo(miniMap);
+        label.setLngLat([p.lng, p.lat]).setDOMContent(h('p', { class: 'serif', 'data-testid': 'pin-label' }, `${p.name}, ${t().gradeInline}: `, gradeNumeral(grade))).addTo(miniMap);
       };
       el.addEventListener('click', show);
       el.addEventListener('keydown', (e) => e.key === 'Enter' && show(e));
