@@ -17,7 +17,7 @@ import { gradeNumeral } from '../components.js';
 const FORM_KEY = 'bic.form';
 const PENDING_KEY = 'bic.pending';
 const NEAR_M = 300;
-/** A coarser position than this (in metres) only guides the search: no distances, no pin. */
+/** A coarser position than this (in metres) only guides the search: no distances are shown. */
 const COARSE_M = 2000;
 const SEARCH_TIMEOUT_MS = 4000;
 const DEBOUNCE_MS = 300;
@@ -25,7 +25,7 @@ const DEBOUNCE_MS = 300;
 const SEARCH_RETRY_MS = [600, 1500];
 
 let form = null;
-let mem = null; // in-memory only: GPS position and search state
+let mem = null; // in-memory only: search state and his position, which is never saved or filed
 let els = null;
 
 // ---------- Persistence of the unsaved form and of offline drafts ----------
@@ -74,7 +74,7 @@ function phoneTimeZone() {
 
 function blankForm(mode, placeId, number) {
   const timeZone = phoneTimeZone();
-  return { mode, placeId, number, bakery: null, name: '', nameSource: null, nameConfirmed: false, coords: null, grade: null, note: '', date: todayIn(timeZone), timeZone, photo: null, removePhoto: false, pendingId: null };
+  return { mode, placeId, number, bakery: null, name: '', nameSource: null, nameConfirmed: false, grade: null, note: '', date: todayIn(timeZone), timeZone, photo: null, removePhoto: false, pendingId: null };
 }
 
 /** route: ['log'] | ['log', placeId] | ['edit', placeId, number] */
@@ -92,7 +92,7 @@ export async function renderLog(root, route, params) {
   const draftId = params.get('draft');
   if (draftId && saved?.pendingId !== draftId) {
     const pending = pendingDrafts().find((x) => x.id === draftId);
-    const { gps, id, ...rest } = pending || {};
+    const { id, ...rest } = pending || {};
     form = { ...blankForm('new'), ...rest, mode: 'new', pendingId: draftId, bakery: null, nameConfirmed: false };
   } else if (saved && saved.mode === mode && saved.placeId === placeId && saved.number === number) {
     form = { ...blankForm(mode, placeId, number), ...saved };
@@ -110,9 +110,7 @@ export async function renderLog(root, route, params) {
       Object.assign(form, { grade: i.grade, note: i.note || '', date: i.date, timeZone: i.timeZone || phoneTimeZone(), name: place.name, nameSource: place.nameSource, nameConfirmed: true });
     }
   }
-  // A resumed offline draft keeps the position where the croissant was eaten.
-  const draftGps = draftId ? pendingDrafts().find((x) => x.id === draftId)?.gps : null;
-  mem = { gps: draftGps || null, abort: null, timer: null, offline: false, location: 'none', search: null, cardInfo: null };
+  mem = { gps: null, abort: null, timer: null, offline: false, location: 'none', search: null, cardInfo: null };
 
   const title = mode === 'new' ? d.logTitle : mode === 'edit' ? d.editTitle : place.name;
   els = {};
@@ -158,7 +156,7 @@ export async function renderLog(root, route, params) {
   renderDate();
   autoGrow(els.note);
 
-  if (mode === 'new' && !mem.gps) askLocation();
+  if (mode === 'new') askLocation();
 }
 
 /** The close button: asks first when there are entries to lose (the form is saved on every change). */
@@ -184,10 +182,6 @@ function askLocation() {
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       mem.gps = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy };
-      if (form?.bakery?.source === 'manual' && !form.coords && exactGps()) {
-        form.coords = { lat: mem.gps.lat, lng: mem.gps.lng };
-        saveForm();
-      }
       setLocation('on');
       mem.cardInfo?.();
       mem.search?.();
@@ -425,7 +419,7 @@ function keepAsPendingDraft() {
   if (!form.name) return setStatus(d.nameRequired);
   if (!form.grade) return setStatus(d.gradeRequired);
   const id = form.pendingId || `d${Date.now().toString(36)}`;
-  const entry = { id, name: form.name, gps: mem.gps ? { lat: mem.gps.lat, lng: mem.gps.lng } : null, grade: form.grade, note: form.note, date: form.date, timeZone: form.timeZone, photo: form.photo };
+  const entry = { id, name: form.name, grade: form.grade, note: form.note, date: form.date, timeZone: form.timeZone, photo: form.photo };
   setPending([...pendingDrafts().filter((x) => x.id !== id), entry]);
   clearForm();
   toast(d.draftKept, { timeout: 6000 });
@@ -434,26 +428,22 @@ function keepAsPendingDraft() {
 
 async function pick(r) {
   mem.abort?.abort();
-  form.bakery = { source: 'osm', label: r.name, secondary: r.secondary, distanceMeters: r.distanceMeters, osm: { name: r.name, street: r.street, lat: r.lat, lng: r.lng } };
+  form.bakery = { source: 'osm', label: r.name, secondary: r.secondary, osm: { name: r.name, street: r.street, lat: r.lat, lng: r.lng } };
   form.name = r.name;
   form.nameSource = 'osm';
   form.nameConfirmed = true;
-  // Always the bakery's own position: he may be filing from home or from the café next door.
-  form.coords = { lat: r.lat, lng: r.lng };
   if (await offerExisting()) return;
   renderBakery();
   saveForm();
 }
 
-/** A bakery OpenStreetMap doesn't know: he types the name; the pin is where he stands, or placed later. */
+/** A bakery OpenStreetMap doesn't know: he types the name, and places the pin after filing. */
 function pickManual(q) {
   mem.abort?.abort();
   form.bakery = { source: 'manual' };
   form.name = q;
   form.nameSource = 'inspector';
   form.nameConfirmed = q.trim().length > 0;
-  const gps = exactGps();
-  form.coords = gps ? { lat: gps.lat, lng: gps.lng } : null;
   renderBakery();
   saveForm();
   setTimeout(() => document.getElementById('place-name')?.focus(), 0);
@@ -499,12 +489,11 @@ function confirmationCard() {
   mem.cardInfo = () => {
     clear(info);
     if (b.osm) {
-      // Distance from the inspector to the bakery itself (not to the stored pin, which may be his own GPS).
       const gps = exactGps();
       const dist = gps ? distanceMeters(gps, b.osm) : undefined;
       info.append(h('p', { class: 'muted small', text: b.secondary || '' }));
       if (dist !== undefined) info.append(h('p', { class: 'distance', 'data-testid': 'distance', text: d.distanceAway(formatDistance(dist)) }));
-    } else info.append(h('p', { class: 'muted small', text: form.coords ? d.pinHere : d.noCoordinates }));
+    } else info.append(h('p', { class: 'muted small', text: d.pinLater }));
   };
   mem.cardInfo();
   return h('div', { class: 'confirm-card', 'data-testid': 'confirm-card' },
@@ -512,7 +501,6 @@ function confirmationCard() {
     info,
     h('button', { type: 'button', class: 'btn', 'data-testid': 'search-again', text: d.notThisOne, onclick: () => {
       form.bakery = null;
-      form.coords = null;
       renderBakery();
       saveForm();
     } }));
@@ -667,11 +655,13 @@ async function submit() {
     } else if (form.mode === 'update') {
       res = await call('/api/inspections', { method: 'POST', body: { ...base, place: { id: form.placeId } } });
     } else {
-      const coords = form.coords;
       const neu = { name: form.name.trim(), nameSource: form.nameSource || 'inspector' };
-      if (coords) Object.assign(neu, coords, await reverseGeocode(coords.lat, coords.lng));
-      // The bakery's own address in OpenStreetMap, not the nearest building's.
-      if (form.bakery.osm?.street) neu.address = form.bakery.osm.street;
+      if (form.bakery.osm) {
+        const { lat, lng, street } = form.bakery.osm;
+        Object.assign(neu, { lat, lng }, await reverseGeocode(lat, lng));
+        // The bakery's own address in OpenStreetMap, not the nearest building's.
+        if (street) neu.address = street;
+      }
       res = await call('/api/inspections', { method: 'POST', body: { ...base, place: { new: neu } } });
     }
     adoptDoc(res.doc);

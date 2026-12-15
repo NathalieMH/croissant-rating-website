@@ -205,14 +205,14 @@ test.describe.serial('inspector', () => {
     expect((await mockState()).log.at(-1).message).toBe('Remove inspection No. 0005 from history: Kōji Bakery by alexander');
   });
 
-  test('not in OpenStreetMap: he enters the name himself, and the pin is where he stands', async () => {
+  test('not in OpenStreetMap: he enters the name himself, and his own position is never saved', async () => {
     await page.goto('/#/log');
     await page.getByTestId('bakery-search').fill('Pan Ya Hidden');
     await expect(page.locator('.search-state')).toHaveText('No bakery found. Try another spelling.');
     await page.getByTestId('not-listed').click();
     const card = page.getByTestId('confirm-card');
     await expect(card.getByTestId('place-name')).toHaveValue('Pan Ya Hidden');
-    await expect(card).toContainText('The pin will be placed where you are standing now.');
+    await expect(card).toContainText('You place the pin on the map afterwards.');
     await screenshot(page, 'iphone-log-not-listed-en');
     await page.getByRole('radio', { name: 'Grade 3, satisfactory' }).click();
     await card.getByTestId('place-name').fill('');
@@ -223,9 +223,8 @@ test.describe.serial('inspector', () => {
     await expect(page.locator('h1')).toHaveText('Pan Ya Hidden');
     const id = decodeURIComponent(page.url().split('#/place/')[1]);
     const place = (await mockState()).entries.places.find((p) => p.id === id);
-    expect(place).toMatchObject({ nameSource: 'inspector', country: 'JP' });
-    expect(place.draft).toBeUndefined();
-    expect(place.lat).toBeCloseTo(GPS.latitude, 4);
+    expect(place).toMatchObject({ nameSource: 'inspector', draft: true });
+    expect([place.lat, place.lng, place.address]).toEqual([undefined, undefined, '']);
   });
 
   test('without a position it is filed as a draft, and the pin is placed later on the map', async () => {
@@ -239,7 +238,7 @@ test.describe.serial('inspector', () => {
     await page.goto('/#/log');
     await page.getByTestId('bakery-search').fill('Bäckerei Ohne Ort');
     await page.getByTestId('not-listed').click();
-    await expect(page.getByTestId('confirm-card')).toContainText('No position available');
+    await expect(page.getByTestId('confirm-card')).toContainText('You place the pin on the map afterwards.');
     await page.getByRole('radio', { name: 'Grade 3, satisfactory' }).click();
     await page.getByTestId('file-verdict').click();
     await expect(page.locator('h1')).toHaveText('Bäckerei Ohne Ort');

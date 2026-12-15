@@ -179,7 +179,7 @@ Ab jetzt öffnen Sie die Website mit einem Tipp auf das Siegel auf dem Home-Bild
 1. Tippen Sie auf **„Neue Inspektion“**. Ist die Schaltfläche nicht zu sehen, tippen Sie unten auf **„Anmeldung für Inspektoren“** und dann auf **„Mit Passkey anmelden“**.
 2. Beim ersten Mal fragt das iPhone, ob die Website Ihren Standort verwenden darf. Erlauben Sie es: Dann stehen die Bäckereien in Ihrer Nähe oben.
 3. Geben Sie unter **„Welche Bäckerei?“** die ersten Buchstaben ein und tippen Sie auf die richtige Bäckerei.
-4. Steht die Bäckerei nicht in der Liste, tippen Sie auf **„Nicht dabei? Selbst eintragen“** und geben Sie den Namen so ein, wie er am Laden steht. Der Pin wird dort gesetzt, wo Sie gerade stehen.
+4. Steht die Bäckerei nicht in der Liste, tippen Sie auf **„Nicht dabei? Selbst eintragen“** und geben Sie den Namen so ein, wie er am Laden steht. Den Pin setzen Sie anschließend auf der Karte.
 5. Wählen Sie die **Note**. Anmerkungen und ein Foto sind freiwillig.
 6. Tippen Sie auf **„Urteil fällen“**. Fertig.
 
