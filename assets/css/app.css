@@ -284,10 +284,14 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 .mini-map { height: 200px; margin: 18px 0 10px; border: 1px solid var(--rule); }
 /* Taps go through it to a neighbour it overlaps. */
 .mini-map .pin-main { z-index: 4 !important; pointer-events: none; }
-.pin-label { z-index: 5; }
-.pin-label .maplibregl-popup-content { padding: 8px 12px; border: 1px solid var(--navy); border-radius: 2px; box-shadow: none; background: var(--paper); color: var(--navy); }
-.pin-label p { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 17px; line-height: 1.2; }
-.pin-label .grade-num { font-size: 20px; }
+.pin-label { z-index: 5; pointer-events: none; }
+/* No box: like the map's own labels, a light halo keeps the text readable over streets. */
+.pin-label .maplibregl-popup-content { padding: 0 4px 1px; border: 0; box-shadow: none; background: none; color: #4A4F59; pointer-events: none; }
+.pin-label p { display: flex; align-items: baseline; gap: 6px; margin: 0; font-size: 15px; line-height: 1.2; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 6px #fff; }
+.pin-label .grade-num { font-size: 15px; color: inherit; }
+/* The line from the label to its pin. */
+.maplibregl-popup.pin-label .maplibregl-popup-tip { width: 1px; height: 14px; border: 0; background: #4A4F59; }
+.maplibregl-popup-anchor-left.pin-label .maplibregl-popup-tip, .maplibregl-popup-anchor-right.pin-label .maplibregl-popup-tip { width: 14px; height: 1px; }
 .pin-map { height: 280px; margin: 10px 0; border: 1px solid var(--rule); }
 .lightbox { padding: 0; border: 0; max-width: 96vw; max-height: 96vh; background: transparent; }
 .lightbox::backdrop { background: rgba(30, 42, 68, .9); }

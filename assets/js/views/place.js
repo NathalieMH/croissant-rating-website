@@ -6,6 +6,7 @@ import { uiIcon, bicIcon } from '../icons.js';
 import { app, findPlace, inspectorOf, photoUrl, googleMapsUrl, adoptDoc, visiblePlaces } from '../data.js';
 import { ornament, gradeNumeral, gradeMarkWithLabel, quoted } from '../components.js';
 import { call } from '../api.js';
+import { gradeGroup } from '../shared/grades.js';
 import { reverseGeocode } from '../osm.js';
 import { errorMessage } from './errors.js';
 
@@ -54,6 +55,14 @@ export function renderPlace(root, id, { backHref }) {
   root.append(page);
 }
 
+/** Where a label's connecting line meets a pin, from the pin's tip: just above its head or rays, or at its side. */
+function labelOffset(grade) {
+  const group = gradeGroup(grade);
+  const up = [0, group === 1 ? -43 : group >= 4 ? -25 : -33];
+  const below = [0, 2];
+  return { bottom: up, 'bottom-left': up, 'bottom-right': up, top: below, 'top-left': below, 'top-right': below, left: [14, -20], right: [-14, -20] };
+}
+
 /** A small map with the place's pin, and any neighbours in grey. It stays put under a swipe, so the page scrolls past it; the buttons zoom. */
 function locationMap(place) {
   const el = h('div', { class: 'mini-map', role: 'group', 'aria-label': place.name, 'data-testid': 'mini-map' });
@@ -62,7 +71,7 @@ function locationMap(place) {
     miniMap = createMap(el, { center: [place.lng, place.lat], zoom: 15 });
     for (const gesture of ['dragPan', 'scrollZoom', 'touchZoomRotate', 'doubleClickZoom', 'boxZoom', 'keyboard']) miniMap[gesture].disable();
     const pin = (p, options) => gradeMarker(p.inspections[0].grade, options).setLngLat([p.lng, p.lat]).addTo(miniMap).getElement();
-    const label = new maplibregl.Popup({ closeButton: false, className: 'pin-label', maxWidth: '220px', padding: { top: 8, bottom: 24, left: 8, right: 8 }, offset: { bottom: [0, -34], top: [0, 6], left: [16, -18], right: [-16, -18], 'bottom-left': [0, -34], 'bottom-right': [0, -34], 'top-left': [0, 6], 'top-right': [0, 6] } });
+    const label = new maplibregl.Popup({ closeButton: false, className: 'pin-label', maxWidth: '200px', padding: { top: 4, bottom: 22, left: 4, right: 4 } });
     for (const p of visiblePlaces()) {
       if (p.id === place.id || p.lat == null) continue;
       const { grade } = p.inspections[0];
@@ -72,6 +81,7 @@ function locationMap(place) {
       el.setAttribute('aria-label', p.name);
       const show = (e) => {
         e.stopPropagation();
+        label.setOffset(labelOffset(grade));
         label.setLngLat([p.lng, p.lat]).setDOMContent(h('p', { 'data-testid': 'pin-label' }, h('span', { class: 'serif', text: p.name }), gradeNumeral(grade))).addTo(miniMap);
       };
       el.addEventListener('click', show);
