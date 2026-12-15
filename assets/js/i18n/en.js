@@ -224,7 +224,7 @@ export default {
   about: {
     title: 'About the Bureau',
     intro: [
-      'The Bureau International des Croissants is the world’s only official croissant authority, self-appointed. It inspects croissants wherever they are served and records its verdicts in a public register.',
+      'The Bureau International des Croissants is the world’s only self-appointed official croissant authority. It inspects croissants wherever they are served and records its verdicts in a public register.',
       'Every inspection is carried out in person, unannounced and at the Bureau’s own expense, by the Chief Croissant Inspector.',
     ],
     scaleTitle: 'The grading scale',
