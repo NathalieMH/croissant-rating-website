@@ -191,15 +191,21 @@ test.describe('rankings and filters', () => {
     await panel.getByTestId('show-places').click();
     // Year and month, "with photo", "inspected more than once"
     await page.getByTestId('filter-button').first().click();
-    await panel.getByTestId('f-year').selectOption('2026');
-    await expect(panel.getByTestId('f-month')).toBeEnabled();
-    expect(await panel.getByTestId('f-month').locator('option').allTextContents()).toEqual(['All months', 'April', 'November', 'December']);
+    await panel.getByTestId('f-year').click();
+    await panel.getByTestId('f-year-2026').check();
+    await panel.getByTestId('f-month').click();
+    await expect(panel.locator('#f-month-list label')).toHaveText(['April', 'November', 'December']);
+    await panel.getByTestId('f-month-4').check();
+    await panel.getByTestId('f-month-11').check();
+    await expect(panel.getByTestId('show-places')).toHaveText('Show 2 places');
+    await expect(page).toHaveURL(/year=2026&month=4%2C11/);
     await panel.getByTestId('f-multi').check();
     await expect(panel.getByTestId('show-places')).toHaveText('Show 1 place');
     await panel.getByTestId('f-photo').check();
     await expect(panel.getByTestId('show-places')).toHaveText('Show 0 places');
     await panel.getByRole('button', { name: 'Clear all' }).click();
     await expect(panel.getByTestId('show-places')).toHaveText('Show 3 places');
+    await expect(panel.locator('.facet-toggle[aria-expanded="true"]')).toHaveCount(0);
   });
 
   test('filters carry over between map and rankings, and survive a reload', async ({ page }) => {

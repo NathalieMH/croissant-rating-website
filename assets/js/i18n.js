@@ -45,12 +45,6 @@ export function formatDate(ymd) {
   return f.format(new Date(`${ymd}T00:00:00Z`));
 }
 
-/** "Nov 2026" / "Nov. 2026", or a full month name when long is set. */
-export function formatMonth(year, month, long = false) {
-  const f = cached(`month${long}`, () => new Intl.DateTimeFormat(t().locale, { month: long ? 'long' : 'short', year: 'numeric', timeZone: 'UTC' }));
-  return f.format(new Date(Date.UTC(year, month - 1, 1)));
-}
-
 export function monthName(month) {
   const f = cached('monthName', () => new Intl.DateTimeFormat(t().locale, { month: 'long', timeZone: 'UTC' }));
   return f.format(new Date(Date.UTC(2026, month - 1, 1)));

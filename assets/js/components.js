@@ -1,6 +1,6 @@
 // Building blocks shared by several views.
 import { h, clear } from './dom.js';
-import { t, formatMonth, countryName, continentName, monthName, gradeAria, collator } from './i18n.js';
+import { t, countryName, continentName, monthName, gradeAria, collator } from './i18n.js';
 import { bicIcon, uiIcon, gradeMarkIcon } from './icons.js';
 import { displayGrade, gradeTone } from './shared/grades.js';
 import { facets, panelFilterCount, applyFilters, cascade, emptyFilters } from './filters.js';
@@ -86,11 +86,11 @@ export function activeFilterChips(view, { countLine } = {}) {
   for (const c of f.continents) add(continentName(c), without('continents', c));
   for (const c of f.countries) add(countryName(c), without('countries', c));
   for (const c of f.cities) add(c.slice(3), without('cities', c));
-  if (f.year && f.month) add(d.chipMonth(formatMonth(Number(f.year), Number(f.month), true)), { year: '', month: '' });
-  else if (f.year) add(d.chipYear(f.year), { year: '', month: '' });
+  for (const y of f.years) add(d.chipYear(y), without('years', y));
+  for (const m of f.months) add(d.chipMonth(monthName(Number(m))), without('months', m));
   if (f.photo) add(d.chipPhoto, { photo: false });
   if (f.multi) add(d.chipMulti, { multi: false });
-  if (f.inspector) add(d.chipInspector(inspectorOf(f.inspector).name), { inspector: '' });
+  for (const i of f.inspectors) add(d.chipInspector(inspectorOf(i).name), without('inspectors', i));
   if (!chips.length && !countLine) return null;
   return h(
     'div',
@@ -119,24 +119,6 @@ export function sortSelect(view) {
     { class: 'select sort-select' },
     h('span', { class: 'visually-hidden', text: d.sort }),
     h('span', { class: 'select-face', 'aria-hidden': 'true' }, uiIcon(SORT_ICONS[s], 14), h('span', { text: s === 'best' ? d.sortBestShort : labels[s] })),
-    uiIcon('chevron-down', 14),
-    select,
-  );
-}
-
-function labelledSelect(label, value, options, onChange, { disabled = false, testid } = {}) {
-  const select = h(
-    'select',
-    { class: 'select-native', disabled, 'data-testid': testid },
-    options.map(([v, text]) => h('option', { value: v, selected: v === value, text })),
-  );
-  select.addEventListener('change', () => onChange(select.value));
-  const current = options.find(([v]) => v === value) || options[0];
-  return h(
-    'label',
-    { class: `select${disabled ? ' disabled' : ''}` },
-    h('span', { class: 'visually-hidden', text: label }),
-    h('span', { class: 'select-face', 'aria-hidden': 'true' }, h('span', { text: current[1] })),
     uiIcon('chevron-down', 14),
     select,
   );
@@ -172,17 +154,17 @@ export function openFilterPanel(view, places, anchor) {
   };
 
   // Which sections are open and what is typed in their search fields: kept while the panel updates.
-  const open = new Set(['continents', 'countries', 'cities'].filter((k) => getFilters()[k].length));
+  const open = new Set(['continents', 'countries', 'cities', 'years', 'months', 'inspectors'].filter((k) => getFilters()[k].length));
   const typed = {};
 
-  /** One level of the location filter: a row that opens a list of checkboxes and stays open while he ticks. */
-  const section = (key, testid, label, allLabel, options) => {
+  /** A filter with several choices: a row that opens a list of checkboxes and stays open while he ticks. */
+  const section = (key, testid, label, allLabel, options, { keepOrder = false, disabled = false } = {}) => {
     const chosen = getFilters()[key];
-    const sorted = options.sort((a, b) => collator().compare(a[1], b[1]));
+    const sorted = keepOrder ? options : options.sort((a, b) => collator().compare(a[1], b[1]));
     const names = sorted.filter(([v]) => chosen.includes(v)).map(([, name]) => name);
     const summary = !names.length ? allLabel : names.length < 3 ? names.join(', ') : d.nSelected(names.length);
-    const isOpen = open.has(key);
-    const toggle = h('button', { type: 'button', class: 'facet-toggle', 'aria-expanded': String(isOpen), 'aria-controls': `${testid}-list`, 'data-testid': testid, onclick: () => {
+    const isOpen = open.has(key) && !disabled;
+    const toggle = h('button', { type: 'button', class: 'facet-toggle', disabled, 'aria-expanded': String(isOpen), 'aria-controls': `${testid}-list`, 'data-testid': testid, onclick: () => {
       if (isOpen) open.delete(key);
       else open.add(key);
       refresh();
@@ -212,7 +194,6 @@ export function openFilterPanel(view, places, anchor) {
     const f = getFilters();
     const fa = facets(places, f);
     const set = (next) => setFilters(cascade(places, { ...getFilters(), ...next }), view);
-    const col = collator();
     const shown = applyFilters(places, f).length;
     clear(body).append(
       h('div', { class: 'filter-head' },
@@ -224,20 +205,23 @@ export function openFilterPanel(view, places, anchor) {
         section('countries', 'f-country', d.countryLabel, d.allCountries, fa.countries.map((c) => [c, countryName(c)])),
         section('cities', 'f-city', d.cityLabel, d.allCities, cityOptions(fa.cities))),
       h('p', { class: 'kicker', text: d.inspectedIn }),
-      h('div', { class: 'row-2' },
-        labelledSelect(d.yearLabel, f.year, [['', d.allYears], ...fa.years.map((y) => [y, y])], (v) => set({ year: v, month: '' }), { testid: 'f-year' }),
-        labelledSelect(d.monthLabel, f.month, [['', d.allMonths], ...fa.months.map((m) => [String(m), monthName(m)])], (v) => set({ month: v }),
-          { disabled: !f.year, testid: 'f-month' })),
+      h('div', { class: 'stack' },
+        section('years', 'f-year', d.yearLabel, d.allYears, fa.years.map((y) => [y, y]), { keepOrder: true }),
+        section('months', 'f-month', d.monthLabel, d.allMonths, fa.months.map((m) => [m, monthName(Number(m))]), { keepOrder: true, disabled: !f.years.length })),
       h('p', { class: 'kicker', text: d.more }),
       h('div', { class: 'stack' },
         checkbox(d.withPhoto, f.photo, (v) => set({ photo: v }), 'f-photo'),
         checkbox(d.multiple, f.multi, (v) => set({ multi: v }), 'f-multi')),
       fa.inspectors.length > 1
         ? [h('p', { class: 'kicker', text: d.inspector }),
-          labelledSelect(d.inspector, f.inspector, [['', d.allInspectors], ...fa.inspectors.map((i) => [i, inspectorOf(i).name])], (v) => set({ inspector: v }))]
+          section('inspectors', 'f-inspector', d.inspector, d.allInspectors, fa.inspectors.map((i) => [i, inspectorOf(i).name]))]
         : null,
       h('div', { class: 'btn-row' },
-        h('button', { type: 'button', class: 'btn', text: d.clearAll, onclick: () => setFilters({ ...emptyFilters(), grades: f.grades }, view) }),
+        h('button', { type: 'button', class: 'btn', 'data-testid': 'clear-filters', text: d.clearAll, onclick: () => {
+          open.clear();
+          for (const key of Object.keys(typed)) delete typed[key];
+          setFilters({ ...emptyFilters(), grades: f.grades }, view);
+        } }),
         h('button', { type: 'button', class: 'btn btn-primary grow', 'data-testid': 'show-places', text: d.showPlaces(shown), onclick: close })),
     );
   };

@@ -32,12 +32,11 @@ export function filtersFromParams(params) {
   f.continents = [...new Set((params.get('continent') || '').split(',').filter(Boolean))];
   f.countries = [...new Set((params.get('country') || '').toUpperCase().split(',').filter((c) => /^[A-Z]{2}$/.test(c)))];
   f.cities = [...new Set(params.getAll('city').filter((c) => /^[A-Z]{2}:./.test(c)))];
-  f.year = /^\d{4}$/.test(params.get('year') || '') ? params.get('year') : '';
-  const m = Number(params.get('month'));
-  f.month = f.year && m >= 1 && m <= 12 ? String(m) : '';
+  f.years = [...new Set((params.get('year') || '').split(',').filter((y) => /^\d{4}$/.test(y)))];
+  f.months = f.years.length ? [...new Set((params.get('month') || '').split(',').filter((m) => /^([1-9]|1[0-2])$/.test(m)))] : [];
   f.photo = params.get('photo') === '1';
   f.multi = params.get('multi') === '1';
-  f.inspector = params.get('inspector') || '';
+  f.inspectors = [...new Set((params.get('inspector') || '').split(',').filter(Boolean))];
   return f;
 }
 
@@ -47,7 +46,9 @@ export function queryString(f = filters, s = sort) {
   if (f.continents.length) p.set('continent', f.continents.join(','));
   if (f.countries.length) p.set('country', f.countries.join(','));
   for (const c of f.cities) p.append('city', c);
-  for (const k of ['year', 'month', 'inspector']) if (f[k]) p.set(k, f[k]);
+  if (f.years.length) p.set('year', f.years.join(','));
+  if (f.months.length) p.set('month', f.months.join(','));
+  if (f.inspectors.length) p.set('inspector', f.inspectors.join(','));
   if (f.photo) p.set('photo', '1');
   if (f.multi) p.set('multi', '1');
   if (s !== 'best') p.set('sort', s);

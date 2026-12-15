@@ -4,7 +4,7 @@ import { gradeValue, gradeGroup } from './shared/grades.js';
 export const SORTS = ['best', 'worst', 'az', 'za'];
 
 export function emptyFilters() {
-  return { grades: [], continents: [], countries: [], cities: [], year: '', month: '', photo: false, multi: false, inspector: '' };
+  return { grades: [], continents: [], countries: [], cities: [], years: [], months: [], photo: false, multi: false, inspectors: [] };
 }
 
 const current = (p) => p.inspections[0];
@@ -61,10 +61,13 @@ function inRegions(p, r) {
   return r.continents.includes(p.continent) || r.countries.includes(p.country) || r.cities.includes(cityKey(p));
 }
 
+/** The month of the current verdict, "1" to "12". */
+const monthOf = (p) => String(Number(current(p).date.slice(5, 7)));
+
 function matchDate(p, f) {
   const date = current(p).date;
-  if (f.year && date.slice(0, 4) !== String(f.year)) return false;
-  if (f.year && f.month && Number(date.slice(5, 7)) !== Number(f.month)) return false;
+  if (f.years.length && !f.years.includes(date.slice(0, 4))) return false;
+  if (f.months.length && !f.months.includes(monthOf(p))) return false;
   return true;
 }
 
@@ -73,7 +76,7 @@ function matchesOther(p, f) {
   if (!matchDate(p, f)) return false;
   if (f.photo && !p.photo) return false;
   if (f.multi && p.inspections.length < 2) return false;
-  if (f.inspector && current(p).inspectorId !== f.inspector) return false;
+  if (f.inspectors.length && !f.inspectors.includes(current(p).inspectorId)) return false;
   return true;
 }
 
@@ -84,13 +87,9 @@ export function applyFilters(places, f) {
 
 /** Filters set in the panel (grade chips are separate and always visible). */
 export function panelFilterCount(f) {
-  let n = 0;
-  n += f.continents.length + f.countries.length + f.cities.length;
-  if (f.year) n++;
-  if (f.month) n++;
+  let n = f.continents.length + f.countries.length + f.cities.length + f.years.length + f.months.length + f.inspectors.length;
   if (f.photo) n++;
   if (f.multi) n++;
-  if (f.inspector) n++;
   return n;
 }
 
@@ -108,9 +107,7 @@ export function facets(places, f) {
   const regions = activeRegions(places, { ...f, cities: [] });
   const cities = uniq(places.filter((p) => p.city && inRegions(p, regions)).map(cityKey));
   const years = uniq(places.map((p) => current(p).date.slice(0, 4))).sort().reverse();
-  const months = f.year
-    ? uniq(places.filter((p) => current(p).date.startsWith(`${f.year}-`)).map((p) => Number(current(p).date.slice(5, 7)))).sort((a, b) => a - b)
-    : [];
+  const months = uniq(places.filter((p) => f.years.includes(current(p).date.slice(0, 4))).map(monthOf)).sort((a, b) => a - b);
   const inspectors = uniq(places.flatMap((p) => p.inspections.map((i) => i.inspectorId)));
   return { continents, countries, cities, years, months, inspectors };
 }
@@ -120,7 +117,7 @@ export function cascade(places, f) {
   const next = { ...f };
   next.countries = next.countries.filter((c) => facets(places, next).countries.includes(c));
   next.cities = next.cities.filter((c) => facets(places, next).cities.includes(c));
-  if (!next.year) next.month = '';
+  next.months = next.months.filter((m) => facets(places, next).months.includes(m));
   return next;
 }
 
