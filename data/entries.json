@@ -212,6 +212,27 @@
           "createdAt": "2025-07-19T09:00:00.000Z"
         }
       ]
+    },
+    {
+      "id": "bakeri-queens-new-york-omqz",
+      "name": "Bakeri Queens",
+      "nameSource": "osm",
+      "address": "Woodward Avenue 8-18",
+      "city": "New York",
+      "lat": 40.703159,
+      "lng": -73.902948,
+      "country": "US",
+      "continent": "north-america",
+      "inspections": [
+        {
+          "number": 11,
+          "date": "2026-12-15",
+          "grade": "2+",
+          "inspectorId": "nathalie",
+          "createdAt": "2026-12-15T18:14:55.395Z",
+          "timeZone": "America/New_York"
+        }
+      ]
     }
   ]
 }
