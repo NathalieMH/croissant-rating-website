@@ -212,29 +212,6 @@
           "createdAt": "2025-07-19T09:00:00.000Z"
         }
       ]
-    },
-    {
-      "id": "bakeri-new-york-gize",
-      "name": "Bakeri",
-      "nameSource": "inspector",
-      "address": "Freeman Street",
-      "city": "New York",
-      "lat": 40.734305,
-      "lng": -73.95753,
-      "country": "US",
-      "continent": "north-america",
-      "inspections": [
-        {
-          "number": 11,
-          "date": "2026-12-15",
-          "grade": "1",
-          "inspectorId": "nathalie",
-          "createdAt": "2026-12-15T17:57:10.310Z",
-          "timeZone": "America/New_York",
-          "note": "Bakeri is bakering",
-          "updatedAt": "2026-12-15T17:57:21.714Z"
-        }
-      ]
     }
   ]
 }
