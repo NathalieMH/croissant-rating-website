@@ -46,7 +46,7 @@
   - When it is narrower, western longitudes are shifted by +360°, so places in Japan and the US are framed across the Pacific.
   - The map re-frames only when a place filter (continent, country, city) changes, as the owner asked on 2026-12-15. Grade, date, photo and inspector filters change the pins, not the view. Under reduced motion it jumps instead of flying.
   - A place filter frames the whole region, even where nothing has been inspected. Continents use hand-set boxes (`CONTINENT_BOUNDS`) that cover the mainland and nearby islands, not far territories. Countries use `data/country-bounds.json`, generated once from Natural Earth 1:50m admin-0 (public domain): the main landmass plus land within 1,200 km, so France is mainland France with Corsica, not French Guiana. A city is framed around its places, at least about ±5 km. Without a place filter, all places are framed.
-  - The country filter is single-select, so "France + Poland" is not yet possible. Several countries would frame the union of their boxes.
+  - Several countries can be chosen at once (owner, 2026-12-15). They are kept in the URL as `country=FR,PL`, and the map frames all of them together with whatever lies between them. Continent and city stay single choices.
 - **Clusters** are navy circles with serif numerals and a thin red ring when they contain a place graded 1+, 1 or 1−.
 - **The map exposes its zoom** as `data-zoom` on the map element, for the framing tests.
 

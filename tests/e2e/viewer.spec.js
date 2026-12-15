@@ -163,6 +163,8 @@ test.describe('rankings and filters', () => {
     await panel.getByTestId('f-continent').selectOption('asia');
     expect(await panel.getByTestId('f-country').locator('option').allTextContents()).toEqual(['All countries', 'Japan']);
     await panel.getByTestId('f-country').selectOption('JP');
+    await expect(panel.getByTestId('f-countries')).toHaveText('Japan');
+    await expect(panel.getByTestId('f-country')).toBeDisabled();
     expect(await panel.getByTestId('f-city').locator('option').allTextContents()).toEqual(['All cities', 'Tokyo']);
     await expect(panel.getByTestId('show-places')).toHaveText('Show 1 place');
     await screenshot(page, 'iphone-filter-panel-en');
@@ -171,6 +173,16 @@ test.describe('rankings and filters', () => {
     await expect(page.locator('.list-controls .badge')).toHaveText('2');
     await page.locator('.list-controls .tag-filter', { hasText: 'Asia' }).click();
     await expect(page.locator('.row')).toHaveCount(3);
+    // Several countries at once.
+    await page.getByTestId('filter-button').first().click();
+    await panel.getByTestId('f-country').selectOption('FR');
+    await expect(panel.getByTestId('f-country').locator('option').first()).toHaveText('Add a country');
+    await panel.getByTestId('f-country').selectOption('JP');
+    await expect(panel.getByTestId('show-places')).toHaveText('Show 2 places');
+    await panel.getByTestId('f-countries').getByRole('button', { name: 'Remove filter: France' }).click();
+    await expect(panel.getByTestId('show-places')).toHaveText('Show 1 place');
+    await panel.getByRole('button', { name: 'Clear all' }).click();
+    await panel.getByTestId('show-places').click();
     // Year and month, "with photo", "inspected more than once"
     await page.getByTestId('filter-button').first().click();
     await panel.getByTestId('f-year').selectOption('2026');
@@ -261,6 +273,13 @@ test.describe('map framing', () => {
     expect(await zoom(page)).toBeGreaterThan(europe);
     expect(await pinsInside(page, 30)).toBe(true);
 
+    // Two countries: both, and what lies between them.
+    await page.goto('/#/map?country=FR,PL');
+    await page.waitForTimeout(500);
+    const two = await zoom(page);
+    expect(two).toBeGreaterThan(europe);
+    expect(await pinsInside(page, 30)).toBe(true);
+
     // A city: the whole city, not a single street.
     await page.goto('/#/map?city=Paris&country=FR&continent=europe');
     await page.waitForTimeout(500);
@@ -275,7 +294,13 @@ test.describe('map framing', () => {
     await page.mouse.down();
     await page.mouse.move(mapBox.x + 250, mapBox.y + 250, { steps: 5 });
     await page.mouse.up();
-    const panned = await page.locator('.pin').first().boundingBox();
+    // A drag glides on for a moment after release; wait until the map is still.
+    let panned = null;
+    await expect.poll(async () => {
+      const prev = panned;
+      panned = await page.locator('.pin').first().boundingBox();
+      return JSON.stringify(prev) === JSON.stringify(panned);
+    }, { intervals: [250] }).toBe(true);
     await page.locator('.list-controls .chip', { hasText: '1' }).click();
     await page.getByTestId('sort').selectOption('az');
     await page.waitForTimeout(400);

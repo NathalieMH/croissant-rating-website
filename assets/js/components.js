@@ -82,8 +82,8 @@ export function activeFilterChips(view, { countLine } = {}) {
     h('button', { type: 'button', class: 'tag tag-filter', 'aria-label': d.removeFilter(label), onclick: () => setFilters(reset, view) },
       h('span', { text: label }), uiIcon('x', 12)),
   );
-  if (f.continent) add(continentName(f.continent), { continent: '', country: '', city: '' });
-  if (f.country) add(countryName(f.country), { country: '', city: '' });
+  if (f.continent) add(continentName(f.continent), { continent: '', countries: [], city: '' });
+  for (const c of f.countries) add(countryName(c), { countries: f.countries.filter((x) => x !== c), city: '' });
   if (f.city) add(f.city, { city: '' });
   if (f.year && f.month) add(d.chipMonth(formatMonth(Number(f.year), Number(f.month), true)), { year: '', month: '' });
   else if (f.year) add(d.chipYear(f.year), { year: '', month: '' });
@@ -174,8 +174,15 @@ export function openFilterPanel(view, places, anchor) {
       h('div', { class: 'stack' },
         labelledSelect(d.continentLabel, f.continent, [['', d.allContinents], ...fa.continents.map((c) => [c, continentName(c)]).sort((a, b) => col.compare(a[1], b[1]))],
           (v) => set({ continent: v }), { testid: 'f-continent' }),
-        labelledSelect(d.countryLabel, f.country, [['', d.allCountries], ...fa.countries.map((c) => [c, countryName(c)]).sort((a, b) => col.compare(a[1], b[1]))],
-          (v) => set({ country: v }), { testid: 'f-country' }),
+        labelledSelect(d.countryLabel, '', [['', f.countries.length ? d.addCountry : d.allCountries],
+          ...fa.countries.filter((c) => !f.countries.includes(c)).map((c) => [c, countryName(c)]).sort((a, b) => col.compare(a[1], b[1]))],
+          (v) => set({ countries: [...f.countries, v], city: '' }), { testid: 'f-country', disabled: fa.countries.every((c) => f.countries.includes(c)) }),
+        f.countries.length
+          ? h('div', { class: 'chosen', 'data-testid': 'f-countries' }, f.countries.map((c) => h('button', {
+            type: 'button', class: 'tag tag-filter', 'aria-label': d.removeFilter(countryName(c)),
+            onclick: () => set({ countries: f.countries.filter((x) => x !== c), city: '' }),
+          }, h('span', { text: countryName(c) }), uiIcon('x', 12))))
+          : null,
         labelledSelect(d.cityLabel, f.city, [['', d.allCities], ...fa.cities.sort(col.compare).map((c) => [c, c])],
           (v) => set({ city: v }), { testid: 'f-city' })),
       h('p', { class: 'kicker', text: d.inspectedIn }),

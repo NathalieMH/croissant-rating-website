@@ -69,18 +69,20 @@ export function frameBounds(points, shift = datelineShift(points), { pad = PAD_R
 const corners = ([w, s, e, n]) => [{ lat: s, lng: w }, { lat: n, lng: e }];
 
 /**
- * What the map frames for the place filters (city, country, continent), whatever the other filters are:
+ * What the map frames for the place filters (city, countries, continent), whatever the other filters are:
  * the whole region, even where nothing has been inspected. Without a place filter: every place on the map.
  * places: all mappable places; countryBounds: { ISO code: [west, south, east, north] }.
  * Returns bounds as frameBounds does, or null to keep the current view.
  */
 export function regionFrame(filters, places, countryBounds) {
+  const countries = (filters.countries || []).filter((c) => countryBounds[c]);
   if (filters.city) {
-    const inCity = places.filter((p) => p.city === filters.city && (!filters.country || p.country === filters.country));
+    const inCity = places.filter((p) => p.city === filters.city && (!filters.countries?.length || filters.countries.includes(p.country)));
     if (inCity.length) return frameBounds(inCity, undefined, { minHalfSpan: CITY_HALF_SPAN });
   }
-  if (filters.country && countryBounds[filters.country]) {
-    return frameBounds(corners(countryBounds[filters.country]), 0, { pad: 0.05 });
+  if (countries.length) {
+    // Several countries: their outlines together, and whatever lies between them.
+    return frameBounds(countries.flatMap((c) => corners(countryBounds[c])), undefined, { pad: 0.05 });
   }
   if (filters.continent && CONTINENT_BOUNDS[filters.continent]) {
     return frameBounds(corners(CONTINENT_BOUNDS[filters.continent]), 0, { pad: 0.03 });

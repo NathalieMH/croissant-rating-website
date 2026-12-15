@@ -23,6 +23,7 @@ export default {
   location: 'Ort',
   allContinents: 'Alle Kontinente',
   allCountries: 'Alle Länder',
+  addCountry: 'Land hinzufügen',
   allCities: 'Alle Städte',
   continentLabel: 'Kontinent',
   countryLabel: 'Land',

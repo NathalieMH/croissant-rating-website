@@ -38,7 +38,7 @@ const bounds = { FR: [-4.76, 41.38, 9.56, 51.1], PL: [14.13, 49.02, 24.11, 54.84
 const places = [{ lat: 48.86, lng: 2.34, city: 'Paris', country: 'FR' }, { lat: 35.66, lng: 139.7, city: 'Tokyo', country: 'JP' }];
 
 test('a country filter frames the whole country, not just its places', () => {
-  const [[s, w], [n, e]] = regionFrame({ country: 'FR' }, places, bounds);
+  const [[s, w], [n, e]] = regionFrame({ countries: ['FR'] }, places, bounds);
   assert.ok(w < -4.76 && e > 9.56 && s < 41.38 && n > 51.1);
   assert.ok(e - w < 20, 'but not much more than France');
 });
@@ -49,11 +49,16 @@ test('a continent filter frames the continent even with no places in it', () => 
 });
 
 test('a city filter frames the whole city around its places', () => {
-  const [[s], [n]] = regionFrame({ city: 'Paris', country: 'FR' }, places, bounds);
+  const [[s], [n]] = regionFrame({ city: 'Paris', countries: ['FR'] }, places, bounds);
   assert.ok(n - s > 0.08, 'several kilometres, not one street');
 });
 
 test('without a place filter, every place is framed', () => {
   const [[, w], [, e]] = regionFrame({}, places, bounds);
   assert.ok(w < 2.34 && e > 139.7);
+});
+
+test('two countries frame both and everything between them', () => {
+  const [[s, w], [n, e]] = regionFrame({ countries: ['FR', 'PL'] }, places, bounds);
+  assert.ok(w < -4.76 && e > 24.11 && s < 41.38 && n > 54.84);
 });

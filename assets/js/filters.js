@@ -4,7 +4,7 @@ import { gradeValue, gradeGroup } from './shared/grades.js';
 export const SORTS = ['best', 'worst', 'az', 'za'];
 
 export function emptyFilters() {
-  return { grades: [], continent: '', country: '', city: '', year: '', month: '', photo: false, multi: false, inspector: '' };
+  return { grades: [], continent: '', countries: [], city: '', year: '', month: '', photo: false, multi: false, inspector: '' };
 }
 
 const current = (p) => p.inspections[0];
@@ -40,7 +40,7 @@ export function sortPlaces(places, sort, collator) {
 
 function matchLocation(p, f) {
   if (f.continent && p.continent !== f.continent) return false;
-  if (f.country && p.country !== f.country) return false;
+  if (f.countries.length && !f.countries.includes(p.country)) return false;
   if (f.city && p.city !== f.city) return false;
   return true;
 }
@@ -70,7 +70,7 @@ export function applyFilters(places, f) {
 export function panelFilterCount(f) {
   let n = 0;
   if (f.continent) n++;
-  if (f.country) n++;
+  n += f.countries.length;
   if (f.city) n++;
   if (f.year) n++;
   if (f.month) n++;
@@ -91,7 +91,7 @@ export function facets(places, f) {
   const continents = uniq(places.map((p) => p.continent));
   const inContinent = places.filter((p) => !f.continent || p.continent === f.continent);
   const countries = uniq(inContinent.map((p) => p.country));
-  const inCountry = inContinent.filter((p) => !f.country || p.country === f.country);
+  const inCountry = inContinent.filter((p) => !f.countries.length || f.countries.includes(p.country));
   const cities = uniq(inCountry.map((p) => p.city).filter(Boolean));
   const years = uniq(places.map((p) => current(p).date.slice(0, 4))).sort().reverse();
   const months = f.year
@@ -105,7 +105,7 @@ export function facets(places, f) {
 export function cascade(places, f) {
   const next = { ...f };
   const fa = facets(places, next);
-  if (next.country && !fa.countries.includes(next.country)) next.country = '';
+  next.countries = next.countries.filter((c) => fa.countries.includes(c));
   const fb = facets(places, next);
   if (next.city && !fb.cities.includes(next.city)) next.city = '';
   if (!next.year) next.month = '';
