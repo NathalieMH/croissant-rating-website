@@ -1,6 +1,6 @@
 // Full inspector flows against the local Worker, a mocked GitHub and a mocked Google.
 import { test, expect } from '@playwright/test';
-import { VIEWPORTS, MOCK, invites, mockState, resetMock, useConfig, stubTiles, stubOsm, photonFeature, addAuthenticator, screenshot, watchErrors } from './helpers.js';
+import { VIEWPORTS, MOCK, invites, mockState, resetMock, useConfig, stubTiles, stubOsm, photonFeature, addAuthenticator, screenshot, watchErrors, asNewClient } from './helpers.js';
 
 const GPS = { latitude: 35.6696, longitude: 139.7072 }; // standing in Kōji Bakery
 const PHOTO = 'tests/fixtures/croissant-with-gps.jpg';
@@ -45,6 +45,7 @@ test.describe.serial('inspector (Google enabled)', () => {
     await page.route('https://www.google.com/maps/embed/**', () => {});
     auth = await addAuthenticator(page);
   });
+  test.beforeEach(async () => asNewClient(page));
   test.afterAll(async () => page.context().close());
 
   test('enrolls with the invite link, shows the recovery code once, and signs in', async () => {
@@ -183,14 +184,13 @@ test.describe.serial('inspector (Google enabled)', () => {
     expect((await mockState()).log.at(-1).message).toBe('Remove inspection No. 0005 from history: Kōji Bakery by alexander');
   });
 
-  test('no OpenStreetMap match, typing mode: the inspector types the name; without a position it becomes a draft', async () => {
+  test('no OpenStreetMap match: the inspector types the name; without a position it becomes a draft', async () => {
     await page.goto('/#/log');
     await page.getByTestId('bakery-search').fill('Pan Ya');
     await page.getByTestId('suggestion').filter({ hasText: 'Pan Ya Hidden' }).click();
     const confirm = page.getByTestId('name-confirm');
     await expect(confirm).toContainText('Google Maps lists it as “Pan Ya Hidden”.');
     await expect(confirm.getByTestId('place-name')).toHaveValue('');
-    await expect(page.getByTestId('use-this-name')).toHaveCount(0);
     await expect(page.getByTestId('confirm-card')).toContainText('No position available');
     await page.getByRole('radio', { name: 'Grade 3, satisfactory' }).click();
     await page.getByTestId('file-verdict').click();
@@ -214,26 +214,6 @@ test.describe.serial('inspector (Google enabled)', () => {
     expect(place.draft).toBeUndefined();
     expect(typeof place.lat).toBe('number');
     expect(place.country).toBe('JP');
-  });
-
-  test('one-tap mode: "Use this name" confirms Google\'s spelling explicitly', async () => {
-    await page.unroute('**/assets/js/config.js');
-    await useConfig(page, { mode: 'one-tap' });
-    await page.goto('/#/log');
-    await page.reload();
-    await page.getByTestId('bakery-search').fill('Ginza');
-    await page.getByTestId('suggestion').filter({ hasText: 'Kōji Bakery Ginza' }).click();
-    await expect(page.getByTestId('use-this-name')).toHaveText('Use this name');
-    await page.getByRole('radio', { name: 'Grade 2, good' }).click();
-    await page.getByTestId('file-verdict').click();
-    await expect(page.locator('.form-status')).toHaveText('Please enter the name.');
-    await page.getByTestId('use-this-name').click();
-    await page.getByTestId('file-verdict').click();
-    await expect(page.locator('h1')).toHaveText('Kōji Bakery Ginza');
-    const place = (await mockState()).entries.places.find((p) => p.name === 'Kōji Bakery Ginza');
-    expect(place.nameSource).toBe('inspector');
-    await page.unroute('**/assets/js/config.js');
-    await useConfig(page);
   });
 
   test('a commit that loses a race is re-read and retried, never overwriting', async () => {
@@ -374,6 +354,7 @@ test.describe.serial('inspector (Google disabled)', () => {
     await stubOsm(page, { photon: (u) => (u.searchParams.get('q').startsWith('Croiss') ? [photonFeature('Croissanterie Exempel', 35.6697, 139.7073)] : osm(u)) });
     await addAuthenticator(page);
   });
+  test.beforeEach(async () => asNewClient(page));
   test.afterAll(async () => page.context().close());
 
   test('Google stays off without the cap and quota confirmation; search uses OpenStreetMap', async () => {

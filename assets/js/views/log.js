@@ -468,7 +468,7 @@ function nameEditor(label) {
   return h('div', { class: 'name-field' }, h('label', { class: 'muted small', for: 'place-name', text: label }), h('div', { class: 'field' }, input));
 }
 
-/** No OpenStreetMap match: the inspector confirms the name, by one tap or by typing (NAME_CONFIRMATION_MODE). */
+/** No OpenStreetMap match: the inspector types the name himself (Google's terms forbid storing Google's). */
 function googleNameConfirm() {
   const d = t();
   const googleName = form.bakery.label;
@@ -483,30 +483,7 @@ function googleNameConfirm() {
     });
     return input;
   };
-  if (CONFIG.NAME_CONFIRMATION_MODE === 'one-tap' && !form.editingName) {
-    if (form.nameConfirmed) {
-      wrap.append(h('p', { class: 'serif card-name', text: form.name }), h('p', { class: 'muted small', text: d.nameConfirmed }));
-      return wrap;
-    }
-    append(wrap,
-      h('p', { class: 'muted small', text: d.nameGoogle }),
-      h('p', { class: 'serif card-name', text: googleName }),
-      h('div', { class: 'btn-row' },
-        h('button', { type: 'button', class: 'btn btn-primary btn-large grow', 'data-testid': 'use-this-name', text: d.useThisName, onclick: () => {
-          form.name = googleName;
-          form.nameSource = 'inspector';
-          form.nameConfirmed = true;
-          renderBakery();
-          saveForm();
-        } }),
-        h('button', { type: 'button', class: 'btn', text: d.editName, onclick: () => {
-          form.editingName = true;
-          renderBakery();
-          document.getElementById('place-name')?.focus();
-        } })));
-    return wrap;
-  }
-  // Typing mode: the name is the inspector's own entry; Google's spelling is only a hint.
+  // The name is the inspector's own entry; Google's spelling is only a hint.
   const input = typed(form.nameSource === 'inspector' ? form.name : '');
   wrap.append(
     h('label', { class: 'muted small', for: 'place-name', text: d.typeName }),

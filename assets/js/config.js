@@ -8,10 +8,6 @@ export const CONFIG = {
   // Leave empty to hide the map preview in the logging form.
   EMBED_KEY: '',
 
-  // How the inspector confirms a bakery name that only Google knows: 'type' (types it himself) or 'one-tap'.
-  // Stays 'type' until the owner confirms otherwise (see DECISIONS.md).
-  NAME_CONFIRMATION_MODE: 'type',
-
   // CARTO basemap key (public, free for non-commercial use). Empty: standard OpenStreetMap tiles, desaturated.
   CARTO_KEY: '',
 };
