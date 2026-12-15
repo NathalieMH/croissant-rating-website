@@ -254,6 +254,27 @@
           "timeZone": "America/New_York"
         }
       ]
+    },
+    {
+      "id": "radio-bakery-new-york-eepw",
+      "name": "Radio Bakery",
+      "nameSource": "osm",
+      "address": "India Street 135",
+      "city": "New York",
+      "lat": 40.732387,
+      "lng": -73.954995,
+      "country": "US",
+      "continent": "north-america",
+      "inspections": [
+        {
+          "number": 13,
+          "date": "2026-12-15",
+          "grade": "1",
+          "inspectorId": "nathalie",
+          "createdAt": "2026-12-15T21:11:30.599Z",
+          "timeZone": "America/New_York"
+        }
+      ]
     }
   ]
 }
