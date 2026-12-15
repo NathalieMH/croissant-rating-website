@@ -1,6 +1,6 @@
 // The inspection page: current verdict, remarks, history and inspector actions.
 import { h, append, confirmDialog, toast, clear } from '../dom.js';
-import { createMap, dotMarker, gradeMarker } from '../basemap.js';
+import { maplibregl, createMap, dotMarker, gradeMarker } from '../basemap.js';
 import { t, formatDate, countryName, continentName, gradeWord, number4 } from '../i18n.js';
 import { uiIcon, bicIcon } from '../icons.js';
 import { app, findPlace, inspectorOf, photoUrl, googleMapsUrl, adoptDoc, visiblePlaces } from '../data.js';
@@ -62,7 +62,21 @@ function locationMap(place) {
     miniMap = createMap(el, { center: [place.lng, place.lat], zoom: 15 });
     for (const gesture of ['dragPan', 'scrollZoom', 'touchZoomRotate', 'doubleClickZoom', 'boxZoom', 'keyboard']) miniMap[gesture].disable();
     const pin = (p, options) => gradeMarker(p.inspections[0].grade, options).setLngLat([p.lng, p.lat]).addTo(miniMap).getElement();
-    for (const p of visiblePlaces()) if (p.id !== place.id && p.lat != null) pin(p, { muted: true });
+    const label = new maplibregl.Popup({ closeButton: false, className: 'pin-label', maxWidth: '220px', padding: { top: 8, bottom: 24, left: 8, right: 8 }, offset: { bottom: [0, -34], top: [0, 6], left: [16, -18], right: [-16, -18], 'bottom-left': [0, -34], 'bottom-right': [0, -34], 'top-left': [0, 6], 'top-right': [0, 6] } });
+    for (const p of visiblePlaces()) {
+      if (p.id === place.id || p.lat == null) continue;
+      const { grade } = p.inspections[0];
+      const el = pin(p, { muted: true });
+      el.tabIndex = 0;
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', p.name);
+      const show = (e) => {
+        e.stopPropagation();
+        label.setLngLat([p.lng, p.lat]).setDOMContent(h('p', { 'data-testid': 'pin-label' }, h('span', { class: 'serif', text: p.name }), gradeNumeral(grade))).addTo(miniMap);
+      };
+      el.addEventListener('click', show);
+      el.addEventListener('keydown', (e) => e.key === 'Enter' && show(e));
+    }
     // One size for every grade, so it stands out from its neighbours even when it is grey itself.
     pin(place, { size: 62 }).classList.add('pin-main');
   });

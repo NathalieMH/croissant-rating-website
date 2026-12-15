@@ -282,8 +282,12 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 .quiet-actions .link { color: var(--ink-muted); }
 .pin-placer { margin-bottom: 16px; }
 .mini-map { height: 200px; margin: 18px 0 10px; border: 1px solid var(--rule); }
-.mini-map .pin { cursor: default; }
-.mini-map .pin-main { z-index: 4 !important; }
+/* Taps go through it to a neighbour it overlaps. */
+.mini-map .pin-main { z-index: 4 !important; pointer-events: none; }
+.pin-label { z-index: 5; }
+.pin-label .maplibregl-popup-content { padding: 8px 12px; border: 1px solid var(--navy); border-radius: 2px; box-shadow: none; background: var(--paper); color: var(--navy); }
+.pin-label p { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 17px; line-height: 1.2; }
+.pin-label .grade-num { font-size: 20px; }
 .pin-map { height: 280px; margin: 10px 0; border: 1px solid var(--rule); }
 .lightbox { padding: 0; border: 0; max-width: 96vw; max-height: 96vh; background: transparent; }
 .lightbox::backdrop { background: rgba(30, 42, 68, .9); }

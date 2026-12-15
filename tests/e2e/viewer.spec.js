@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { VIEWPORTS, watchErrors, stubSite, screenshot } from './helpers.js';
 
@@ -121,6 +122,22 @@ test.describe('language', () => {
     await page.goto('/#/about');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await ctx.close();
+  });
+});
+
+test.describe('mini map on a verdict', () => {
+  test.use({ viewport: VIEWPORTS.iphone, locale: 'en-US' });
+
+  test('tapping a neighbour shows its name and grade, even half behind the main pin', async ({ page }) => {
+    const doc = JSON.parse(readFileSync('tests/fixtures/entries.json', 'utf8'));
+    const main = doc.places.find((p) => p.id === 'boulangerie-exemple-demo-paris-d001');
+    doc.places.push({ ...main, id: 'next-door', name: 'Next Door', lng: main.lng + 0.0004, lat: main.lat + 0.0002, inspections: [{ ...main.inspections[0], number: 99, grade: '2-' }] });
+    await stubSite(page);
+    await page.route('**/data/entries.json*', (r) => r.fulfill({ json: doc }));
+    await page.goto(`/#/place/${main.id}`);
+    const map = page.getByTestId('mini-map');
+    await map.getByRole('button', { name: 'Next Door' }).click();
+    await expect(page.getByTestId('pin-label')).toHaveText('Next Door2\u2212');
   });
 });
 
