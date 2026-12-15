@@ -122,14 +122,17 @@ function shareSwipes() {
   }, { capture: true, passive: true });
 }
 
-/** On phones the map fills the screen below the controls. */
+/**
+ * On phones the map fills the screen below the controls. In svh, the screen with the browser's toolbars
+ * showing, so the map and the footer hold still when the toolbars hide or show during a scroll.
+ */
 function sizeMap() {
   const wrap = mapEl.parentElement;
   if (window.matchMedia('(min-width: 768px)').matches) {
     wrap.style.height = '';
   } else {
     const top = wrap.getBoundingClientRect().top + window.scrollY;
-    wrap.style.height = `${Math.max(360, window.innerHeight - top)}px`;
+    wrap.style.height = `max(360px, calc(100svh - ${top}px))`;
   }
   map?.resize();
 }

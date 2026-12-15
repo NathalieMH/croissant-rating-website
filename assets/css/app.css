@@ -33,8 +33,9 @@ body {
   color: var(--navy);
   font: 400 15px/1.5 var(--sans);
   -webkit-font-smoothing: antialiased;
-  padding-bottom: env(safe-area-inset-bottom);
 }
+/* Room for the iPhone's home bar. Fixed, because Safari changes env(safe-area-inset-bottom) while scrolling. */
+@media (max-width: 767px) { body { padding-bottom: 34px; } }
 img { max-width: 100%; display: block; }
 h1, h2, h3 { margin: 0; font-weight: 400; }
 p { margin: 0; }
@@ -452,7 +453,7 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 @media (min-width: 768px) {
   .seg, .map-controls { display: none; }
   .view-map .pane-list, .view-rankings .pane-map { display: flex; }
-  .browse-grid { display: grid; grid-template-columns: minmax(340px, 400px) 1fr; height: calc(100dvh - 4px - var(--header-h) - 20px); min-height: 520px; border-top: 1px solid var(--rule); }
+  .browse-grid { display: grid; grid-template-columns: minmax(340px, 400px) 1fr; height: calc(100svh - 4px - var(--header-h) - 20px); min-height: 520px; border-top: 1px solid var(--rule); }
   .pane-list { display: flex; flex-direction: column; overflow: auto; padding-top: 14px; border-right: 1px solid var(--rule); }
   .pane-map { min-height: 0; }
   .map-wrap { flex: 1; height: auto; min-height: 0; border: 0; }

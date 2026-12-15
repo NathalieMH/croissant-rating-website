@@ -111,3 +111,4 @@ A separate native-German copy-editor sub-agent reviewed `assets/js/i18n/de.js` (
 | README 3.2 | Teilen-Symbol only | Adds „•••“ / „Mehr anzeigen“ fallbacks for iOS 26's compact Safari layout | **Unverified on a real device** |
 | README 7 | Ist Ihr altes iPhone mit derselben Apple-ID verbunden … | Melden Sie sich auf dem neuen iPhone mit demselben Apple Account an … | The logic was backwards; Apple's current term |
 - **In German, 1+ is "erstklassig", not "sehr gut plus"** (owner, 2026-12-15). All other grade words are unchanged.
+- **Page heights use `svh`, never `innerHeight` or `dvh`.** Those change when Safari's toolbar hides during a scroll, which resized the map and made the footer jump (owner, 2026-12-15).
