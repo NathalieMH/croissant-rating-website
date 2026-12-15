@@ -3,6 +3,7 @@ name = "bic-gatekeeper"
 main = "src/index.js"
 compatibility_date = "2025-12-01"
 workers_dev = true
+preview_urls = false
 
 [vars]
 # The site's origin (scheme + host, no path) and its passkey relying-party ID (the host).
