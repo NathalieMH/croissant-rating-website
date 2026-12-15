@@ -60,6 +60,7 @@
   - Year, month and inspector work the same way (owner, 2026-12-15): `year=2025,2026&month=12&inspector=a,b`. Months open once a year is chosen, and apply to every chosen year.
 - **Clusters** are navy circles with serif numerals and a thin red ring when they contain a place graded 1+, 1 or 1−. They split into pins once places are 33 px apart (owner, 2026-12-15: 25% sooner than the original 44 px).
 - **Each verdict page has a mini map** with the place's pin, above the Google Maps button (owner, 2026-12-15). It ignores swipes so the page scrolls past it; only its + and − buttons zoom. Other inspected places nearby appear in three greys, darkest for grades 1 and 2, and keep their rays. While a filter is on, the rankings say that the rank numbers are worldwide.
+- **On phones, one finger scrolls the page and two fingers move the map** (owner, 2026-12-15: the map trapped the scroll). This is Google Maps' "cooperative" gesture handling, built into MapLibre. A hint appears on a one-finger swipe. Larger screens keep normal dragging.
 - **The map exposes its zoom** as `data-zoom` on the map element, for the framing tests.
 
 ### Design

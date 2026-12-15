@@ -61,6 +61,7 @@ export default {
   sortZA: 'Name Z–A',
 
   mapLabel: 'Karte der geprüften Orte',
+  twoFingers: 'Bewegen Sie die Karte mit zwei Fingern.',
   noMatches: 'Kein Croissant entspricht diesen Filtern.',
   locateMe: 'Meinen Standort anzeigen',
   locateFailed: 'Ihr Standort konnte nicht ermittelt werden.',

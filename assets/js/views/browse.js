@@ -81,10 +81,18 @@ export function renderBrowse(root, view) {
   };
 
   setupMap();
+  shareTouch();
   update();
   unsubscribe = subscribe(update);
   // The map needs its final size after the view is laid out.
   requestAnimationFrame(() => map?.resize());
+}
+
+/** On phones the map fills most of the screen: one finger scrolls the page past it, two fingers move the map. */
+function shareTouch() {
+  if (!window.matchMedia('(max-width: 767px) and (pointer: coarse)').matches) return map.cooperativeGestures.disable();
+  map.cooperativeGestures.enable();
+  mapEl.querySelector('.maplibregl-mobile-message').textContent = t().twoFingers;
 }
 
 /** On phones the map fills the screen below the controls. */
@@ -98,7 +106,11 @@ function sizeMap() {
   }
   map?.resize();
 }
-window.addEventListener('resize', () => mapEl?.isConnected && sizeMap());
+window.addEventListener('resize', () => {
+  if (!mapEl?.isConnected) return;
+  shareTouch();
+  sizeMap();
+});
 
 function renderList(list, shown, all) {
   const d = t();

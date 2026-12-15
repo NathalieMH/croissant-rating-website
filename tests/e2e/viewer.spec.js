@@ -124,6 +124,37 @@ test.describe('language', () => {
   });
 });
 
+test.describe('map on a touch screen', () => {
+  test.use({ viewport: VIEWPORTS.iphone, locale: 'en-US', hasTouch: true, isMobile: true });
+
+  test('one finger scrolls the page past the map, two fingers move the map', async ({ page }) => {
+    await stubSite(page);
+    await page.goto('/#/map');
+    await expect(page.locator('.pin').first()).toBeVisible();
+    const cdp = await page.context().newCDPSession(page);
+    const box = await page.getByTestId('map').boundingBox();
+    const swipe = async (fingers) => {
+      const at = (y) => fingers.map((x, id) => ({ x, y, id }));
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(box.y + 300) });
+      for (let y = 285; y >= 120; y -= 15) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(box.y + y) });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    const pinTop = () => page.locator('.pin').first().evaluate((e) => e.getBoundingClientRect().top - e.closest('.map').getBoundingClientRect().top);
+    const before = await pinTop();
+    await swipe([60]);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(40);
+    expect(Math.abs((await pinTop()) - before)).toBeLessThan(2);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await page.waitForTimeout(800);
+    const centred = await page.locator('.map-wrap').screenshot();
+    await swipe([60, 160]);
+    await page.waitForTimeout(800);
+    expect((await page.locator('.map-wrap').screenshot()).equals(centred)).toBe(false);
+  });
+});
+
 test.describe('rankings and filters', () => {
   test.use({ viewport: VIEWPORTS.iphone, locale: 'en-US' });
 

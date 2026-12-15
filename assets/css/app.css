@@ -190,7 +190,7 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
   background: var(--paper); border: 1px solid var(--rule); padding: 8px 12px; font-size: 13px; white-space: nowrap;
 }
 .map-locate { position: absolute; z-index: 800; right: 10px; top: 96px; background: var(--paper); border: 1px solid var(--rule); }
-.log-btn { position: absolute; z-index: 850; right: 12px; bottom: 16px; box-shadow: none; }
+.log-btn { position: absolute; z-index: 850; right: 12px; bottom: 52px; box-shadow: none; }
 .place-card:not([hidden]) ~ .log-btn { display: none; }
 
 .place-card {
@@ -222,6 +222,7 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 .cluster-top { box-shadow: 0 0 0 1.5px var(--red); }
 .map-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 2px #fff; }
 .maplibregl-map { font: 12px/1.4 var(--sans); background: #F6F7F9; }
+.maplibregl-cooperative-gesture-screen { background: rgba(30, 42, 68, .55); font: 17px/1.4 var(--sans); }
 .maplibregl-ctrl-attrib { font-size: 11px; background: rgba(255, 255, 255, .85) !important; }
 .maplibregl-ctrl-attrib a { color: var(--navy); }
 .maplibregl-ctrl-group { border: 1px solid var(--rule); box-shadow: none !important; border-radius: 2px; }
