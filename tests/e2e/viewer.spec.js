@@ -70,8 +70,7 @@ test.describe('viewer on iPhone', () => {
     await screenshot(page, 'iphone-about-en');
     await page.goto('/?lang=de#/legal');
     await expect(page.locator('h1')).toHaveText('Impressum & Datenschutz');
-    await expect(page.locator('a[href="https://maps.google.com/help/terms_maps/"]')).toHaveCount(1);
-    await expect(page.locator('a[href="https://policies.google.com/privacy"]')).toHaveCount(1);
+    await expect(page.locator('main')).toContainText('OpenFreeMap');
     await screenshot(page, 'iphone-legal-de');
     errs.check();
   });
@@ -227,45 +226,60 @@ async function zoom(page) {
 test.describe('map framing', () => {
   test.use({ viewport: VIEWPORTS.desktop, locale: 'en-US' });
 
-  test('fits the filtered places with a buffer, caps city zoom, and leaves manual panning alone', async ({ page }) => {
+  test('frames regions for place filters, and stays put for grade filters and manual panning', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await stubTiles(page);
     await page.goto('/#/map');
     await expect(page.locator('.pin')).toHaveCount(3);
     expect(await pinsInside(page, 30)).toBe(true);
     await screenshot(page, 'desktop-map-en');
-    // A single city: zoom in, but never beyond street level.
+    const world = await zoom(page);
+
+    // A grade filter changes the pins, not the view.
+    const tokyoBefore = await page.locator('.pin[aria-label="Kissaten Mihon (Demo)"]').boundingBox();
+    await page.locator('.list-controls .chip', { hasText: '2' }).click();
+    await expect(page.locator('.pin')).toHaveCount(1);
+    await page.waitForTimeout(300);
+    expect(await zoom(page)).toBe(world);
+    expect(await page.locator('.pin[aria-label="Kissaten Mihon (Demo)"]').boundingBox()).toEqual(tokyoBefore);
+
+    // A continent: all of it, even where nothing has been inspected.
+    await page.goto('/#/map?continent=africa');
+    await page.waitForTimeout(500);
+    await expect(page.locator('.pin')).toHaveCount(0);
+    expect(await zoom(page)).toBeGreaterThan(world);
+    await expect(page.locator('.map-empty')).toHaveText('No croissants match these filters.');
+    await page.goto('/#/map?continent=europe');
+    await page.waitForTimeout(500);
+    const europe = await zoom(page);
+    expect(europe).toBeGreaterThan(2.5);
+    expect(europe).toBeLessThan(4.5);
+
+    // A country: the whole country, closer than its continent.
+    await page.goto('/#/map?continent=europe&country=FR');
+    await page.waitForTimeout(500);
+    expect(await zoom(page)).toBeGreaterThan(europe);
+    expect(await pinsInside(page, 30)).toBe(true);
+
+    // A city: the whole city, not a single street.
     await page.goto('/#/map?city=Paris&country=FR&continent=europe');
     await page.waitForTimeout(500);
-    await expect(page.locator('.pin')).toHaveCount(1);
-    const z = await zoom(page);
-    expect(z).toBeGreaterThanOrEqual(12);
-    expect(z).toBeLessThanOrEqual(14);
+    const city = await zoom(page);
+    expect(city).toBeGreaterThanOrEqual(10);
+    expect(city).toBeLessThanOrEqual(13);
     expect(await pinsInside(page, 40)).toBe(true);
-    // Japan and the US: framed across the Pacific, not across the whole world.
-    await page.goto('/#/map?g=2,4');
-    await page.waitForTimeout(500);
-    await expect(page.locator('.pin')).toHaveCount(2);
-    expect(await pinsInside(page, 30)).toBe(true);
-    const xs = await page.locator('.pin').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
+
+    // Manual panning is not undone by anything but a place filter.
     const mapBox = await page.locator('.map').boundingBox();
-    expect(Math.abs(xs[0] - xs[1])).toBeLessThan(mapBox.width * 0.8);
-    // Manual panning is not undone by anything but a filter change.
-    const before = await page.locator('.pin').first().boundingBox();
     await page.mouse.move(mapBox.x + 400, mapBox.y + 300);
     await page.mouse.down();
     await page.mouse.move(mapBox.x + 250, mapBox.y + 250, { steps: 5 });
     await page.mouse.up();
+    const panned = await page.locator('.pin').first().boundingBox();
+    await page.locator('.list-controls .chip', { hasText: '1' }).click();
     await page.getByTestId('sort').selectOption('az');
     await page.waitForTimeout(400);
-    const after = await page.locator('.pin').first().boundingBox();
-    expect(Math.round(after.x)).not.toBe(Math.round(before.x));
-    // No results: keep the view and say so quietly.
-    await page.locator('.list-controls .chip', { hasText: '6' }).click();
-    await page.locator('.list-controls .chip', { hasText: '2' }).click();
-    await page.locator('.list-controls .chip', { hasText: '4' }).click();
-    await expect(page.locator('.map-empty')).toBeVisible();
-    await expect(page.locator('.map-empty')).toHaveText('No croissants match these filters.');
+    expect(await page.locator('.pin').first().boundingBox()).toEqual(panned);
   });
 });
 

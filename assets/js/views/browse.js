@@ -6,7 +6,7 @@ import { gradeGroup } from '../shared/grades.js';
 import { applyFilters, sortPlaces, ranks, stats, anyFilterActive } from '../filters.js';
 import { getFilters, getSort, subscribe, queryString } from '../store.js';
 import { app, visiblePlaces, mappablePlaces, thumbUrl, googleMapsUrl } from '../data.js';
-import { datelineShift, frameBounds } from '../framing.js';
+import { regionFrame } from '../framing.js';
 import { maplibregl, createMap, dotMarker, STREET_ZOOM } from '../basemap.js';
 import { filterButton, gradeChips, activeFilterChips, sortSelect, gradeNumeral, gradeMarkWithLabel, quoted, placeLine } from '../components.js';
 import { pendingDraftsBanner } from './log.js';
@@ -55,7 +55,7 @@ export function renderBrowse(root, view) {
       h('div', { class: 'pane pane-map' }, mapControls, h('div', { class: 'map-wrap' }, mapEl, emptyEl, locate, cardEl, logBtn))),
   );
 
-  const update = ({ filtersChanged }) => {
+  const update = () => {
     const f = getFilters();
     for (const a of seg.querySelectorAll('a')) a.href = `#/${a.dataset.view}${queryString()}`;
     const shown = applyFilters(places, f);
@@ -74,11 +74,11 @@ export function renderBrowse(root, view) {
     );
     renderList(list, shown, places);
     sizeMap();
-    updateMap(shown, filtersChanged);
+    updateMap(shown, places);
   };
 
   setupMap();
-  update({ filtersChanged: true });
+  update();
   unsubscribe = subscribe(update);
   // The map needs its final size after the view is laid out.
   requestAnimationFrame(() => map?.resize());
@@ -130,6 +130,11 @@ const markers = new Map();
 function setupMap() {
   if (map) return;
   map = createMap(mapEl);
+  // Without the country outlines (offline), countries can't be framed; everything else still is.
+  fetch('data/country-bounds.json').then((r) => r.json()).catch(() => ({})).then((b) => {
+    countryBounds = b;
+    tryFrame();
+  });
   map.on('load', () => {
     map.addSource('places', {
       type: 'geojson',
@@ -227,36 +232,39 @@ function syncMarkers() {
   }
 }
 
-function frameKey(points) {
-  return JSON.stringify(getFilters()) + points.length;
+let allPlaces = [];
+let countryBounds = null;
+
+/** The map re-frames when a place filter changes, never for grade, date or photo filters. */
+function geoKey(f) {
+  return [f.continent, f.country, f.city].join('|');
 }
 
-function updateMap(shown, filtersChanged) {
+function updateMap(shown, all) {
   const points = mappablePlaces(shown);
+  allPlaces = mappablePlaces(all);
   latest = { points, byId: new Map(points.map((p) => [p.id, p])) };
   for (const marker of markers.values()) marker.remove();
   markers.clear();
   applyPoints();
   emptyEl.hidden = points.length > 0 || !anyFilterActive(getFilters());
   if (cardEl && !cardEl.hidden && !shown.some((p) => p.id === cardEl.dataset.placeId)) hideCard();
-  // Re-frame only when the filters change; never in response to the user's own panning.
-  const key = frameKey(points);
-  if (filtersChanged && key !== lastFrameKey) pendingFrame = key;
-  if (pendingFrame === null) return;
-  if (!points.length) {
-    lastFrameKey = pendingFrame;
-    pendingFrame = null;
-    return;
-  }
+  const key = geoKey(getFilters());
+  if (key !== lastFrameKey) pendingFrame = key;
+  tryFrame();
+}
+
+function tryFrame() {
+  if (pendingFrame === null || !countryBounds) return;
   // A hidden map (rankings tab on a phone) has no size; frame it once it is shown.
   if (!mapEl.clientWidth || !mapEl.clientHeight) return;
-  frame(points, datelineShift(points));
+  const bounds = regionFrame(getFilters(), allPlaces, countryBounds);
+  if (bounds) frame(bounds);
   lastFrameKey = pendingFrame;
   pendingFrame = null;
 }
 
-function frame(points, shift) {
-  const [[s, w], [n, e]] = frameBounds(points, shift);
+function frame([[s, w], [n, e]]) {
   const cardSpace = cardEl && !cardEl.hidden ? cardEl.offsetHeight + 16 : 0;
   map.resize();
   const animate = !prefersReducedMotion() && lastFrameKey !== null;
