@@ -13,7 +13,6 @@ function siteFacts() {
   const get = (k) => (new RegExp(`${k}:\\s*'([^']*)'`).exec(config) || [])[1] || '';
   return {
     workerUrl: process.env.BIC_WORKER_URL || get('WORKER_URL'),
-    embedKey: get('EMBED_KEY'),
     csp: (/Content-Security-Policy" content="([^"]+)"/.exec(html) || [])[1] || '',
   };
 }
@@ -65,8 +64,7 @@ function leaks() {
         const text = readFileSync(p, 'utf8');
         const rel = relative(repo, p);
         if (patterns.some((re) => re.test(text))) found.push(rel);
-        // Google keys may appear only as the public Embed key in config.js.
-        if (rel !== 'assets/js/config.js' && /AIza[0-9A-Za-z_-]{35}/.test(text)) found.push(rel);
+        if (/AIza[0-9A-Za-z_-]{35}/.test(text)) found.push(rel);
       }
     }
   };

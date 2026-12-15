@@ -1,6 +1,6 @@
 // OpenStreetMap lookups: Photon for search, Nominatim for reverse geocoding (max 1 request per second).
 import { getLanguage } from './i18n.js';
-import { distanceMeters, nameSimilarity } from './shared/geo.js';
+import { distanceMeters } from './shared/geo.js';
 
 const PHOTON = 'https://photon.komoot.io/api/';
 const NOMINATIM = 'https://nominatim.openstreetmap.org/reverse';
@@ -44,20 +44,6 @@ export async function photonSearch(q, near, { signal } = {}) {
   if (near) for (const i of items) i.distanceMeters = distanceMeters(near, i);
   if (near) items.sort((a, b) => a.distanceMeters - b.distanceMeters);
   return items;
-}
-
-/** The OpenStreetMap object for the same bakery: similar name, within 150 m. */
-export async function findOsmMatch(name, around, { signal } = {}) {
-  const res = await fetch(photonUrl(name, around, 10), { signal });
-  if (!res.ok) throw new Error(`photon: HTTP ${res.status}`);
-  const data = await res.json();
-  const candidates = (data.features || [])
-    .filter((f) => f.properties && f.properties.name)
-    .map(fromFeature)
-    .map((c) => ({ ...c, d: distanceMeters(around, c), sim: nameSimilarity(name, c.name) }))
-    .filter((c) => c.d <= OSM_MATCH_RADIUS_M && c.sim >= 0.6)
-    .sort((a, b) => b.sim - a.sim || a.d - b.d);
-  return candidates[0] || null;
 }
 
 let lastNominatim = 0;

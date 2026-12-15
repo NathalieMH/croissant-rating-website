@@ -24,10 +24,10 @@ export function watchErrors(page) {
 }
 
 /** Serves a test config.js (the real one has no Worker URL). */
-export async function useConfig(page, { workerUrl = 'http://localhost:8787', embedKey = 'test-embed-key' } = {}) {
+export async function useConfig(page, { workerUrl = 'http://localhost:8787' } = {}) {
   await page.route('**/assets/js/config.js', (route) => route.fulfill({
     contentType: 'text/javascript',
-    body: `export const CONFIG = { WORKER_URL: '${workerUrl}', EMBED_KEY: '${embedKey}', CARTO_KEY: '' };`,
+    body: `export const CONFIG = { WORKER_URL: '${workerUrl}' };`,
   }));
 }
 
@@ -70,6 +70,6 @@ let clientCounter = 0;
 export async function asNewClient(page) {
   clientCounter += 1;
   const ip = `198.51.100.${clientCounter}`;
-  await page.unroute(/localhost:878[78]\/auth\//);
-  await page.route(/localhost:878[78]\/auth\//, (route) => route.continue({ headers: { ...route.request().headers(), 'cf-connecting-ip': ip } }));
+  await page.unroute(/localhost:8787\/auth\//);
+  await page.route(/localhost:8787\/auth\//, (route) => route.continue({ headers: { ...route.request().headers(), 'cf-connecting-ip': ip } }));
 }

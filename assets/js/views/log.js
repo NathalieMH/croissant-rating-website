@@ -1,6 +1,5 @@
 // "Log an inspection": one phone-first screen for new places, updated verdicts and edits.
-// Google content (suggestions, the Embed preview, Google's name and address) lives only in memory
-// while this screen is open. Only the Google place ID is ever stored.
+// Bakeries come from OpenStreetMap search; a bakery OpenStreetMap doesn't know is entered by the inspector.
 import { h, append, clear, toast, confirmDialog, prefersReducedMotion } from '../dom.js';
 import { t, formatDate, formatDistance, gradeAria } from '../i18n.js';
 import { uiIcon, gradeMarkIcon } from '../icons.js';
@@ -10,8 +9,7 @@ import { todayIn } from '../shared/mutations.js';
 import { app, findPlace, adoptDoc, photoUrl } from '../data.js';
 import { call } from '../api.js';
 import { storage } from '../storage.js';
-import { CONFIG } from '../config.js';
-import { photonSearch, findOsmMatch, reverseGeocode } from '../osm.js';
+import { photonSearch, reverseGeocode } from '../osm.js';
 import { preparePhoto, blobToBase64, base64ToBlob } from '../photo.js';
 import { errorMessage } from './errors.js';
 import { gradeNumeral } from '../components.js';
@@ -23,26 +21,14 @@ const SEARCH_TIMEOUT_MS = 4000;
 const DEBOUNCE_MS = 300;
 
 let form = null;
-let mem = null; // in-memory only: { gps, google: {name, address, location} }
+let mem = null; // in-memory only: GPS position and search state
 let els = null;
-let googleEnabled = false;
 
 // ---------- Persistence of the unsaved form and of offline drafts ----------
 
-function persistable() {
-  const f = { ...form };
-  if (f.bakery && f.bakery.source === 'google') {
-    // Keep only the place ID from Google; drop the suggestion text.
-    f.bakery = f.nameConfirmed ? { source: 'google', googlePlaceId: f.bakery.googlePlaceId, osm: f.bakery.osm } : null;
-    if (!f.nameConfirmed) f.coords = null;
-  }
-  return f;
-}
-
 function saveForm() {
   if (!form) return;
-  const f = persistable();
-  if (!storage.setJSON(FORM_KEY, f)) storage.setJSON(FORM_KEY, { ...f, photo: null });
+  if (!storage.setJSON(FORM_KEY, form)) storage.setJSON(FORM_KEY, { ...form, photo: null });
 }
 
 function clearForm() {
@@ -118,7 +104,7 @@ export async function renderLog(root, route, params) {
   }
   // A resumed offline draft keeps the position where the croissant was eaten.
   const draftGps = draftId ? pendingDrafts().find((x) => x.id === draftId)?.gps : null;
-  mem = { gps: draftGps || null, google: null, sessionToken: null, abort: null, timer: null, offline: false };
+  mem = { gps: draftGps || null, abort: null, timer: null, offline: false };
 
   const title = mode === 'new' ? d.logTitle : mode === 'edit' ? d.editTitle : place.name;
   els = {};
@@ -164,14 +150,7 @@ export async function renderLog(root, route, params) {
   renderDate();
   autoGrow(els.note);
 
-  if (mode === 'new') {
-    try {
-      googleEnabled = Boolean((await call('/api/me')).google);
-    } catch {
-      googleEnabled = false;
-    }
-    if (!mem.gps) askLocation();
-  }
+  if (mode === 'new' && !mem.gps) askLocation();
 }
 
 function autoGrow(ta) {
@@ -251,30 +230,12 @@ async function runSearch(q, list, state, attribution, input) {
   state.classList.add('busy');
   const timeout = setTimeout(() => ctrl.abort(new DOMException('timeout', 'TimeoutError')), SEARCH_TIMEOUT_MS);
   let results;
-  let source = googleEnabled ? 'google' : 'osm';
   try {
-    if (source === 'google') {
-      try {
-        mem.sessionToken ||= crypto.randomUUID();
-        const res = await call('/api/google/autocomplete', { method: 'POST', body: { input: q, sessionToken: mem.sessionToken, lang: t().locale.slice(0, 2), ...(mem.gps ? { lat: mem.gps.lat, lng: mem.gps.lng } : {}) }, signal: ctrl.signal, timeout: SEARCH_TIMEOUT_MS });
-        results = res.suggestions.map((s) => ({ ...s, source: 'google' }));
-      } catch (e) {
-        if (ctrl.signal.aborted && mem.abort !== ctrl) return; // superseded by newer typing
-        if (e.status === 401) throw e;
-        // Google unavailable, over the daily cap or not configured: OpenStreetMap from now on.
-        googleEnabled = false;
-        source = 'osm';
-      }
-    }
-    if (source === 'osm') results = await photonSearch(q, mem.gps, { signal: ctrl.signal });
-  } catch (e) {
+    results = await photonSearch(q, mem.gps, { signal: ctrl.signal });
+  } catch {
     if (mem.abort !== ctrl) return;
     clearTimeout(timeout);
     state.classList.remove('busy');
-    if (e.status === 401) {
-      state.textContent = errorMessage(e);
-      return;
-    }
     goOffline(input);
     return;
   }
@@ -295,9 +256,10 @@ async function runSearch(q, list, state, attribution, input) {
           r.distanceMeters !== undefined ? h('span', { class: 'small', text: formatDistance(r.distanceMeters) }) : null,
           near ? h('span', { class: 'tag', text: t().nearby }) : null))));
   });
+  list.append(h('li', { role: 'none' },
+    h('button', { type: 'button', class: 'link small not-listed', 'data-testid': 'not-listed', text: d.notListed, onclick: () => pickManual(q) })));
   attribution.hidden = !results.length;
-  attribution.textContent = source === 'google' ? 'Google Maps' : `© OpenStreetMap · ${t().osmSearchNote}`;
-  attribution.className = source === 'google' ? 'attribution google' : 'attribution';
+  attribution.textContent = `© OpenStreetMap · ${d.osmSearchNote}`;
 }
 
 function goOffline(input) {
@@ -331,72 +293,35 @@ function keepAsPendingDraft() {
 
 async function pick(r) {
   mem.abort?.abort();
-  form.bakery = { source: r.source, googlePlaceId: r.source === 'google' ? r.placeId : undefined, label: r.name, secondary: r.secondary || [r.street, r.city].filter(Boolean).join(', '), distanceMeters: r.distanceMeters };
-  form.name = '';
-  form.nameSource = null;
-  form.nameConfirmed = false;
-  form.coords = null;
-  mem.google = null;
-  mem.osmLookup = 'pending';
-
-  if (r.source === 'osm') {
-    form.bakery.osm = { name: r.name, lat: r.lat, lng: r.lng };
-    form.name = r.name;
-    form.nameSource = 'osm';
-    form.nameConfirmed = true;
-    form.coords = chooseCoords({ lat: r.lat, lng: r.lng }, form.bakery.osm);
-    mem.osmLookup = 'done';
-  }
+  form.bakery = { source: 'osm', label: r.name, secondary: [r.street, r.city].filter(Boolean).join(', '), distanceMeters: r.distanceMeters, osm: { name: r.name, lat: r.lat, lng: r.lng } };
+  form.name = r.name;
+  form.nameSource = 'osm';
+  form.nameConfirmed = true;
+  // His GPS when he stands within ~300 m of the bakery (more precise for the shop's door), else the OSM position.
+  form.coords = mem.gps && distanceMeters(mem.gps, r) <= NEAR_M ? { lat: mem.gps.lat, lng: mem.gps.lng } : { lat: r.lat, lng: r.lng };
   if (await offerExisting()) return;
-  renderBakery();
-  saveForm();
-  if (r.source !== 'google') return;
-
-  // Ends the autocomplete session with one Place Details (Essentials) call.
-  try {
-    const res = await call('/api/google/details', { method: 'POST', body: { placeId: r.placeId, sessionToken: mem.sessionToken, lang: t().locale.slice(0, 2) } });
-    mem.google = res.place;
-  } catch {
-    mem.google = null;
-  }
-  mem.sessionToken = null;
-  if (form.bakery?.googlePlaceId !== r.placeId) return;
-  const around = mem.google?.location || mem.gps;
-  let match = null;
-  if (around) {
-    const center = mem.gps && mem.google?.location && distanceMeters(mem.gps, mem.google.location) < 1000 ? mem.gps : around;
-    try {
-      match = await findOsmMatch(r.name, center);
-    } catch {
-      match = null;
-    }
-  }
-  if (form.bakery?.googlePlaceId !== r.placeId) return;
-  mem.osmLookup = 'done';
-  if (match) {
-    form.bakery.osm = { name: match.name, lat: match.lat, lng: match.lng };
-    form.name = match.name;
-    form.nameSource = 'osm';
-    form.nameConfirmed = true;
-  }
-  form.coords = chooseCoords(mem.google?.location, form.bakery.osm);
   renderBakery();
   saveForm();
 }
 
-/** GPS when the inspector stands within ~300 m of the place, otherwise the OSM object, otherwise none. */
-function chooseCoords(placeLocation, osm) {
-  if (mem.gps && placeLocation && distanceMeters(mem.gps, placeLocation) <= NEAR_M) return { lat: mem.gps.lat, lng: mem.gps.lng };
-  if (osm) return { lat: osm.lat, lng: osm.lng };
-  return null;
+/** A bakery OpenStreetMap doesn't know: he types the name; the pin is where he stands, or placed later. */
+function pickManual(q) {
+  mem.abort?.abort();
+  form.bakery = { source: 'manual' };
+  form.name = q;
+  form.nameSource = 'inspector';
+  form.nameConfirmed = q.trim().length > 0;
+  form.coords = mem.gps ? { lat: mem.gps.lat, lng: mem.gps.lng } : null;
+  renderBakery();
+  saveForm();
+  setTimeout(() => document.getElementById('place-name')?.focus(), 0);
 }
 
 /** If the picked bakery is already in the register, offer an updated verdict instead. */
 async function offerExisting(existingId) {
   const place = existingId
     ? findPlace(existingId)
-    : app.doc.places.find((p) => (form.bakery.googlePlaceId && p.googlePlaceId === form.bakery.googlePlaceId)
-      || (form.bakery.osm && typeof p.lat === 'number' && distanceMeters(p, form.bakery.osm) <= 50 && p.name.toLowerCase() === form.bakery.osm.name.toLowerCase()));
+    : app.doc.places.find((p) => form.bakery.osm && typeof p.lat === 'number' && distanceMeters(p, form.bakery.osm) <= 50 && p.name.toLowerCase() === form.bakery.osm.name.toLowerCase());
   if (!place) return false;
   const d = t();
   const v = place.inspections[0];
@@ -406,7 +331,6 @@ async function offerExisting(existingId) {
     h('div', { class: 'btn-row' },
       h('button', { type: 'button', class: 'btn grow', text: d.cancel, onclick: () => {
         form.bakery = null;
-        mem.google = null;
         renderBakery();
       } }),
       h('button', { type: 'button', class: 'btn btn-primary grow', 'data-testid': 'file-updated', text: d.fileUpdated, onclick: () => {
@@ -428,28 +352,20 @@ function interpolateGrade(text, grade) {
 function confirmationCard() {
   const d = t();
   const b = form.bakery;
-  const g = mem.google;
-  // Distance from the inspector to the bakery itself (not to the stored pin, which may be his own GPS).
-  const placeLoc = g?.location || b.osm || null;
-  const dist = mem.gps && placeLoc ? distanceMeters(mem.gps, placeLoc) : b.distanceMeters;
   const card = h('div', { class: 'confirm-card', 'data-testid': 'confirm-card' });
   if (b.osm) {
-    card.append(nameEditor(d.nameFromOsm));
-  } else if (b.source === 'google' && mem.osmLookup !== 'done') {
-    card.append(h('p', { class: 'serif card-name', text: b.label }), h('p', { class: 'muted small', text: t().searching }));
+    // Distance from the inspector to the bakery itself (not to the stored pin, which may be his own GPS).
+    const dist = mem.gps ? distanceMeters(mem.gps, b.osm) : b.distanceMeters;
+    card.append(nameEditor(d.nameFromOsm), h('p', { class: 'muted small', text: b.secondary || '' }));
+    if (dist !== undefined && dist !== null) card.append(h('p', { class: 'distance', 'data-testid': 'distance', text: d.distanceAway(formatDistance(dist)) }));
   } else {
-    card.append(googleNameConfirm());
+    card.append(nameEditor(d.typeName));
+    card.append(h('p', { class: 'muted small', text: form.coords ? d.pinHere : d.noCoordinates }));
   }
-  card.append(h('p', { class: 'muted small', text: g?.address || b.secondary || '' }));
-  if (dist !== undefined && dist !== null) card.append(h('p', { class: 'distance', 'data-testid': 'distance', text: d.distanceAway(formatDistance(dist)) }));
-  if (b.source === 'google' && !form.coords && mem.osmLookup === 'done') card.append(h('p', { class: 'muted small', text: d.noCoordinates }));
-  if (b.source === 'google' && CONFIG.EMBED_KEY) card.append(embedPreview(b.googlePlaceId));
-  if (b.source === 'google') card.append(h('p', { class: 'attribution google', text: 'Google Maps' }));
   card.append(h('button', { type: 'button', class: 'link small', 'data-testid': 'search-again', text: d.notThisOne, onclick: () => {
     form.bakery = null;
     form.name = '';
     form.coords = null;
-    mem.google = null;
     renderBakery();
     saveForm();
   } }));
@@ -466,53 +382,6 @@ function nameEditor(label) {
     saveForm();
   });
   return h('div', { class: 'name-field' }, h('label', { class: 'muted small', for: 'place-name', text: label }), h('div', { class: 'field' }, input));
-}
-
-/** No OpenStreetMap match: the inspector types the name himself (Google's terms forbid storing Google's). */
-function googleNameConfirm() {
-  const d = t();
-  const googleName = form.bakery.label;
-  const wrap = h('div', { class: 'name-confirm', 'data-testid': 'name-confirm' });
-  const typed = (prefill) => {
-    const input = h('input', { id: 'place-name', class: 'field-input serif name-input', maxlength: 120, autocomplete: 'off', value: prefill, 'data-testid': 'place-name' });
-    input.addEventListener('input', () => {
-      form.name = input.value;
-      form.nameSource = 'inspector';
-      form.nameConfirmed = input.value.trim().length > 0;
-      saveForm();
-    });
-    return input;
-  };
-  // The name is the inspector's own entry; Google's spelling is only a hint.
-  const input = typed(form.nameSource === 'inspector' ? form.name : '');
-  wrap.append(
-    h('label', { class: 'muted small', for: 'place-name', text: d.typeName }),
-    h('div', { class: 'field' }, input),
-    h('p', { class: 'muted small hint', text: d.typeNameHint(googleName) }));
-  return wrap;
-}
-
-function embedPreview(placeId) {
-  const d = t();
-  const box = h('div', { class: 'embed', 'aria-label': d.mapPreview });
-  const src = new URL('https://www.google.com/maps/embed/v1/place');
-  src.searchParams.set('key', CONFIG.EMBED_KEY);
-  src.searchParams.set('q', `place_id:${placeId}`);
-  src.searchParams.set('language', t().locale.slice(0, 2));
-  const iframe = h('iframe', { title: d.mapPreview, loading: 'lazy', referrerpolicy: 'strict-origin-when-cross-origin', 'data-testid': 'embed' });
-  let loaded = false;
-  iframe.addEventListener('load', () => {
-    loaded = true;
-    box.classList.add('loaded');
-  });
-  iframe.addEventListener('error', () => box.remove());
-  // On a slow connection the preview quietly disappears. It never blocks the form.
-  setTimeout(() => {
-    if (!loaded) box.remove();
-  }, 8000);
-  iframe.src = src.toString();
-  box.append(iframe);
-  return box;
 }
 
 // ---------- Grade, photo, date ----------
@@ -637,7 +506,6 @@ async function submit() {
     } else {
       const coords = form.coords;
       const neu = { name: form.name.trim(), nameSource: form.nameSource || 'inspector' };
-      if (form.bakery.googlePlaceId) neu.googlePlaceId = form.bakery.googlePlaceId;
       if (coords) Object.assign(neu, coords, await reverseGeocode(coords.lat, coords.lng));
       res = await call('/api/inspections', { method: 'POST', body: { ...base, place: { new: neu } } });
     }

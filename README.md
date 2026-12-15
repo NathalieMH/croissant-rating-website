@@ -5,7 +5,7 @@
 A public website where Alexander Hager, Chief Croissant Inspector, files his verdicts on croissants around the world. Visitors see a world map, a ranking and one page per place. Only a signed-in inspector can add, update or remove anything.
 
 - **Website:** plain HTML, CSS and ES modules, served as-is by GitHub Pages. No build step.
-- **Gatekeeper:** a small Cloudflare Worker in `worker/` that handles passkey sign-in, writes to this repository and proxies Google Places for the inspector. All secrets live there, never here.
+- **Gatekeeper:** a small Cloudflare Worker in `worker/` that handles passkey sign-in and writes to this repository. All secrets live there, never here.
 - **Data:** `data/entries.json` and `photos/` in this repository. Everything in it is public.
 
 Für Alexander gibt es [weiter unten eine Anleitung auf Deutsch](#anleitung-für-den-chief-croissant-inspector).
@@ -21,7 +21,7 @@ Für Alexander gibt es [weiter unten eine Anleitung auf Deutsch](#anleitung-für
 | `data/entries.json` | All places and verdicts. `data/continents.json` maps countries to continents. |
 | `photos/` | One photo per place, plus its thumbnail. |
 | `worker/` | The Bureau gatekeeper (Cloudflare Worker). |
-| `tests/` | Unit tests (`node --test`) and Playwright end-to-end tests with mocked GitHub and Google. |
+| `tests/` | Unit tests (`node --test`) and Playwright end-to-end tests with a mocked GitHub. |
 
 ## Run it locally
 
@@ -31,10 +31,10 @@ npm run serve               # the site on http://localhost:8080
 cd worker && npm install    # the Worker
 npm test                    # Worker unit tests (in worker/)
 cd .. && npm test           # site unit tests
-npx playwright test         # end-to-end: starts the site, a mock GitHub/Google and two local Workers
+npx playwright test         # end-to-end: starts the site, a mock GitHub and a local Worker
 ```
 
-The end-to-end tests never call GitHub or Google: `tests/mock/server.mjs` stands in for both.
+The end-to-end tests never call GitHub: `tests/mock/server.mjs` stands in for it. OpenStreetMap search and map tiles are stubbed too.
 
 `worker/package.json` pins `wrangler` 4.60.0 because newer versions need Node 22.19+ or 24 with zstd support. If your Node is newer, you can update it.
 
@@ -42,7 +42,7 @@ The end-to-end tests never call GitHub or Google: `tests/mock/server.mjs` stands
 
 ## Setup, step by step (for the site owner)
 
-Do the steps in this order. **Do step 5 (Google quotas) before you create any Google key.**
+Do the steps in this order. Steps 1 and the repository values in step 3 are already done for `NathalieMH/croissant-rating-website`.
 
 ### 1. GitHub repository and Pages
 
@@ -97,51 +97,20 @@ openssl rand -base64 48 | npx wrangler secret put SESSION_KEY
 
 Commit and push `config.js` and `wrangler.toml` (they contain no secrets).
 
-Google stays **off** at this point. That's intended: the logging form searches OpenStreetMap instead.
-
-### 5. Google Cloud: quotas first, keys last
-
-Google is used only while the inspector logs an inspection, and must stay inside the free monthly usage. **Set the hard limits before any key exists.** A budget alert only sends an e-mail; quota limits actually stop requests, so set both.
-
-1. Create a project at <https://console.cloud.google.com/>, e.g. `bic`. Google requires a billing account even for free usage.
-2. **APIs & Services → Library**: enable **Places API (New)** and **Maps Embed API**.
-3. **Hard daily quotas** (APIs & Services → Places API (New) → **Quotas & system limits**). Find the per-day limits for the two methods we use and edit each one:
-   - Autocomplete (shown as something like *“SearchAutocomplete requests per day”*): **300**
-   - Place Details (shown as something like *“GetPlace requests per day”*): **300**
-
-   Why 300: the free monthly cap is 10,000 events per Essentials SKU (Autocomplete Requests; Place Details Essentials). 300 × 31 = 9,300, so no month can exceed it. Google's per-day quotas reset at midnight Pacific time; the Worker counts on the same clock. The exact labels in the console change from time to time; check Google's pricing page (<https://developers.google.com/maps/billing-and-pricing/pricing>) for the current caps before you choose the number.
-4. **Budget alert** (Billing → Budgets & alerts → Create budget): scope this project, amount **$1**, alert thresholds 50 %, 90 % and 100 %, e-mail to you.
-5. **Only now** create the Places key: APIs & Services → Credentials → **Create credentials → API key**. Edit it:
-   - API restrictions: **Restrict key → Places API (New)** only.
-   - Application restrictions: none (the Worker calls Google from Cloudflare's servers, whose addresses change). The key never leaves the Worker.
-6. Add it to the Worker together with the two quota secrets. `GOOGLE_DAILY_CAP` is the same number as the quota (300); `GOOGLE_QUOTA_CONFIRMED` is today's date, confirming the quotas are set:
-   ```sh
-   cd worker
-   npx wrangler secret put GOOGLE_PLACES_KEY
-   echo 300 | npx wrangler secret put GOOGLE_DAILY_CAP
-   date +%F | npx wrangler secret put GOOGLE_QUOTA_CONFIRMED
-   ```
-   The Worker refuses every Google call unless all three are set, and its own counter stops at `GOOGLE_DAILY_CAP` per day even if Google's limit were missing.
-7. Create a **second key for the map preview**: Create credentials → API key, then:
-   - API restrictions: **Maps Embed API** only.
-   - Application restrictions: **Websites** → `https://OWNER.github.io/*`.
-
-   Put it in `assets/js/config.js` as `EMBED_KEY`. This key is public by design (it appears in the page); the restrictions are what protect it. The Maps Embed API is free with unlimited use.
-
-### 6. The map
+### 5. The map
 
 The public map is drawn by MapLibre from OpenFreeMap's free vector tiles, in the Bureau's own style (`assets/map/style.json`). It needs no key and no setup. If OpenFreeMap ever goes away, `DECISIONS.md` (Maps) explains the one-URL switch to MapTiler.
 
-### 7. Launch check
+### 6. Launch check
 
 ```sh
 cd worker
 npm run check-launch
 ```
 
-It lists every launch condition with PASS or FAIL and exits non-zero if anything is missing (including the two Google secrets). **The site is not live until every item passes.**
+It lists every launch condition with PASS or FAIL and exits non-zero if anything is missing. **The site is not live until every item passes.**
 
-### 8. Send Alexander his enrollment link
+### 7. Send Alexander his enrollment link
 
 ```sh
 cd worker
@@ -173,7 +142,7 @@ For text inside `entries.json`, use `git filter-repo --replace-text`. Then ask G
 
 **Size.** One photo per place, 200–400 KB each. GitHub Pages sites may be up to 1 GB and the recommended repository size is under 1 GB, so this is not a concern. Deleted and replaced photos still take up space in git history.
 
-**Custom domain.** Passkeys are tied to the domain (`RP_ID`) for life. Moving the site to a custom domain means: update `SITE_ORIGIN`, `RP_ID` and `SITE_URL`, redeploy the Worker, restrict the Embed key to the new domain, and send new enrollment links so the inspector registers new passkeys.
+**Custom domain.** Passkeys are tied to the domain (`RP_ID`) for life. Moving the site to a custom domain means: update `SITE_ORIGIN`, `RP_ID` and `SITE_URL`, redeploy the Worker, and send new enrollment links so the inspector registers new passkeys.
 
 **Imprint.** The *Imprint & privacy* page contains placeholders. Fill them in, and check whether German imprint rules (§ 5 DDG) apply to a private, non-commercial site like this one; this README is not legal advice.
 
@@ -210,7 +179,7 @@ Ab jetzt öffnen Sie die Website mit einem Tipp auf das Siegel auf dem Home-Bild
 1. Tippen Sie auf **„Inspektion erfassen“**. Ist die Schaltfläche nicht zu sehen, tippen Sie unten auf **„Zugang für Inspektoren“** und dann auf **„Mit Passkey anmelden“**.
 2. Beim ersten Mal fragt das iPhone, ob die Website Ihren Standort verwenden darf. Erlauben Sie es: Dann stehen die Bäckereien in Ihrer Nähe oben.
 3. Geben Sie unter **„Welche Bäckerei?“** die ersten Buchstaben ein und tippen Sie auf die richtige Bäckerei.
-4. Prüfen Sie den Namen. Steht dort ein leeres Feld, geben Sie den Namen so ein, wie er am Laden steht.
+4. Steht die Bäckerei nicht in der Liste, tippen Sie auf **„Nicht dabei? Selbst eintragen“** und geben Sie den Namen so ein, wie er am Laden steht. Der Pin wird dort gesetzt, wo Sie gerade stehen.
 5. Wählen Sie die **Note**. Anmerkungen und ein Foto sind freiwillig.
 6. Tippen Sie auf **„Urteil fällen“**. Fertig.
 

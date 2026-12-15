@@ -73,12 +73,11 @@ export function photoUrl(place) {
   return place.photo ? `${place.photo}?v=${encodeURIComponent(place.photoVersion || '')}` : null;
 }
 
-/** Key-less Google Maps URL that opens the exact place (app on phones, website on desktop). */
+/** Key-less Google Maps search for the place by name and address (app on phones, website on desktop). */
 export function googleMapsUrl(place) {
   const query = [place.name, place.address, place.city].filter(Boolean).join(', ');
   const u = new URL('https://www.google.com/maps/search/');
   u.searchParams.set('api', '1');
   u.searchParams.set('query', query);
-  if (place.googlePlaceId) u.searchParams.set('query_place_id', place.googlePlaceId);
   return u.toString();
 }

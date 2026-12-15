@@ -1,4 +1,4 @@
-// Mock GitHub (Git Data API subset) and Google Places (New) for tests. Never talks to the real services.
+// Mock GitHub (Git Data API subset) for tests. Never talks to the real service.
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -7,7 +7,6 @@ const PORT = Number(process.env.MOCK_PORT || 8790);
 const ROOT = new URL('../../', import.meta.url);
 let git;
 let raceNext = false;
-const google = { autocomplete: 0, details: 0, lastHeaders: null };
 
 const sha = (s) => createHash('sha1').update(s).digest('hex');
 
@@ -24,8 +23,6 @@ function reset() {
   trees.set(treeSha, files);
   const commitSha = sha(`init${treeSha}`);
   git = { blobs, trees, commits: new Map([[commitSha, { tree: treeSha, parents: [], message: 'init' }]]), head: commitSha, log: [] };
-  google.autocomplete = 0;
-  google.details = 0;
 }
 reset();
 
@@ -45,12 +42,6 @@ function send(res, status, data, type = 'application/json') {
 function commitFiles(commitSha) {
   return git.trees.get(git.commits.get(commitSha).tree);
 }
-
-const SUGGESTIONS = [
-  { placeId: 'ChIJkojiBakeryTokyo0001', main: 'Kōji Bakery', secondary: '2-14-5 Jingumae, Shibuya, Tokyo', distance: 80, location: { latitude: 35.6695, longitude: 139.7071 }, address: '2-14-5 Jingumae, Shibuya City, Tokyo 150-0001, Japan' },
-  { placeId: 'ChIJkojiGinzaTokyo00002', main: 'Kōji Bakery Ginza', secondary: 'Ginza, Chūō, Tokyo', distance: 4100, location: { latitude: 35.6717, longitude: 139.765 }, address: 'Ginza, Chuo City, Tokyo, Japan' },
-  { placeId: 'ChIJnoOsmMatchTokyo0003', main: 'Pan Ya Hidden', secondary: 'Meguro, Tokyo', distance: 3300, location: { latitude: 35.6333, longitude: 139.7156 }, address: 'Meguro, Tokyo, Japan' },
-];
 
 async function handleGithub(req, res, path) {
   const m = /^\/github\/repos\/[^/]+\/[^/]+(\/.*)$/.exec(path);
@@ -125,26 +116,6 @@ async function handleGithub(req, res, path) {
   return send(res, 404, { message: 'Not Found' });
 }
 
-async function handleGoogle(req, res, path) {
-  google.lastHeaders = { key: req.headers['x-goog-api-key'], fieldMask: req.headers['x-goog-fieldmask'] };
-  if (req.headers['x-goog-api-key'] !== 'test-google-key') return send(res, 403, { error: { message: 'bad key' } });
-  if (req.method === 'POST' && path === '/google/v1/places:autocomplete') {
-    google.autocomplete++;
-    const b = await body(req);
-    const q = b.input.toLowerCase();
-    const hits = SUGGESTIONS.filter((s) => s.main.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').includes(q.normalize('NFKD').replace(/[̀-ͯ]/g, '')) || q.includes('pan'));
-    return send(res, 200, { suggestions: hits.map((s) => ({ placePrediction: { placeId: s.placeId, distanceMeters: b.origin ? s.distance : undefined, structuredFormat: { mainText: { text: s.main }, secondaryText: { text: s.secondary } } } })) });
-  }
-  const m = /^\/google\/v1\/places\/(\w+)$/.exec(path);
-  if (req.method === 'GET' && m) {
-    google.details++;
-    const s = SUGGESTIONS.find((x) => x.placeId === m[1]);
-    if (!s) return send(res, 404, { error: { message: 'not found' } });
-    return send(res, 200, { id: s.placeId, displayName: { text: s.main }, formattedAddress: s.address, location: s.location });
-  }
-  return send(res, 404, {});
-}
-
 createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
   if (path === '/__reset') {
@@ -161,7 +132,6 @@ createServer(async (req, res) => {
       files: [...files.keys()],
       entries: JSON.parse(git.blobs.get(files.get('data/entries.json')).toString('utf8')),
       log: git.log,
-      google: { autocomplete: google.autocomplete, details: google.details, lastHeaders: google.lastHeaders },
     });
   }
   if (path.startsWith('/__file/')) {
@@ -170,6 +140,5 @@ createServer(async (req, res) => {
     return s ? send(res, 200, git.blobs.get(s), 'application/octet-stream') : send(res, 404, {});
   }
   if (path.startsWith('/github/')) return handleGithub(req, res, path);
-  if (path.startsWith('/google/')) return handleGoogle(req, res, path);
   send(res, 404, {});
 }).listen(PORT, () => console.log(`mock on ${PORT}`));

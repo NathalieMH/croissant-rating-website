@@ -103,7 +103,7 @@ function inspectorActions(place) {
       h('button', { type: 'button', class: 'link small', 'data-testid': 'delete-place', onclick: () => removePlace(place) }, uiIcon('trash-2', 14), h('span', { text: d.deletePlace }))));
 }
 
-/** Our own OpenStreetMap-based map for placing a draft's pin. No Google content on this screen. */
+/** Our own OpenStreetMap-based map for placing a draft's pin. */
 function pinPlacer(place) {
   const d = t();
   const el = h('div', { class: 'pin-map', 'data-testid': 'pin-map' });

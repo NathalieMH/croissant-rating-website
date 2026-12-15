@@ -19,7 +19,7 @@ GITHUB_BRANCH = "main"
 binding = "BIC_KV"
 id = "REPLACE_WITH_KV_NAMESPACE_ID"
 
-# Workers Rate Limiting API (free). Keys: client IP for sign-in, inspector ID for writes and Google.
+# Workers Rate Limiting API (free). Keys: client IP for sign-in, inspector ID for writes.
 [[ratelimits]]
 name = "AUTH_LIMITER"
 namespace_id = "1001"
@@ -30,7 +30,3 @@ name = "WRITE_LIMITER"
 namespace_id = "1002"
 simple = { limit = 20, period = 60 }
 
-[[ratelimits]]
-name = "GOOGLE_LIMITER"
-namespace_id = "1003"
-simple = { limit = 60, period = 60 }

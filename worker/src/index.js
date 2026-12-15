@@ -1,9 +1,8 @@
-// The Bureau gatekeeper: sign-in, saving to the repository, and the Google Places proxy.
+// The Bureau gatekeeper: sign-in and saving to the repository.
 // Everyone except a signed-in inspector can only reach /health and the sign-in endpoints.
 import { HttpError, json, readJson, limit, clientIp, b64url, randomBytes } from './util.js';
 import { requireInspector, publicUser, revokeAll, enrollOptions, enrollVerify, loginOptions, loginVerify } from './auth.js';
 import { readLatest, commitChange } from './github.js';
-import { googleStatus, autocomplete, details } from './google.js';
 import {
   fileInspection, editInspection, editPlace, removeHistoryEntry, deletePlace, removeDemoEntries, MutationError,
 } from '../../assets/js/shared/mutations.js';
@@ -49,10 +48,8 @@ async function route(request, env) {
   const method = request.method;
 
   if (path === '/health' && method === 'GET') {
-    const g = googleStatus(env);
     return {
       ok: true,
-      google: { enabled: g.enabled, reason: g.reason || null },
       configured: { githubToken: Boolean(env.GITHUB_TOKEN), sessionKey: Boolean(env.SESSION_KEY && env.SESSION_KEY.length >= 32), kv: Boolean(env.BIC_KV) },
     };
   }
@@ -76,17 +73,8 @@ async function route(request, env) {
   if (!path.startsWith('/api/')) throw new HttpError(404, 'not_found');
   const user = await requireInspector(env, request);
 
-  if (path === '/api/me' && method === 'GET') return { user: publicUser(user), google: googleStatus(env).enabled };
+  if (path === '/api/me' && method === 'GET') return { user: publicUser(user) };
   if (path === '/api/entries' && method === 'GET') return { doc: await readLatest(env) };
-
-  if (path === '/api/google/autocomplete' && method === 'POST') {
-    await limit(env.GOOGLE_LIMITER, user.id);
-    return autocomplete(env, await readJson(request, SMALL_BODY));
-  }
-  if (path === '/api/google/details' && method === 'POST') {
-    await limit(env.GOOGLE_LIMITER, user.id);
-    return details(env, await readJson(request, SMALL_BODY));
-  }
 
   if (path === '/api/inspections' && method === 'POST') {
     const body = await readJson(request, PHOTO_BODY);

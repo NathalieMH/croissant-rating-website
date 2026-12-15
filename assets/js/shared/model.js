@@ -59,7 +59,6 @@ export function placeProblems(pl) {
   if (typeof pl.id !== 'string' || !ID_RE.test(pl.id)) p.push('id');
   if (!isStr(pl.name, LIMITS.name, { required: true })) p.push('name');
   if (!['osm', 'inspector'].includes(pl.nameSource)) p.push('nameSource');
-  if (pl.googlePlaceId !== undefined && !(typeof pl.googlePlaceId === 'string' && /^[A-Za-z0-9_-]{10,300}$/.test(pl.googlePlaceId))) p.push('googlePlaceId');
   if (!isStr(pl.address, LIMITS.address)) p.push('address');
   if (!isStr(pl.city, LIMITS.city)) p.push('city');
   if (pl.draft) {

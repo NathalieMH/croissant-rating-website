@@ -38,10 +38,5 @@ export function renderLegal(root) {
     h('h2', { class: 'serif', text: l.privacyTitle }),
     l.privacyText.map((p) => h('p', { text: p })),
     h('h3', { class: 'kicker', text: l.thirdTitle }),
-    h('ul', {}, l.third.map((p) => h('li', { text: p }))),
-    h('h2', { class: 'serif', text: l.googleTitle }),
-    h('p', { text: l.googleTerms }),
-    h('ul', {},
-      h('li', {}, h('a', { href: 'https://maps.google.com/help/terms_maps/', rel: 'noopener', target: '_blank', text: l.googleTermsLink })),
-      h('li', {}, h('a', { href: 'https://policies.google.com/privacy', rel: 'noopener', target: '_blank', text: l.googlePrivacyLink })))));
+    h('ul', {}, l.third.map((p) => h('li', { text: p })))));
 }

@@ -1,26 +1,13 @@
 # Decisions
 
-## Bakery name and Google's terms (confirmed by the owner, 2026-12-14)
+## No Google: bakeries come from OpenStreetMap (decided by the owner, 2026-12-15)
 
-**Decision: the inspector types the name himself. There is no one-tap confirmation.** The owner confirmed this on 2026-12-14, and the one-tap variant and its setting (`NAME_CONFIRMATION_MODE`) were removed. When OpenStreetMap knows the bakery, the name comes from OSM. Otherwise it is his own entry, and Google's spelling is shown only as a hint. Going "fully Google" (a Google map with Google's names) was considered and rejected, because storing names is forbidden on any map: see `docs/research/2026-12-14-maps-and-place-names.md`.
+**Decision: the site uses no Google service at all, apart from the plain "Open in Google Maps" link.** On 2026-12-14 the owner first decided that the inspector always types a Google-only bakery's name himself (no one-tap confirmation). On 2026-12-15 the owner removed Google entirely. This replaces the brief's Google Places search, map preview, daily cap and quota secrets (sections 5.4–5.5 and the related acceptance items).
 
-**The terms I relied on** (read on 14 Dec 2026):
-
-1. Google Maps Platform Terms of Service, §3.2.3(b) *No Caching*: "Customer will not cache Google Maps Content except as expressly permitted under the Maps Service Specific Terms." <https://cloud.google.com/maps-platform/terms/>
-2. Same, §3.2.3(c) *No Creating Content From Google Maps Content*: "Customer will not create content based on Google Maps Content."
-3. **EEA** Terms of Service, §3.3.2(a). These apply if the Google Cloud billing address is in the EEA (for example, Germany). Among the prohibited practices it lists: "(iii) copy and save business names, addresses, or user reviews." <https://cloud.google.com/terms/maps-platform/eea>
-4. Maps Service Specific Terms, §A.3 *Google ID Caching*: the place ID may be cached. §B.15.3: Places latitude and longitude may be cached for at most 30 days. Nothing else from Places is exempt. <https://cloud.google.com/maps-platform/terms/maps-service-terms>
-5. Places API policies, *Exceptions from caching restrictions*: "You can therefore store place ID values indefinitely." Also *Autocomplete for end user addresses*: an address the user "would have been completely and accurately provided … without Autocomplete" is not subject to the Google Maps Content restrictions. The exception "does not apply to the list of suggested addresses". <https://developers.google.com/maps/documentation/places/web-service/policies>
-
-**Why one tap is not enough.** With one tap, the stored string is Google's `displayName`, saved verbatim. The tap proves that he agrees with it, but the content still comes from Google. The EEA terms name this exact case: copying and saving business names. The only carve-out for user-confirmed data covers *addresses* a user would have typed anyway, and it explicitly excludes the suggestion list. Stretching it to business names would be arguing by analogy. The typing variant makes that analogy literally true.
-
-**Why typing is defensible.** He is standing in the bakery, and its name is on the shop sign. What gets stored is his own input (`"nameSource": "inspector"`), so no Google content is copied into the repository. One grey area remains: the form shows Google's spelling as a hint, as the brief asks. If he retypes it letter for letter, a strict reader could still call that copying. The most cautious variant hides the hint entirely. That is a one-line change; tell me if you want it.
-
-Related choices that I consider compliant, listed here so you can check them:
-- Only the Google place ID is ever written to `entries.json` or kept on the device (offline drafts drop Google's name, address and position). This is asserted in the tests.
-- The logging screen shows Google suggestions and the Google Embed preview, and contains no map of ours (MapLibre/OpenStreetMap). The OSM maps show only our own data: names from OSM or from the inspector, and coordinates from his GPS or from OSM.
-- To find the OSM match, the form sends Google's name to Photon as a search query, centred on his GPS, or on Google's position if he isn't there. Google's name and position are used in memory only, and the stored result is OSM's data. The brief asks for this. Under §3.2.3(c) it is the step I'd look at again if you want zero grey areas: the alternative is to search OSM with his GPS position only.
-- Attribution: the text "Google Maps" appears in the suggestion list and the confirmation card. The policies prefer the logo and allow the text where space is limited. You can swap in the official logo file from Google's brand page later.
+- **Why:** Google's terms forbid storing Google's business names and addresses. The EEA terms (which apply with a German billing address) also forbid using them "With any Map", Google's own included. Google's suggestions therefore couldn't fill in a stored name. What was left for Google was help in finding the place, and that didn't justify a Google Cloud account, quotas, keys and a terms risk. The research is in `docs/research/2026-12-14-maps-and-place-names.md`.
+- **How logging works now:** he searches OpenStreetMap (Photon), biased to his GPS position. If the bakery isn't listed, he taps "Not listed? Enter it yourself" and types the name as it appears on the shop sign. The pin is his GPS position. Without a position, the place is filed as a draft and he places the pin later on the map. Names and positions from OpenStreetMap are ODbL data, credited on the map and on the privacy page.
+- **"Open in Google Maps"** is a plain link (`https://www.google.com/maps/search/?api=1&query=…`) with the place's name and address. It needs no key, sends nothing to Google until someone taps it, and stores nothing from Google. Without a Google place ID, it opens a Google Maps search, not always the exact place.
+- **Trade-off:** OpenStreetMap knows fewer small independent bakeries than Google, especially in Japan. The "enter it yourself" path covers these.
 
 ---
 
@@ -30,9 +17,8 @@ Related choices that I consider compliant, listed here so you can check them:
 - **No build step.** The site is plain HTML, CSS and ES modules. Pure logic (grades, validation, data mutations) lives in `assets/js/shared/` and is imported by both the site and the Worker. Wrangler bundles it for the Worker, so validation can never drift between the two.
 - **Libraries are vendored** into `assets/vendor/` at pinned versions (`npm run vendor`). MapLibre GL JS ships as ES modules (`maplibre-gl.mjs` with its worker file next to it), so it is imported directly, without a build step.
 - **`wrangler` is pinned to 4.60.0.** Newer versions crash on this machine's Node 23.3, which lacks zstd support. Update it when running Node 24.
-- **Rate limiting** uses the Workers Rate Limiting API: 10 sign-in requests per minute per IP, and 20 writes and 60 Google calls per minute per inspector. KV-based counters would spend the free plan's 1,000 KV writes a day.
+- **Rate limiting** uses the Workers Rate Limiting API: 10 sign-in requests per minute per IP, and 20 writes per minute per inspector. KV-based counters would spend the free plan's 1,000 KV writes a day.
 - **Workers free plan:** 100,000 requests a day and 10 ms CPU per request. Passkey verification uses WebCrypto. The recovery code is hashed with SHA-256; it is random, so no slow hash is needed. A write costs at most about 24 GitHub subrequests (3 attempts × 8), well under the limit of 50.
-- **The Google daily counter** is kept in KV and counted on the Pacific-time date, like Google's own quotas. It counts autocomplete and details calls together, which is stricter than Google's per-method quotas. KV is eventually consistent, so the counter is approximate under concurrent use. Google's hard quota is the real stop; the counter is the second line of defence.
 - **Session tokens** are HMAC-signed, last 30 days, and are kept in `localStorage` as the brief specifies. "Sign out on all devices" bumps a per-user generation counter.
 - **Recovery code:** 160 random bits, shown as 8 groups of 4 Crockford base32 characters. Using it replaces it with a new code and ends all other sessions. Adding a device with an invite link keeps the existing code.
 - **No password login.** None is needed: passkey, invite link and recovery code cover every case.
@@ -58,7 +44,9 @@ Related choices that I consider compliant, listed here so you can check them:
   - Bounds grow by 20% on every side, with a minimum frame of about ±450 m around a single place.
   - The pixel padding is 48 px, plus room for the place card when it is open. City zoom is capped at MapLibre zoom 14 (street level, the same scale as Leaflet's 15).
   - When it is narrower, western longitudes are shifted by +360°, so places in Japan and the US are framed across the Pacific.
-  - The map re-frames only when the filters change. Under reduced motion it jumps instead of flying.
+  - The map re-frames only when a place filter (continent, country, city) changes, as the owner asked on 2026-12-15. Grade, date, photo and inspector filters change the pins, not the view. Under reduced motion it jumps instead of flying.
+  - A place filter frames the whole region, even where nothing has been inspected. Continents use hand-set boxes (`CONTINENT_BOUNDS`) that cover the mainland and nearby islands, not far territories. Countries use `data/country-bounds.json`, generated once from Natural Earth 1:50m admin-0 (public domain): the main landmass plus land within 1,200 km, so France is mainland France with Corsica, not French Guiana. A city is framed around its places, at least about ±5 km. Without a place filter, all places are framed.
+  - The country filter is single-select, so "France + Poland" is not yet possible. Several countries would frame the union of their boxes.
 - **Clusters** are navy circles with serif numerals and a thin red ring when they contain a place graded 1+, 1 or 1−.
 - **The map exposes its zoom** as `data-zoom` on the map element, for the framing tests.
 

@@ -17,7 +17,7 @@ const ctx = {
 };
 const jpeg = (n) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(n)]).toString('base64');
 const photo = { full: jpeg(1000), thumb: jpeg(100) };
-const newPlace = { name: 'Kōji Bakery', nameSource: 'osm', googlePlaceId: 'ChIJabcdefghijk', address: '2-14-5 Jingumae', city: 'Tokyo', country: 'jp', lat: 35.669, lng: 139.707 };
+const newPlace = { name: 'Kōji Bakery', nameSource: 'osm', address: '2-14-5 Jingumae', city: 'Tokyo', country: 'jp', lat: 35.669, lng: 139.707 };
 
 test('filing a new place assigns the next global number and derives the continent', () => {
   const r = fileInspection(base, { place: { new: newPlace }, grade: '1+', date: '2026-12-14', timeZone: 'Asia/Tokyo' }, ctx);
@@ -30,7 +30,7 @@ test('filing a new place assigns the next global number and derives the continen
   assert.equal(validateDoc(r.doc).warnings.length, 0);
 });
 
-test('the same Google place ID is refused as a duplicate', () => {
+test('filing the same bakery twice is refused as a duplicate', () => {
   const r = fileInspection(base, { place: { new: newPlace }, grade: '1', date: '2026-12-14' }, ctx);
   assert.throws(() => fileInspection(r.doc, { place: { new: newPlace }, grade: '2', date: '2026-12-14' }, ctx),
     (e) => e instanceof MutationError && e.status === 409 && e.extra.placeId === r.placeId);

@@ -3,9 +3,4 @@ export const CONFIG = {
   // URL of the Bureau gatekeeper (Cloudflare Worker), e.g. "https://bic-gatekeeper.<account>.workers.dev".
   // Also add its origin to connect-src in the Content-Security-Policy in index.html.
   WORKER_URL: '',
-
-  // Google Maps Embed API key. Public by design: restricted to the Maps Embed API and this site's domain.
-  // Leave empty to hide the map preview in the logging form.
-  EMBED_KEY: '',
-
 };

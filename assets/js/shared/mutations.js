@@ -88,10 +88,9 @@ function slug(s) {
   return normalizeName(s).replace(/ /g, '-').slice(0, 40).replace(/-+$/, '') || 'place';
 }
 
-/** Finds an existing place that is the same bakery: same Google place ID, or same name within 50 m. */
+/** Finds an existing place that is the same bakery: same name within 50 m. */
 export function findDuplicate(doc, candidate) {
   return doc.places.find((p) => {
-    if (candidate.googlePlaceId && p.googlePlaceId === candidate.googlePlaceId) return true;
     if (typeof candidate.lat !== 'number' || typeof p.lat !== 'number') return false;
     return (
       normalizeName(p.name) === normalizeName(candidate.name) &&
@@ -139,10 +138,6 @@ function readPlaceFields(input, ctx, { partial }) {
   if (input.nameSource !== undefined || !partial) {
     if (!['osm', 'inspector'].includes(input.nameSource)) throw bad('invalid_name_source');
     out.nameSource = input.nameSource;
-  }
-  if (input.googlePlaceId !== undefined) {
-    if (typeof input.googlePlaceId !== 'string' || !/^[A-Za-z0-9_-]{10,300}$/.test(input.googlePlaceId)) throw bad('invalid_google_place_id');
-    out.googlePlaceId = input.googlePlaceId;
   }
   for (const [k, max] of [['address', LIMITS.address], ['city', LIMITS.city]]) {
     if (input[k] !== undefined) out[k] = cleanText(input[k], max, `invalid_${k}`) ?? '';
