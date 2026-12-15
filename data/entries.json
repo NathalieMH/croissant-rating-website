@@ -233,6 +233,27 @@
           "timeZone": "America/New_York"
         }
       ]
+    },
+    {
+      "id": "odd-fox-new-york-yfeu",
+      "name": "Odd Fox",
+      "nameSource": "osm",
+      "address": "Manhattan Avenue",
+      "city": "New York",
+      "lat": 40.732719,
+      "lng": -73.954516,
+      "country": "US",
+      "continent": "north-america",
+      "inspections": [
+        {
+          "number": 12,
+          "date": "2026-12-15",
+          "grade": "2",
+          "inspectorId": "nathalie",
+          "createdAt": "2026-12-15T19:28:51.652Z",
+          "timeZone": "America/New_York"
+        }
+      ]
     }
   ]
 }
