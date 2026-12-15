@@ -48,7 +48,7 @@ test.describe('viewer on iPhone', () => {
     await expect(page.locator('.stamp')).toHaveAttribute('aria-label', 'BIC · INSPECTED');
     await expect(page.locator('.history-grade')).toHaveText('1−');
     await expect(page.locator('.byline')).toContainText('Inspected by Alexander Hager');
-    await expect(page.getByTestId('mini-map').locator('.pin')).toHaveCount(1);
+    await expect(page.getByTestId('mini-map').locator('.pin-main')).toHaveCount(1);
     const href = await page.getByTestId('gmaps').getAttribute('href');
     expect(href).toMatch(/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Boulangerie\+Exemple/);
     expect(href).not.toContain('query_place_id');
@@ -148,6 +148,9 @@ test.describe('rankings and filters', () => {
     await expect(page.locator('.list-controls .chip')).toHaveCount(6);
     await page.locator('.list-controls .chip', { hasText: '2' }).click();
     expect(await names()).toEqual(['Kissaten Mihon (Demo)']);
+    // A filtered list keeps the worldwide ranks, and says so.
+    await expect(page.locator('.row .rank')).toHaveText(['2']);
+    await expect(page.getByTestId('rank-note')).toBeVisible();
     await expect(page.getByTestId('stats')).toHaveText('1 of 3 croissants shown');
     await expect(page).toHaveURL(/g=2/);
   });

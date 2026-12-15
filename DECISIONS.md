@@ -59,7 +59,7 @@
   - Several continents, countries and cities can be chosen at once (owner, 2026-12-15), as sections with checkboxes that stay open while ticking. This is the pattern GOV.UK and NN/g recommend over multi-select dropdowns. A choice narrows only the region it lies in: Europe + Asia + France shows France and all of Asia. The URL keeps them as `continent=europe,asia&country=FR,PL&city=FR:Paris`; the country code tells cities of the same name apart. The map frames all chosen regions and whatever lies between them.
   - Year, month and inspector work the same way (owner, 2026-12-15): `year=2025,2026&month=12&inspector=a,b`. Months open once a year is chosen, and apply to every chosen year.
 - **Clusters** are navy circles with serif numerals and a thin red ring when they contain a place graded 1+, 1 or 1−. They split into pins once places are 33 px apart (owner, 2026-12-15: 25% sooner than the original 44 px).
-- **Each verdict page has a mini map** with the place's pin, above the Google Maps button (owner, 2026-12-15). It ignores swipes so the page scrolls past it; only its + and − buttons zoom.
+- **Each verdict page has a mini map** with the place's pin, above the Google Maps button (owner, 2026-12-15). It ignores swipes so the page scrolls past it; only its + and − buttons zoom. Other inspected places nearby appear in three greys, darkest for grades 1 and 2, and keep their rays. While a filter is on, the rankings say that the rank numbers are worldwide.
 - **The map exposes its zoom** as `data-zoom` on the map element, for the framing tests.
 
 ### Design

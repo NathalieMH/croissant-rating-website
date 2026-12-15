@@ -85,9 +85,11 @@ export function gradeMarkIcon(grade, size = 36) {
 // ---------- Map pins (lookbook design: teardrop pin, solid croissant in white, rays for 1+, 1, 1−) ----------
 
 const COLORS = { red: '#B3261E', navy: '#1E2A44', gray: '#8A8F99' };
+/** The same three tones as greys, for the neighbours on a verdict's mini map. */
+const MUTED = { red: '#5A5F69', navy: '#7C818B', gray: '#A9ADB5' };
 const PIN_PATH = 'M12 0C5.4 0 0 5.4 0 12C0 21 12 32 12 32S24 21 24 12C24 5.4 18.6 0 12 0Z';
 
-function rays(n, r1, r2, w, off, taper, alt) {
+function rays(color, n, r1, r2, w, off, taper, alt) {
   let s = '';
   for (let i = 0; i < n; i++) {
     const a = ((off + (i * 360) / n) * Math.PI) / 180;
@@ -97,9 +99,9 @@ function rays(n, r1, r2, w, off, taper, alt) {
     if (taper) {
       const rr = i % 2 ? alt : r2;
       const ww = i % 2 ? w * 0.7 : w;
-      s += `<polygon fill="${COLORS.red}" points="${f(12 + r1 * c - si * ww)},${f(12 + r1 * si + c * ww)} ${f(12 + rr * c)},${f(12 + rr * si)} ${f(12 + r1 * c + si * ww)},${f(12 + r1 * si - c * ww)}"/>`;
+      s += `<polygon fill="${color}" points="${f(12 + r1 * c - si * ww)},${f(12 + r1 * si + c * ww)} ${f(12 + rr * c)},${f(12 + rr * si)} ${f(12 + r1 * c + si * ww)},${f(12 + r1 * si - c * ww)}"/>`;
     } else {
-      s += `<line stroke="${COLORS.red}" stroke-width="${w}" stroke-linecap="round" x1="${f(12 + r1 * c)}" y1="${f(12 + r1 * si)}" x2="${f(12 + r2 * c)}" y2="${f(12 + r2 * si)}"/>`;
+      s += `<line stroke="${color}" stroke-width="${w}" stroke-linecap="round" x1="${f(12 + r1 * c)}" y1="${f(12 + r1 * si)}" x2="${f(12 + r2 * c)}" y2="${f(12 + r2 * si)}"/>`;
     }
   }
   return s;
@@ -114,31 +116,31 @@ function solidOn(color) {
     .replace('stroke="#fff" stroke-width="1.25"', `stroke="${color}" stroke-width="1.25"`);
 }
 
-export function pinSvgInner(grade) {
+export function pinSvgInner(grade, muted = false) {
   const group = gradeGroup(grade);
+  const color = (muted ? MUTED : COLORS)[gradeTone(grade)];
   if (group >= 4) {
-    const head = group === 4 ? `<g transform="translate(4.6 4.4) scale(.62)">${solidOn(COLORS.gray)}</g>` : '<circle cx="12" cy="12" r="3.6" fill="#fff"/>';
-    return `<path fill="${COLORS.gray}" d="${PIN_PATH}"/>${head}`;
+    const head = group === 4 ? `<g transform="translate(4.6 4.4) scale(.62)">${solidOn(color)}</g>` : '<circle cx="12" cy="12" r="3.6" fill="#fff"/>';
+    return `<path fill="${color}" d="${PIN_PATH}"/>${head}`;
   }
-  const color = COLORS[gradeTone(grade)];
   let r = '';
-  if (grade === '1+') r = rays(16, 13.5, 19.5, 1.6, -90, true, 16.8);
-  else if (grade === '1') r = rays(8, 14, 18, 1.6, -90);
-  else if (grade === '1-') r = rays(8, 14, 16.5, 1.3, -67.5);
+  if (grade === '1+') r = rays(color, 16, 13.5, 19.5, 1.6, -90, true, 16.8);
+  else if (grade === '1') r = rays(color, 8, 14, 18, 1.6, -90);
+  else if (grade === '1-') r = rays(color, 8, 14, 16.5, 1.3, -67.5);
   return `${r}<path fill="${color}" d="${PIN_PATH}"/><g transform="translate(4.6 4.4) scale(.62)">${solidOn(color)}</g>`;
 }
 
 /** Size and layering of a pin: top tier larger and on top, gray smaller and below. */
-export function pinMetrics(grade) {
+export function pinMetrics(grade, size) {
   const group = gradeGroup(grade);
   const top = group === 1;
   const scale = top ? 1.1 : group >= 4 ? 0.75 : 1;
-  const box = Math.round(44 * scale);
+  const box = size || Math.round(44 * scale);
   // The pin's tip is at (12, 32) inside a -10..34 viewBox: 22/44 across, 42/44 down.
   return { box, anchor: [box / 2, Math.round((42 / 44) * box)], zIndexOffset: top ? 1000 : group >= 4 ? -1000 : 0 };
 }
 
-export function pinSvg(grade) {
-  const { box } = pinMetrics(grade);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${box}" height="${box}" viewBox="-10 -10 44 44" aria-hidden="true">${pinSvgInner(grade)}</svg>`;
+export function pinSvg(grade, { muted = false, size } = {}) {
+  const { box } = pinMetrics(grade, size);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${box}" height="${box}" viewBox="-10 -10 44 44" aria-hidden="true">${pinSvgInner(grade, muted)}</svg>`;
 }

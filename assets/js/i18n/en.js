@@ -70,6 +70,7 @@ export default {
   closeCard: 'Close',
   empty: 'No croissants have been inspected here yet.',
   rank: (n) => `Rank ${n}`,
+  rankWorldwide: 'The numbers on the left are worldwide ranks.',
 
   gradeWords: { 1: 'excellent', 2: 'good', 3: 'satisfactory', 4: 'sufficient', 5: 'poor', 6: 'failing' },
   plus: 'plus',

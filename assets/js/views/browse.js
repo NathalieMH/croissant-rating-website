@@ -37,6 +37,7 @@ export function renderBrowse(root, view) {
   const drafts = pendingDraftsBanner();
   const mapControls = h('div', { class: 'map-controls' });
   const listControls = h('div', { class: 'list-controls' });
+  const rankNote = h('p', { class: 'rank-note muted small', hidden: true, text: d.rankWorldwide, 'data-testid': 'rank-note' });
   const list = h('ol', { class: 'ranking', 'data-testid': 'ranking' });
   mapEl = mapEl || h('div', { class: 'map', role: 'region', 'aria-label': d.mapLabel, 'data-testid': 'map' });
   mapEl.setAttribute('aria-label', d.mapLabel);
@@ -51,7 +52,7 @@ export function renderBrowse(root, view) {
     seg,
     drafts,
     h('div', { class: 'browse-grid' },
-      h('div', { class: 'pane pane-list' }, statsEl, listControls, list),
+      h('div', { class: 'pane pane-list' }, statsEl, listControls, rankNote, list),
       h('div', { class: 'pane pane-map' }, mapControls, h('div', { class: 'map-wrap' }, mapEl, emptyEl, locate, cardEl, logBtn))),
   );
 
@@ -73,6 +74,8 @@ export function renderBrowse(root, view) {
       gradeChips(view, { label: true }),
     );
     renderList(list, shown, places);
+    // Filtered, the ranks have gaps: say what they count.
+    rankNote.hidden = !anyFilterActive(f) || !shown.length;
     sizeMap();
     updateMap(shown, places);
   };

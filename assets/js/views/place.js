@@ -3,7 +3,7 @@ import { h, append, confirmDialog, toast, clear } from '../dom.js';
 import { createMap, dotMarker, gradeMarker } from '../basemap.js';
 import { t, formatDate, countryName, continentName, gradeWord, number4 } from '../i18n.js';
 import { uiIcon, bicIcon } from '../icons.js';
-import { app, findPlace, inspectorOf, photoUrl, googleMapsUrl, adoptDoc } from '../data.js';
+import { app, findPlace, inspectorOf, photoUrl, googleMapsUrl, adoptDoc, visiblePlaces } from '../data.js';
 import { ornament, gradeNumeral, gradeMarkWithLabel, quoted } from '../components.js';
 import { call } from '../api.js';
 import { reverseGeocode } from '../osm.js';
@@ -54,14 +54,17 @@ export function renderPlace(root, id, { backHref }) {
   root.append(page);
 }
 
-/** A small map with the place's pin. It stays put under a swipe, so the page scrolls past it; the buttons zoom. */
+/** A small map with the place's pin, and any neighbours in grey. It stays put under a swipe, so the page scrolls past it; the buttons zoom. */
 function locationMap(place) {
   const el = h('div', { class: 'mini-map', role: 'group', 'aria-label': place.name, 'data-testid': 'mini-map' });
   requestAnimationFrame(() => {
     if (!el.isConnected) return;
     miniMap = createMap(el, { center: [place.lng, place.lat], zoom: 15 });
     for (const gesture of ['dragPan', 'scrollZoom', 'touchZoomRotate', 'doubleClickZoom', 'boxZoom', 'keyboard']) miniMap[gesture].disable();
-    gradeMarker(place.inspections[0].grade).setLngLat([place.lng, place.lat]).addTo(miniMap);
+    const pin = (p, options) => gradeMarker(p.inspections[0].grade, options).setLngLat([p.lng, p.lat]).addTo(miniMap).getElement();
+    for (const p of visiblePlaces()) if (p.id !== place.id && p.lat != null) pin(p, { muted: true });
+    // One size for every grade, so it stands out from its neighbours even when it is grey itself.
+    pin(place, { size: 62 }).classList.add('pin-main');
   });
   return el;
 }

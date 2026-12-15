@@ -52,12 +52,12 @@ export function createMap(container, { center = [10, 30], zoom = 0.6 } = {}) {
   return map;
 }
 
-/** A place's pin, drawn for its grade. */
-export function gradeMarker(grade) {
-  const m = pinMetrics(grade);
+/** A place's pin, drawn for its grade. Options: muted draws it in greys, size overrides the grade's own size. */
+export function gradeMarker(grade, options = {}) {
+  const m = pinMetrics(grade, options.size);
   const el = document.createElement('div');
   el.className = 'pin';
-  el.innerHTML = pinSvg(grade); // our own static SVG; no user text
+  el.innerHTML = pinSvg(grade, options); // our own static SVG; no user text
   el.style.zIndex = String(m.zIndexOffset > 0 ? 3 : m.zIndexOffset < 0 ? 1 : 2);
   return new maplibregl.Marker({ element: el, anchor: 'top-left', offset: [-m.anchor[0], -m.anchor[1]] });
 }

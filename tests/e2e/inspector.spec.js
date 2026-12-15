@@ -420,6 +420,7 @@ test.describe.serial('inspector', () => {
   test('sign out, then sign in again with the passkey', async () => {
     await page.goto('/#/login');
     await page.getByTestId('logout').click();
+    await expect(page).toHaveURL(/#\/map/);
     await expect(page.getByTestId('log-button')).toHaveCount(0);
     await page.goto('/#/login');
     await page.getByTestId('login').click();
