@@ -18,8 +18,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
 | Library | License | File |
 |---|---|---|
-| Leaflet 1.9.4 | BSD 2-Clause | `assets/vendor/leaflet/LICENSE` |
-| Leaflet.markercluster 1.5.3 | MIT | `assets/vendor/markercluster/LICENSE` |
+| MapLibre GL JS 6.22.0 | BSD 3-Clause | `assets/vendor/maplibre/LICENSE.txt` |
 | @simplewebauthn/browser 14.2.0 | MIT | `assets/vendor/simplewebauthn/LICENSE.md` |
 | heic2any 0.0.4 | MIT | `assets/vendor/heic2any/LICENSE.md` |
 
@@ -33,5 +32,8 @@ The Worker bundles `@simplewebauthn/server` 14.2.0 (MIT).
 The OFL text: <https://openfontlicense.org/open-font-license-official-text/>
 
 ## Map data
+
+Map tiles and label glyphs by [OpenFreeMap](https://openfreemap.org), using the OpenMapTiles schema (© OpenMapTiles). The world-scale land outline in `assets/map/land-110m.geojson` is from [Natural Earth](https://www.naturalearthdata.com/), public domain.
+
 
 © OpenStreetMap contributors, Open Database License (ODbL) 1.0: <https://www.openstreetmap.org/copyright>. Search by Photon (komoot) and Nominatim.

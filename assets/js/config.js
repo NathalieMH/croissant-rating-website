@@ -8,6 +8,4 @@ export const CONFIG = {
   // Leave empty to hide the map preview in the logging form.
   EMBED_KEY: '',
 
-  // CARTO basemap key (public, free for non-commercial use). Empty: standard OpenStreetMap tiles, desaturated.
-  CARTO_KEY: '',
 };

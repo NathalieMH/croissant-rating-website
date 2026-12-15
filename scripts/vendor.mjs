@@ -3,12 +3,10 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const files = [
-  ['leaflet/dist/leaflet.js', 'leaflet/leaflet.js'],
-  ['leaflet/dist/leaflet.css', 'leaflet/leaflet.css'],
-  ['leaflet/LICENSE', 'leaflet/LICENSE'],
-  ['leaflet.markercluster/dist/leaflet.markercluster.js', 'markercluster/leaflet.markercluster.js'],
-  ['leaflet.markercluster/dist/MarkerCluster.css', 'markercluster/MarkerCluster.css'],
-  ['leaflet.markercluster/MIT-LICENCE.txt', 'markercluster/LICENSE'],
+  ['maplibre-gl/dist/maplibre-gl.mjs', 'maplibre/maplibre-gl.mjs'],
+  ['maplibre-gl/dist/maplibre-gl-worker.mjs', 'maplibre/maplibre-gl-worker.mjs'],
+  ['maplibre-gl/dist/maplibre-gl.css', 'maplibre/maplibre-gl.css'],
+  ['maplibre-gl/LICENSE.txt', 'maplibre/LICENSE.txt'],
   ['@simplewebauthn/browser/dist/bundle/index.umd.min.js', 'simplewebauthn/browser.umd.min.js'],
   ['@simplewebauthn/browser/LICENSE.md', 'simplewebauthn/LICENSE.md'],
   ['heic2any/dist/heic2any.min.js', 'heic2any/heic2any.min.js'],

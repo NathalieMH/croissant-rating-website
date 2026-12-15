@@ -128,9 +128,9 @@ Google is used only while the inspector logs an inspection, and must stay inside
 
    Put it in `assets/js/config.js` as `EMBED_KEY`. This key is public by design (it appears in the page); the restrictions are what protect it. The Maps Embed API is free with unlimited use.
 
-### 6. Optional: CARTO basemap
+### 6. The map
 
-The public map uses standard OpenStreetMap tiles, desaturated. For CARTO's lighter Positron basemap, get a free non-commercial key at <https://carto.com/basemaps/apikey/>, put it in `config.js` as `CARTO_KEY`, and check the attribution requirements in CARTO's basemap terms.
+The public map is drawn by MapLibre from OpenFreeMap's free vector tiles, in the Bureau's own style (`assets/map/style.json`). It needs no key and no setup. If OpenFreeMap ever goes away, `DECISIONS.md` (Maps) explains the one-URL switch to MapTiler.
 
 ### 7. Launch check
 

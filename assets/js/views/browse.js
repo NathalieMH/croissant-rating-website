@@ -6,13 +6,12 @@ import { gradeGroup } from '../shared/grades.js';
 import { applyFilters, sortPlaces, ranks, stats, anyFilterActive } from '../filters.js';
 import { getFilters, getSort, subscribe, queryString } from '../store.js';
 import { app, visiblePlaces, mappablePlaces, thumbUrl, googleMapsUrl } from '../data.js';
-import { datelineShift, displayLng, frameBounds } from '../framing.js';
+import { datelineShift, frameBounds } from '../framing.js';
+import { maplibregl, createMap, dotMarker, STREET_ZOOM } from '../basemap.js';
 import { filterButton, gradeChips, activeFilterChips, sortSelect, gradeNumeral, gradeMarkWithLabel, quoted, placeLine } from '../components.js';
-import { CONFIG } from '../config.js';
 import { pendingDraftsBanner } from './log.js';
 
 let map = null;
-let cluster = null;
 let mapEl = null;
 let cardEl = null;
 let emptyEl = null;
@@ -81,8 +80,8 @@ export function renderBrowse(root, view) {
   setupMap();
   update({ filtersChanged: true });
   unsubscribe = subscribe(update);
-  // Leaflet needs the final size after the view is laid out.
-  requestAnimationFrame(() => map?.invalidateSize());
+  // The map needs its final size after the view is laid out.
+  requestAnimationFrame(() => map?.resize());
 }
 
 /** On phones the map fills the screen below the controls. */
@@ -94,7 +93,7 @@ function sizeMap() {
     const top = wrap.getBoundingClientRect().top + window.scrollY;
     wrap.style.height = `${Math.max(360, window.innerHeight - top)}px`;
   }
-  map?.invalidateSize();
+  map?.resize();
 }
 window.addEventListener('resize', () => mapEl?.isConnected && sizeMap());
 
@@ -124,68 +123,108 @@ function renderList(list, shown, all) {
 
 // ---------- Map ----------
 
-function tileLayer() {
-  if (CONFIG.CARTO_KEY) {
-    return L.tileLayer(`https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(CONFIG.CARTO_KEY)}`, {
-      subdomains: 'abcd',
-      maxZoom: 19,
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>',
-    });
-  }
-  return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  });
-}
+let clusterSource = null;
+let latest = { points: [], byId: new Map() };
+const markers = new Map();
 
 function setupMap() {
   if (map) return;
-  map = L.map(mapEl, { zoomControl: false, minZoom: 1, attributionControl: true, maxBounds: [[-85, -540], [85, 540]], maxBoundsViscosity: 1 });
-  if (!CONFIG.CARTO_KEY) mapEl.classList.add('muted-tiles');
-  L.control.zoom({ position: 'topright' }).addTo(map);
-  map.attributionControl.setPrefix(false);
-  tileLayer().addTo(map);
-  map.setView([30, 10], 2);
-  cluster = L.markerClusterGroup({
-    showCoverageOnHover: false,
-    maxClusterRadius: 48,
-    spiderfyOnMaxZoom: true,
-    iconCreateFunction(c) {
-      const children = c.getAllChildMarkers();
-      const top = children.some((m) => gradeGroup(m.options.grade) === 1);
-      const n = children.length;
-      return L.divIcon({
-        html: `<span class="cluster${top ? ' cluster-top' : ''}"><span>${n}</span></span>`,
-        className: 'cluster-icon',
-        iconSize: [34, 34],
-      });
-    },
+  map = createMap(mapEl);
+  map.on('load', () => {
+    map.addSource('places', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+      cluster: true,
+      clusterRadius: 44,
+      clusterMaxZoom: STREET_ZOOM,
+      clusterProperties: { top: ['any', ['==', ['get', 'group'], 1]] },
+    });
+    // Invisible layer: it makes MapLibre build the clusters, which are then drawn as HTML markers.
+    map.addLayer({ id: 'places', type: 'circle', source: 'places', paint: { 'circle-opacity': 0, 'circle-radius': 1 } });
+    clusterSource = map.getSource('places');
+    applyPoints();
   });
-  cluster.on('clusterclick', () => hideCard());
-  map.addLayer(cluster);
+  map.on('render', syncMarkers);
   map.on('click', hideCard);
 }
 
-function markerFor(place, shift) {
+function applyPoints() {
+  if (!clusterSource) return;
+  clusterSource.setData({
+    type: 'FeatureCollection',
+    features: latest.points.map((p) => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [p.lng, p.lat] },
+      properties: { id: p.id, group: gradeGroup(p.inspections[0].grade) },
+    })),
+  });
+}
+
+function pinElement(place) {
   const g = place.inspections[0].grade;
   const m = pinMetrics(g);
-  const marker = L.marker([place.lat, displayLng(place.lng, shift)], {
-    icon: L.divIcon({ html: pinSvg(g), className: 'pin', iconSize: [m.box, m.box], iconAnchor: m.anchor }),
-    zIndexOffset: m.zIndexOffset,
-    grade: g,
-    title: place.name,
-    alt: place.name,
-    keyboard: true,
-    riseOnHover: true,
-  });
-  marker.on('click', (e) => {
-    L.DomEvent.stopPropagation(e);
+  const el = document.createElement('div');
+  el.className = 'pin';
+  el.innerHTML = pinSvg(g); // our own static SVG; no user text
+  el.style.zIndex = String(m.zIndexOffset > 0 ? 3 : m.zIndexOffset < 0 ? 1 : 2);
+  el.tabIndex = 0;
+  el.setAttribute('role', 'button');
+  el.setAttribute('aria-label', place.name);
+  el.title = place.name;
+  const open = (e) => {
+    e.stopPropagation();
     showCard(place);
+  };
+  el.addEventListener('click', open);
+  el.addEventListener('keydown', (e) => e.key === 'Enter' && open(e));
+  return new maplibregl.Marker({ element: el, anchor: 'top-left', offset: [-m.anchor[0], -m.anchor[1]] });
+}
+
+function clusterElement(id, count, top, lngLat) {
+  const el = document.createElement('div');
+  el.className = 'cluster-icon';
+  el.style.zIndex = '4';
+  const inner = document.createElement('span');
+  inner.className = top ? 'cluster cluster-top' : 'cluster';
+  const n = document.createElement('span');
+  n.textContent = String(count);
+  inner.append(n);
+  el.append(inner);
+  el.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    hideCard();
+    const zoom = await clusterSource.getClusterExpansionZoom(id);
+    map.easeTo({ center: lngLat, zoom, duration: prefersReducedMotion() ? 0 : 500 });
   });
-  marker.on('keypress', (e) => {
-    if (e.originalEvent.key === 'Enter') showCard(place);
-  });
-  return marker;
+  return new maplibregl.Marker({ element: el });
+}
+
+/** Keeps one HTML marker per visible pin or cluster in step with MapLibre's clustering. */
+function syncMarkers() {
+  if (!clusterSource || !map.isSourceLoaded('places')) return;
+  const seen = new Set();
+  for (const f of map.querySourceFeatures('places')) {
+    const p = f.properties;
+    const key = p.cluster ? `c${p.cluster_id}:${p.point_count}` : `p${p.id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (markers.has(key)) continue;
+    const lngLat = f.geometry.coordinates;
+    let marker;
+    if (p.cluster) marker = clusterElement(p.cluster_id, p.point_count, p.top, lngLat);
+    else {
+      const place = latest.byId.get(p.id);
+      if (!place) continue;
+      marker = pinElement(place);
+    }
+    markers.set(key, marker.setLngLat(lngLat).addTo(map));
+  }
+  for (const [key, marker] of markers) {
+    if (!seen.has(key)) {
+      marker.remove();
+      markers.delete(key);
+    }
+  }
 }
 
 function frameKey(points) {
@@ -194,9 +233,10 @@ function frameKey(points) {
 
 function updateMap(shown, filtersChanged) {
   const points = mappablePlaces(shown);
-  const shift = datelineShift(points);
-  cluster.clearLayers();
-  cluster.addLayers(points.map((p) => markerFor(p, shift)));
+  latest = { points, byId: new Map(points.map((p) => [p.id, p])) };
+  for (const marker of markers.values()) marker.remove();
+  markers.clear();
+  applyPoints();
   emptyEl.hidden = points.length > 0 || !anyFilterActive(getFilters());
   if (cardEl && !cardEl.hidden && !shown.some((p) => p.id === cardEl.dataset.placeId)) hideCard();
   // Re-frame only when the filters change; never in response to the user's own panning.
@@ -210,18 +250,22 @@ function updateMap(shown, filtersChanged) {
   }
   // A hidden map (rankings tab on a phone) has no size; frame it once it is shown.
   if (!mapEl.clientWidth || !mapEl.clientHeight) return;
-  frame(points, shift);
+  frame(points, datelineShift(points));
   lastFrameKey = pendingFrame;
   pendingFrame = null;
 }
 
 function frame(points, shift) {
-  const bounds = L.latLngBounds(frameBounds(points, shift));
+  const [[s, w], [n, e]] = frameBounds(points, shift);
   const cardSpace = cardEl && !cardEl.hidden ? cardEl.offsetHeight + 16 : 0;
-  const opts = { paddingTopLeft: [48, 56], paddingBottomRight: [48, 48 + cardSpace], maxZoom: 15 };
-  map.invalidateSize();
-  if (prefersReducedMotion() || lastFrameKey === null) map.fitBounds(bounds, opts);
-  else map.flyToBounds(bounds, { ...opts, duration: 0.8 });
+  map.resize();
+  const animate = !prefersReducedMotion() && lastFrameKey !== null;
+  map.fitBounds([[w, s], [e, n]], {
+    padding: { top: 56, left: 48, right: 48, bottom: 48 + cardSpace },
+    maxZoom: STREET_ZOOM,
+    linear: false,
+    duration: animate ? 800 : 0,
+  });
 }
 
 function hideCard() {
@@ -261,11 +305,10 @@ function locateMe() {
   }
   navigator.geolocation.getCurrentPosition(
     (pos) => {
-      const ll = [pos.coords.latitude, pos.coords.longitude];
-      if (youMarker) youMarker.setLatLng(ll);
-      else youMarker = L.circleMarker(ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#1E2A44', fillOpacity: 1 }).addTo(map);
-      if (prefersReducedMotion()) map.setView(ll, 14);
-      else map.flyTo(ll, 14, { duration: 0.8 });
+      const ll = [pos.coords.longitude, pos.coords.latitude];
+      if (youMarker) youMarker.setLngLat(ll);
+      else youMarker = dotMarker(ll, map);
+      map.flyTo({ center: ll, zoom: STREET_ZOOM - 1, duration: prefersReducedMotion() ? 0 : 800 });
     },
     () => toast(t().locateFailed),
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },

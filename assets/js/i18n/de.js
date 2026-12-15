@@ -236,7 +236,7 @@ export default {
     thirdTitle: 'Drittanbieter',
     third: [
       'GitHub Pages (GitHub, Inc.) stellt diese Website bereit. GitHub verarbeitet dafür technische Zugriffsdaten wie IP-Adressen.',
-      'Die Kartenkacheln stammen vom Kartenanbieter, der in der Ecke der Karte genannt ist (Daten von OpenStreetMap). Der Anbieter erhält beim Laden der Karte Ihre IP-Adresse.',
+      'Die Karte wird von OpenFreeMap geladen (Daten von OpenStreetMap). OpenFreeMap erhält beim Laden der Karte Ihre IP-Adresse.',
       'Cloudflare, Inc. betreibt den kleinen Dienst, über den sich der Inspektor anmeldet und seine Urteile speichert. Besucher kommen damit nicht in Berührung.',
       'Nur für den Inspektor: Das Erfassungsformular nutzt die Google Maps Platform für die Bäckereisuche und eine Kartenvorschau sowie OpenStreetMap (Photon, Nominatim) für Namen und Adressen.',
     ],

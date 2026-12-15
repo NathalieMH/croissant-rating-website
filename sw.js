@@ -1,16 +1,16 @@
 // Caches the app shell for fast starts on hotel Wi-Fi. Data and photos always come from the network
 // (entries.json is never served from this cache), and the Worker and map tiles are not touched.
-const VERSION = 'bic-shell-v1';
+const VERSION = 'bic-shell-v2';
 const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
   'favicon.svg',
   'assets/css/app.css',
-  'assets/vendor/leaflet/leaflet.js',
-  'assets/vendor/leaflet/leaflet.css',
-  'assets/vendor/markercluster/leaflet.markercluster.js',
-  'assets/vendor/markercluster/MarkerCluster.css',
+  'assets/vendor/maplibre/maplibre-gl.mjs',
+  'assets/vendor/maplibre/maplibre-gl-worker.mjs',
+  'assets/vendor/maplibre/maplibre-gl.css',
+  'assets/map/style.json',
   'assets/fonts/dm-serif-display-latin-400-normal.woff2',
   'assets/fonts/dm-serif-display-latin-ext-400-normal.woff2',
   'assets/fonts/inter-latin-400-normal.woff2',

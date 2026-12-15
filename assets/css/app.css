@@ -199,10 +199,11 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 .card-grade { display: flex; flex-direction: column; align-items: center; }
 .card-grade .grade-num { font-size: 24px; line-height: 1; }
 
-/* Leaflet pins and clusters */
-.pin { background: none; border: 0; }
+/* Map (MapLibre) pins and clusters */
+.pin { cursor: pointer; line-height: 0; }
 .pin svg { display: block; overflow: visible; }
-.cluster-icon { background: none; border: 0; }
+.pin:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.cluster-icon { cursor: pointer; }
 .cluster {
   display: flex; align-items: center; justify-content: center;
   width: 34px; height: 34px; border-radius: 50%;
@@ -210,13 +211,12 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
   border: 2px solid var(--paper);
 }
 .cluster-top { box-shadow: 0 0 0 1.5px var(--red); }
-.muted-tiles .leaflet-tile-pane { filter: grayscale(1) brightness(1.18) contrast(.8); }
-.map.muted-tiles, .pin-map.muted-tiles { background: #dadada; }
-.leaflet-container { font: 12px/1.4 var(--sans); background: #F6F7F9; }
-.leaflet-control-attribution { font-size: 11px; background: rgba(255, 255, 255, .85) !important; }
-.leaflet-control-attribution a { color: var(--navy); }
-.leaflet-bar a { color: var(--navy); width: 36px !important; height: 36px !important; line-height: 36px !important; }
-.leaflet-bar { border: 1px solid var(--rule) !important; box-shadow: none !important; border-radius: 2px !important; }
+.map-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 2px #fff; }
+.maplibregl-map { font: 12px/1.4 var(--sans); background: #F6F7F9; }
+.maplibregl-ctrl-attrib { font-size: 11px; background: rgba(255, 255, 255, .85) !important; }
+.maplibregl-ctrl-attrib a { color: var(--navy); }
+.maplibregl-ctrl-group { border: 1px solid var(--rule); box-shadow: none !important; border-radius: 2px; }
+.maplibregl-ctrl-group button { width: 36px; height: 36px; }
 
 /* Ranking list */
 .ranking { list-style: none; margin: 8px 0 0; padding: 0; }

@@ -1,5 +1,6 @@
 // The inspection page: current verdict, remarks, history and inspector actions.
 import { h, append, confirmDialog, toast, clear } from '../dom.js';
+import { createMap, dotMarker } from '../basemap.js';
 import { t, formatDate, countryName, continentName, gradeWord, number4 } from '../i18n.js';
 import { uiIcon, bicIcon } from '../icons.js';
 import { app, findPlace, inspectorOf, photoUrl, googleMapsUrl, adoptDoc } from '../data.js';
@@ -102,7 +103,7 @@ function inspectorActions(place) {
       h('button', { type: 'button', class: 'link small', 'data-testid': 'delete-place', onclick: () => removePlace(place) }, uiIcon('trash-2', 14), h('span', { text: d.deletePlace }))));
 }
 
-/** OpenStreetMap map for placing a draft's pin. No Google content on this screen. */
+/** Our own OpenStreetMap-based map for placing a draft's pin. No Google content on this screen. */
 function pinPlacer(place) {
   const d = t();
   const el = h('div', { class: 'pin-map', 'data-testid': 'pin-map' });
@@ -110,15 +111,13 @@ function pinPlacer(place) {
   const box = h('div', { class: 'pin-placer' }, h('p', { class: 'kicker', text: d.placePin }), h('p', { class: 'small', text: d.placePinHelp }), el, save);
   let chosen = null;
   requestAnimationFrame(() => {
-    el.classList.add('muted-tiles');
-    const m = L.map(el).setView([place.lat ?? 48.85, place.lng ?? 2.35], place.lat ? 16 : 3);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(m);
+    const m = createMap(el, place.lat != null ? { center: [place.lng, place.lat], zoom: 15 } : { center: [2.35, 48.85], zoom: 2 });
     let marker = null;
-    navigator.geolocation?.getCurrentPosition((p) => !chosen && m.setView([p.coords.latitude, p.coords.longitude], 16), () => {}, { timeout: 8000 });
+    navigator.geolocation?.getCurrentPosition((p) => !chosen && m.jumpTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 15 }), () => {}, { timeout: 8000 });
     m.on('click', (e) => {
-      chosen = e.latlng.wrap();
-      if (marker) marker.setLatLng(e.latlng);
-      else marker = L.circleMarker(e.latlng, { radius: 8, color: '#fff', weight: 2, fillColor: '#1E2A44', fillOpacity: 1 }).addTo(m);
+      chosen = e.lngLat.wrap();
+      if (marker) marker.setLngLat(e.lngLat);
+      else marker = dotMarker(e.lngLat, m);
       save.disabled = false;
     });
   });

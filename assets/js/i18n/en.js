@@ -235,7 +235,7 @@ export default {
     thirdTitle: 'Third parties',
     third: [
       'GitHub Pages (GitHub, Inc.) hosts this website. GitHub processes technical access data, such as IP addresses, to deliver it.',
-      'Map tiles are loaded from the map tile provider shown in the corner of the map (OpenStreetMap data). The provider receives your IP address when the map loads.',
+      'Map data is loaded from OpenFreeMap (data from OpenStreetMap). OpenFreeMap receives your IP address when the map loads.',
       'Cloudflare, Inc. runs the small service that handles the inspector’s sign-in and saving. Visitors do not contact it.',
       'For the inspector only: the logging form uses Google Maps Platform for bakery search and a map preview, and OpenStreetMap (Photon, Nominatim) to look up names and addresses.',
     ],

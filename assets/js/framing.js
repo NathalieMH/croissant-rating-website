@@ -1,4 +1,4 @@
-// Map framing: which longitudes to draw places at, and which bounds to fit. Pure, no Leaflet.
+// Map framing: which longitudes to draw places at, and which bounds to fit. Pure, no map library.
 
 /** Minimum half-size of a frame, in degrees of latitude (about 450 m: a few city blocks). */
 export const MIN_HALF_SPAN = 0.004;

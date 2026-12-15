@@ -221,8 +221,7 @@ async function pinsInside(page, margin) {
 }
 
 async function zoom(page) {
-  const tile = await page.locator('.leaflet-tile').first().getAttribute('src');
-  return Number(/org\/(\d+)\//.exec(tile)[1]);
+  return Number(await page.getByTestId('map').getAttribute('data-zoom'));
 }
 
 test.describe('map framing', () => {
@@ -240,8 +239,8 @@ test.describe('map framing', () => {
     await page.waitForTimeout(500);
     await expect(page.locator('.pin')).toHaveCount(1);
     const z = await zoom(page);
-    expect(z).toBeGreaterThanOrEqual(13);
-    expect(z).toBeLessThanOrEqual(15);
+    expect(z).toBeGreaterThanOrEqual(12);
+    expect(z).toBeLessThanOrEqual(14);
     expect(await pinsInside(page, 40)).toBe(true);
     // Japan and the US: framed across the Pacific, not across the whole world.
     await page.goto('/#/map?g=2,4');

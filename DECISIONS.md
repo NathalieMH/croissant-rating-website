@@ -18,7 +18,7 @@
 
 Related choices that I consider compliant, listed here so you can check them:
 - Only the Google place ID is ever written to `entries.json` or kept on the device (offline drafts drop Google's name, address and position). This is asserted in the tests.
-- The logging screen shows Google suggestions and the Google Embed preview, and contains no Leaflet/OpenStreetMap map. The OSM maps show only our own data: names from OSM or from the inspector, and coordinates from his GPS or from OSM.
+- The logging screen shows Google suggestions and the Google Embed preview, and contains no map of ours (MapLibre/OpenStreetMap). The OSM maps show only our own data: names from OSM or from the inspector, and coordinates from his GPS or from OSM.
 - To find the OSM match, the form sends Google's name to Photon as a search query, centred on his GPS, or on Google's position if he isn't there. Google's name and position are used in memory only, and the stored result is OSM's data. The brief asks for this. Under §3.2.3(c) it is the step I'd look at again if you want zero grey areas: the alternative is to search OSM with his GPS position only.
 - Attribution: the text "Google Maps" appears in the suggestion list and the confirmation card. The policies prefer the logo and allow the text where space is limited. You can swap in the official logo file from Google's brand page later.
 
@@ -28,7 +28,7 @@ Related choices that I consider compliant, listed here so you can check them:
 
 ### Architecture
 - **No build step.** The site is plain HTML, CSS and ES modules. Pure logic (grades, validation, data mutations) lives in `assets/js/shared/` and is imported by both the site and the Worker. Wrangler bundles it for the Worker, so validation can never drift between the two.
-- **Libraries are vendored** into `assets/vendor/` at pinned versions (`npm run vendor`). Leaflet 1.9.4 is paired with Leaflet.markercluster 1.5.3, the latest stable pair. markercluster 2.0 targets Leaflet 2.
+- **Libraries are vendored** into `assets/vendor/` at pinned versions (`npm run vendor`). MapLibre GL JS ships as ES modules (`maplibre-gl.mjs` with its worker file next to it), so it is imported directly, without a build step.
 - **`wrangler` is pinned to 4.60.0.** Newer versions crash on this machine's Node 23.3, which lacks zstd support. Update it when running Node 24.
 - **Rate limiting** uses the Workers Rate Limiting API: 10 sign-in requests per minute per IP, and 20 writes and 60 Google calls per minute per inspector. KV-based counters would spend the free plan's 1,000 KV writes a day.
 - **Workers free plan:** 100,000 requests a day and 10 ms CPU per request. Passkey verification uses WebCrypto. The recovery code is hashed with SHA-256; it is random, so no slow hash is needed. A write costs at most about 24 GitHub subrequests (3 attempts × 8), well under the limit of 50.
@@ -46,14 +46,21 @@ Related choices that I consider compliant, listed here so you can check them:
 - **Demo entries:** three clearly fake places ("(Demo)" in the name, `"demo": true`) in France, Japan and the US. Together they exercise the 1+ sunburst, the 2 range and the small gray 4 pin, plus Pacific framing.
 
 ### Maps
-- **Basemap.** CARTO's raster basemaps now require an API key (free for non-commercial use, 5 million tiles a month). So the default is standard OpenStreetMap tiles, desaturated with a CSS filter on the tile pane, under the OSM tile policy (fine at this traffic) with visible attribution. Setting `CARTO_KEY` switches to CARTO Positron.
+- **Basemap: MapLibre GL JS 6.22 drawing OpenFreeMap vector tiles in our own style** (`assets/map/style.json`). The owner chose this on 2026-12-14; the options are compared in `docs/research/2026-12-14-maps-and-place-names.md`.
+  - **Style:** derived from OpenFreeMap's Positron and recoloured to the lookbook: land `#E6E9EE`, water `#F6F7F9`, white roads and country borders, muted gray labels. Labels are thinned: none at world scale, countries from zoom 2.5, and street names only from zoom 14. Sprite-based layers (road shields, airports) are dropped, so no sprite is loaded.
+  - **World scale:** continents come from Natural Earth's 110 m land outline (public domain, Antarctica removed, `assets/map/land-110m.geojson`) on the water colour. From zoom 3, the vector tiles' land and water take over. This lets the world sit on a white-ish ground, as in the lookbook.
+  - **Label font:** labels use OpenFreeMap's Noto Sans glyphs, not Inter. Map labels need SDF glyph files. Generating and hosting our own for Inter would drop Japanese and other scripts that Inter doesn't cover, so it wasn't worth doing.
+  - **Risk:** OpenFreeMap is donation-funded, with no uptime guarantee. If it disappears, switch the `url` of the `openmaptiles` source and the `glyphs` URL in `style.json` to MapTiler's free plan, which uses the same schema (domain-restricted key, logo required).
+  - **Cost of the change:** MapLibre is about 300 kB gzipped (Leaflet was about 42 kB), and it needs WebGL. The CSP gained `connect-src https://tiles.openfreemap.org`. Its worker loads from a `blob:` URL, which `worker-src 'self' blob:` already allows.
+- **Zooming out.** MapLibre normally stops zooming out once the world is as tall as the map. On a tall phone, that hides pins on other continents. A custom camera constraint (`assets/js/basemap.js`) lets the world shrink further, down to zoom −1.5, and keeps it inside the map.
+- **Pins and clusters** are HTML markers kept in step with a clustered GeoJSON source. This keeps the lookbook's SVG pins, keyboard focus and the existing styles. Performance is fine for hundreds of places.
 - **Framing** (`assets/js/framing.js`, unit-tested):
   - Bounds grow by 20% on every side, with a minimum frame of about ±450 m around a single place.
-  - The pixel padding is 48 px, plus room for the place card when it is open. City zoom is capped at 15.
+  - The pixel padding is 48 px, plus room for the place card when it is open. City zoom is capped at MapLibre zoom 14 (street level, the same scale as Leaflet's 15).
   - When it is narrower, western longitudes are shifted by +360°, so places in Japan and the US are framed across the Pacific.
-  - The map re-frames only when the filters change. Under reduced motion it uses `fitBounds` instead of `flyToBounds`.
-- **Integer zoom levels only.** markercluster doesn't render reliably at fractional zooms.
+  - The map re-frames only when the filters change. Under reduced motion it jumps instead of flying.
 - **Clusters** are navy circles with serif numerals and a thin red ring when they contain a place graded 1+, 1 or 1−.
+- **The map exposes its zoom** as `data-zoom` on the map element, for the framing tests.
 
 ### Design
 - **Light mode only.** A dark mode wasn't required, and I couldn't make it as elegant as the light design while keeping the 60-30-10 balance.

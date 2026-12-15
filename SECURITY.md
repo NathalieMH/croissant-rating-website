@@ -18,7 +18,6 @@ The repository and the website are public. Assume everyone can read every file h
 ## Deliberately public values (not secrets)
 
 - **`EMBED_KEY`** in `assets/js/config.js`: a Google **Maps Embed API** key. Google designs this key to appear in web pages. It is restricted to the Maps Embed API and to the site's domain (HTTP referrer), and the Embed API is free. Rotate it like the Places key if it is ever abused.
-- **`CARTO_KEY`** (optional), the same kind of public, domain-bound basemap key.
 - **`worker/wrangler.toml`**: the site origin, the passkey relying-party ID, the repository name and the KV namespace ID. None of these grant access.
 
 ## How the pieces protect each other

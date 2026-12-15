@@ -31,10 +31,15 @@ export async function useConfig(page, { workerUrl = 'http://localhost:8787', emb
   }));
 }
 
-/** Blank map tiles, so tests never depend on (or load) the real tile servers. */
+/** Empty OpenFreeMap tiles and glyphs, so tests never depend on (or load) the real tile server. */
 export async function stubTiles(page) {
-  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMB/6XQ2O0AAAAASUVORK5CYII=', 'base64');
-  await page.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: png }));
+  await page.route('https://tiles.openfreemap.org/**', (r) => {
+    const url = r.request().url();
+    if (url.endsWith('/planet')) {
+      return r.fulfill({ json: { tilejson: '3.0.0', tiles: ['https://tiles.openfreemap.org/stub/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 } });
+    }
+    return r.fulfill({ contentType: 'application/x-protobuf', body: Buffer.alloc(0) });
+  });
 }
 
 /** Photon and Nominatim stand-ins. photon: (url) => features[] */

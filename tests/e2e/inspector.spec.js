@@ -85,7 +85,7 @@ test.describe.serial('inspector (Google enabled)', () => {
     await expect(card.getByTestId('embed')).toBeAttached();
     await expect(card.locator('.attribution.google')).toBeVisible();
     // No OpenStreetMap map on the logging screen.
-    await expect(page.locator('.leaflet-container')).toHaveCount(0);
+    await expect(page.locator('.maplibregl-map')).toHaveCount(0);
     await page.getByRole('radio', { name: 'Grade 1+, excellent plus' }).click();
     await page.getByTestId('note').fill('Shatters like a dropped chandelier.');
     await page.getByTestId('photo-input').setInputFiles(PHOTO);
