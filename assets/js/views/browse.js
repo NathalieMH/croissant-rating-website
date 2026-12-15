@@ -140,7 +140,7 @@ function setupMap() {
       type: 'geojson',
       data: { type: 'FeatureCollection', features: [] },
       cluster: true,
-      clusterRadius: 44,
+      clusterRadius: 33,
       clusterMaxZoom: STREET_ZOOM,
       clusterProperties: { top: ['any', ['==', ['get', 'group'], 1]] },
     });
