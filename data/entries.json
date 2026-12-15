@@ -231,7 +231,8 @@
           "inspectorId": "nathalie",
           "createdAt": "2026-12-15T17:57:10.310Z",
           "timeZone": "America/New_York",
-          "note": "Bakeri is bakering"
+          "note": "Bakeri is bakering",
+          "updatedAt": "2026-12-15T17:57:21.714Z"
         }
       ]
     }
