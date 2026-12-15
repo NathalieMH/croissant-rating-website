@@ -50,7 +50,7 @@ test.describe.serial('inspector', () => {
   test('enrolls with the invite link, shows the recovery code once, and signs in', async () => {
     await page.goto(`/?lang=de#/enroll/${invites().on}`);
     await expect(page.locator('h1')).toHaveText('Willkommen, Inspektor Alexander Hager!');
-    await expect(page.getByTestId('welcome')).toContainText('nur einen Inspektor');
+    await expect(page.getByTestId('welcome')).toContainText('nur Ihnen zu');
     await screenshot(page, 'iphone-enroll-de');
     await page.getByTestId('lang-toggle').click();
     await expect(page.locator('h1')).toHaveText('Welcome, Inspector Alexander Hager!');

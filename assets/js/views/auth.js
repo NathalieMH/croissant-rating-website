@@ -151,11 +151,12 @@ export async function renderEnroll(root, token) {
     if (e.code === 'invalid_invite') return shell(root, d.enrollTitle, h('p', { 'data-testid': 'invite-invalid', text: d.inviteInvalid }));
     return shell(root, d.enrollTitle, setUp());
   }
+  const sole = user.id === SOLE_INSPECTOR;
   shell(root, d.welcomeInspector(user.name),
     h('p', { class: 'kicker', text: d.onboardingKicker }),
-    h('p', { 'data-testid': 'welcome', text: user.id === SOLE_INSPECTOR ? d.welcomeSole : d.welcomeGeneral }),
+    h('p', { 'data-testid': 'welcome', text: sole ? d.welcomeSole : d.welcomeGeneral }),
     h('div', { class: 'agenda' },
-      h('h2', { class: 'kicker', text: d.agendaTitle }),
+      sole ? null : h('h2', { class: 'kicker', text: d.agendaTitle }),
       h('ol', {}, d.agenda.map((step) => h('li', { text: step })))),
     setUp());
 }

@@ -183,7 +183,7 @@ export default {
   revokeAllConfirm: 'Sign out on all devices, including this one?',
   welcomeInspector: (name) => `Welcome, Inspector ${name}!`,
   onboardingKicker: 'Your first day at the Bureau',
-  welcomeSole: 'The Bureau International des Croissants has one inspector, and it will stay that way. Judging croissants takes complete objectivity, and you are the only one we trust to have it.',
+  welcomeSole: 'The Bureau International des Croissants (BIC) is the only self-appointed official croissant authority operating worldwide. We demand complete objectivity, and naturally you are the only one we trust to have it. To begin your first day as Chief Croissant Inspector, please complete the steps below:',
   welcomeGeneral: 'The Bureau looks forward to your work. Croissants are graded here from 1+ to 6, whatever the bakery’s reputation.',
   agendaTitle: 'On today’s agenda',
   agenda: ['Set up your passkey', 'File your recovery code safely', 'Inspect your first croissant'],

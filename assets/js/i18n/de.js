@@ -184,7 +184,7 @@ export default {
   revokeAllConfirm: 'Auf allen Geräten abmelden, auch auf diesem?',
   welcomeInspector: (name) => `Willkommen, Inspektor ${name}!`,
   onboardingKicker: 'Ihr erster Tag im Bureau',
-  welcomeSole: 'Das Bureau International des Croissants hat nur einen Inspektor, und dabei bleibt es. Croissants zu beurteilen verlangt völlige Objektivität, und die trauen wir nur Ihnen zu.',
+  welcomeSole: 'Das Bureau International des Croissants (BIC) ist die einzige weltweit tätige, selbsternannte offizielle Croissant-Prüfstelle. Wir verlangen völlige Objektivität, und die trauen wir natürlich nur Ihnen zu. Um Ihren ersten Tag als Chief Croissant Inspector zu beginnen, erledigen Sie bitte die folgenden Schritte:',
   welcomeGeneral: 'Das Bureau freut sich auf Ihre Arbeit. Croissants werden hier mit Noten von 1+ bis 6 bewertet, ohne Ansehen der Bäckerei.',
   agendaTitle: 'Heute auf der Tagesordnung',
   agenda: ['Passkey einrichten', 'Wiederherstellungscode sicher aufbewahren', 'Das erste Croissant prüfen'],
