@@ -7,6 +7,7 @@ const PHOTO = 'tests/fixtures/croissant-with-gps.jpg';
 const W = 'http://localhost:8787';
 
 function osm(url) {
+  if (url.pathname.startsWith('/reverse')) return [photonFeature('Boulangerie Nearby', 35.6697, 139.7075), photonFeature('Kōji Bakery', 35.6694, 139.707)];
   const q = (url.searchParams.get('q') || '').toLowerCase();
   if (q.startsWith('kōji') || q.startsWith('koji')) return [photonFeature('Kōji Bakery', 35.6694, 139.707), photonFeature('Kōji Bakery Ginza', 35.6717, 139.765)];
   return [];
@@ -75,9 +76,15 @@ test.describe.serial('inspector', () => {
     const errs = watchErrors(page);
     await page.getByTestId('log-button').click();
     await expect(page.locator('.log-head h1')).toHaveText('Log an inspection');
-    await page.getByTestId('bakery-search').fill('Kōji');
     const sugs = page.getByTestId('suggestion');
-    await expect(sugs).toHaveCount(2);
+    // Before he types: what is around him.
+    await expect(page.locator('.search-state')).toHaveText('Bakeries near you');
+    await expect(page.getByTestId('location-state')).toHaveText('Searching near you');
+    await expect(sugs.first()).toContainText('Kōji Bakery');
+    await expect(sugs.nth(1)).toContainText('Boulangerie Nearby');
+    await screenshot(page, 'iphone-log-nearby-en');
+    await page.getByTestId('bakery-search').fill('Kōji');
+    await expect(sugs.nth(1)).toContainText('Ginza');
     await expect(sugs.first()).toContainText('Kōji Bakery');
     await expect(sugs.first()).toContainText(/\d+ m/);
     await expect(sugs.first()).toContainText('Nearby');
@@ -155,6 +162,20 @@ test.describe.serial('inspector', () => {
     // Viewers' Google Maps link searches for the place by name and address.
     const href = new URL(await page.getByTestId('gmaps').getAttribute('href'));
     expect(href.searchParams.get('query')).toContain('Kōji Bakery');
+  });
+
+  test('a filed pin can be moved', async () => {
+    await page.goto(`/#/place/${placeId}`);
+    const before = (await mockState()).entries.places.find((p) => p.id === placeId);
+    await page.getByTestId('move-pin').click();
+    await expect(page.getByTestId('pin-map').locator('.map-dot')).toBeVisible();
+    const box = await page.getByTestId('pin-map').boundingBox();
+    await page.mouse.click(box.x + box.width / 2 + 60, box.y + box.height / 2);
+    await page.getByRole('button', { name: 'Save position' }).click();
+    await expect(page.getByTestId('pin-map')).toHaveCount(0);
+    const after = (await mockState()).entries.places.find((p) => p.id === placeId);
+    expect(after.lng).toBeGreaterThan(before.lng);
+    expect(after.inspections).toEqual(before.inspections);
   });
 
   test('editing replaces the photo in place: one commit, same files, nothing orphaned', async () => {
@@ -276,12 +297,83 @@ test.describe.serial('inspector', () => {
     expect(state.files.filter((f) => f.startsWith('photos/'))).toEqual([]);
   });
 
-  test('a busy search is retried; if it stays busy, he can retry, enter the bakery himself or keep a draft', async () => {
-    let failures = 1;
-    const busy = (r) => (failures-- > 0 ? r.fulfill({ status: 503, body: 'busy' }) : r.fallback());
-    await page.route('https://photon.komoot.io/**', busy);
+  test('after choosing a bakery he can change his mind: retype, search again, clear', async () => {
+    await page.reload();
     await page.goto('/#/log');
     await page.getByTestId('bakery-search').fill('Kōji');
+    const sugs = page.getByTestId('suggestion');
+    await expect(sugs.nth(1)).toContainText('Ginza');
+    await sugs.nth(1).click();
+    const name = page.getByTestId('place-name');
+    await expect(name).toHaveValue('Kōji Bakery Ginza');
+    await expect(sugs).toHaveCount(0);
+    // Editing the name offers suggestions again, without losing what he types.
+    await name.fill('Kōji Baker');
+    await expect(sugs).toHaveCount(2);
+    await expect(name).toHaveValue('Kōji Baker');
+    await screenshot(page, 'iphone-log-rename-en');
+    await name.press('Escape');
+    await expect(sugs).toHaveCount(0);
+    // Enter in the name field never files the verdict.
+    await page.getByRole('radio', { name: 'Grade 2, good', exact: true }).click();
+    await name.press('Enter');
+    await expect(page.locator('.log-head h1')).toHaveText('Log an inspection');
+    // Back to the search, starting from the name he had.
+    await page.getByTestId('search-again').click();
+    const search = page.getByTestId('bakery-search');
+    await expect(search).toHaveValue('Kōji Baker');
+    await page.getByTestId('clear-search').click();
+    await expect(search).toHaveValue('');
+    await expect(sugs.nth(1)).toContainText('Boulangerie Nearby');
+    // Keyboard: arrows choose, Enter picks.
+    await search.press('ArrowDown');
+    await search.press('ArrowDown');
+    await expect(sugs.nth(1)).toHaveAttribute('aria-selected', 'true');
+    await search.press('Enter');
+    await expect(name).toHaveValue('Boulangerie Nearby');
+    // The close button asks before throwing entries away.
+    await page.getByTestId('close-form').click();
+    await page.locator('dialog.dialog').getByRole('button', { name: 'Keep editing' }).click();
+    await expect(name).toHaveValue('Boulangerie Nearby');
+    await page.getByTestId('close-form').click();
+    await page.locator('dialog.dialog').getByRole('button', { name: 'Discard' }).click();
+    await expect(page).toHaveURL(/#\/map/);
+    await page.goto('/#/log');
+    await expect(page.getByTestId('bakery-search')).toHaveValue('');
+    await page.getByTestId('close-form').click();
+    await expect(page).toHaveURL(/#\/map/);
+  });
+
+  test('a position that arrives late improves the search already on screen; a refused one is explained', async () => {
+    await page.evaluate(() => {
+      navigator.geolocation.getCurrentPosition = (ok, fail) => Object.assign(window, { gpsOk: ok, gpsFail: fail });
+    });
+    await page.goto('/#/log');
+    await expect(page.getByTestId('location-state')).toHaveText('Determining your position…');
+    await page.getByTestId('bakery-search').fill('Kōji Ba');
+    const first = page.getByTestId('suggestion').first();
+    await expect(first).toContainText('Kōji Bakery');
+    await expect(first).not.toContainText('Nearby');
+    await page.evaluate(([latitude, longitude]) => window.gpsOk({ coords: { latitude, longitude, accuracy: 10 } }), [GPS.latitude, GPS.longitude]);
+    await expect(first).toContainText('Nearby');
+    await expect(page.getByTestId('bakery-search')).toHaveValue('Kōji Ba');
+    await page.getByTestId('clear-search').click();
+    await page.goto('/#/map');
+    await page.goto('/#/log');
+    await page.evaluate(() => window.gpsFail({ code: 1 }));
+    await expect(page.getByTestId('location-state')).toContainText('Your location is not available');
+    await page.getByTestId('retry-location').click();
+    await expect(page.getByTestId('location-state')).toHaveText('Determining your position…');
+    await page.goto('/#/map');
+    await page.reload();
+  });
+
+  test('a busy search is retried; if it stays busy, he can retry, enter the bakery himself or keep a draft', async () => {
+    let failures = 1;
+    const busy = (r) => (new URL(r.request().url()).pathname.startsWith('/api') && failures-- > 0 ? r.fulfill({ status: 503, body: 'busy' }) : r.fallback());
+    await page.route('https://photon.komoot.io/**', busy);
+    await page.goto('/#/log');
+    await page.getByTestId('bakery-search').fill('Kōji B');
     await expect(page.getByTestId('suggestion')).toHaveCount(2);
     failures = 3;
     await page.getByTestId('bakery-search').fill('Kōji Bak');

@@ -35,7 +35,7 @@ export function clear(el) {
 }
 
 /** A modal confirmation. Resolves true when confirmed. */
-export function confirmDialog({ title, text, note, confirmLabel, destructive = false }) {
+export function confirmDialog({ title, text, note, confirmLabel, cancelLabel, destructive = false }) {
   return new Promise((resolve) => {
     const d = t();
     const dlg = h('dialog', { class: 'dialog', 'aria-labelledby': 'dlg-title' });
@@ -51,7 +51,7 @@ export function confirmDialog({ title, text, note, confirmLabel, destructive = f
       h(
         'div',
         { class: 'btn-row' },
-        h('button', { type: 'button', class: 'btn', onclick: () => done(false), text: d.cancel }),
+        h('button', { type: 'button', class: 'btn', onclick: () => done(false), text: cancelLabel || d.cancel }),
         h('button', { type: 'button', class: destructive ? 'btn btn-destructive' : 'btn btn-primary', onclick: () => done(true), text: confirmLabel }),
       ),
     );

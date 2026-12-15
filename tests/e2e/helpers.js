@@ -50,7 +50,7 @@ export async function stubOsm(page, { photon = () => [], nominatim } = {}) {
 }
 
 export function photonFeature(name, lat, lng, extra = {}) {
-  return { type: 'Feature', geometry: { type: 'Point', coordinates: [lng, lat] }, properties: { name, osm_type: 'N', osm_id: 1, osm_key: 'shop', osm_value: 'bakery', city: 'Tokyo', countrycode: 'JP', street: 'Omotesando', housenumber: '1', ...extra } };
+  return { type: 'Feature', geometry: { type: 'Point', coordinates: [lng, lat] }, properties: { name, osm_type: 'N', osm_id: Math.round((lat + lng) * 1e5), osm_key: 'shop', osm_value: 'bakery', city: 'Tokyo', countrycode: 'JP', street: 'Omotesando', housenumber: '1', ...extra } };
 }
 
 export async function addAuthenticator(page) {

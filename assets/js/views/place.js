@@ -95,25 +95,36 @@ export async function mutate(fn, target) {
 function inspectorActions(place) {
   const d = t();
   const v = place.inspections[0];
+  const pinMover = h('div', {});
+  const movePin = h('button', { type: 'button', class: 'link small', 'data-testid': 'move-pin', 'aria-expanded': 'false', onclick: () => {
+    const open = !pinMover.firstChild;
+    clear(pinMover);
+    if (open) {
+      pinMover.append(pinPlacer(place));
+      pinMover.scrollIntoView({ block: 'center' });
+    }
+    movePin.setAttribute('aria-expanded', String(open));
+  } }, uiIcon('map-pin', 14), h('span', { text: d.movePin }));
   return h('section', { class: 'inspector-actions', 'aria-label': d.inspectorActions },
-    place.draft ? pinPlacer(place) : null,
+    place.draft ? pinPlacer(place) : pinMover,
     h('div', { class: 'quiet-actions' },
       h('a', { class: 'link small', href: `#/log/${encodeURIComponent(place.id)}`, 'data-testid': 'update-verdict' }, uiIcon('plus', 14), h('span', { text: d.updateVerdict })),
       h('a', { class: 'link small', href: `#/edit/${encodeURIComponent(place.id)}/${v.number}`, 'data-testid': 'edit-verdict' }, uiIcon('pencil', 14), h('span', { text: d.editVerdict })),
+      place.draft ? null : movePin,
       h('button', { type: 'button', class: 'link small', 'data-testid': 'delete-place', onclick: () => removePlace(place) }, uiIcon('trash-2', 14), h('span', { text: d.deletePlace }))));
 }
 
-/** Our own OpenStreetMap-based map for placing a draft's pin. */
+/** A map for placing a draft's pin, or for moving the pin of a place that has one. */
 function pinPlacer(place) {
   const d = t();
   const el = h('div', { class: 'pin-map', 'data-testid': 'pin-map' });
   const save = h('button', { type: 'button', class: 'btn btn-primary', disabled: true, text: d.savePin });
-  const box = h('div', { class: 'pin-placer' }, h('p', { class: 'kicker', text: d.placePin }), h('p', { class: 'small', text: d.placePinHelp }), el, save);
+  const box = h('div', { class: 'pin-placer' }, h('p', { class: 'kicker', text: place.draft ? d.placePin : d.movePin }), h('p', { class: 'small', text: d.placePinHelp }), el, save);
   let chosen = null;
   requestAnimationFrame(() => {
     const m = createMap(el, place.lat != null ? { center: [place.lng, place.lat], zoom: 15 } : { center: [2.35, 48.85], zoom: 2 });
-    let marker = null;
-    navigator.geolocation?.getCurrentPosition((p) => !chosen && m.jumpTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 15 }), () => {}, { timeout: 8000 });
+    let marker = place.lat != null ? dotMarker([place.lng, place.lat], m) : null;
+    if (!marker) navigator.geolocation?.getCurrentPosition((p) => !chosen && m.jumpTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 15 }), () => {}, { timeout: 8000 });
     m.on('click', (e) => {
       chosen = e.lngLat.wrap();
       if (marker) marker.setLngLat(e.lngLat);
