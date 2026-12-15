@@ -296,6 +296,28 @@
           "timeZone": "America/New_York"
         }
       ]
+    },
+    {
+      "id": "welcome-home-new-york-90m1",
+      "name": "Welcome Home",
+      "nameSource": "osm",
+      "address": "Bedford Avenue 1047",
+      "city": "New York",
+      "lat": 40.68811,
+      "lng": -73.95468,
+      "country": "US",
+      "continent": "north-america",
+      "inspections": [
+        {
+          "number": 15,
+          "date": "2026-12-15",
+          "grade": "1+",
+          "inspectorId": "nathalie",
+          "createdAt": "2026-12-15T22:39:16.866Z",
+          "timeZone": "America/New_York",
+          "note": "Pain au chocolat"
+        }
+      ]
     }
   ]
 }
