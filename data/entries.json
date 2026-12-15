@@ -255,28 +255,6 @@
           "note": "Yay"
         }
       ]
-    },
-    {
-      "id": "little-armenia-cafe-new-york-iyvf",
-      "name": "Little Armenia Cafe",
-      "nameSource": "osm",
-      "address": "Manhattan Avenue",
-      "city": "New York",
-      "lat": 40.734183,
-      "lng": -73.95507,
-      "country": "US",
-      "continent": "north-america",
-      "inspections": [
-        {
-          "number": 14,
-          "date": "2026-12-15",
-          "grade": "3",
-          "inspectorId": "nathalie",
-          "createdAt": "2026-12-15T18:57:12.746Z",
-          "timeZone": "America/New_York",
-          "note": "what is happening"
-        }
-      ]
     }
   ]
 }
