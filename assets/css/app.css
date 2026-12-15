@@ -305,6 +305,7 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 .attribution { font-size: 11px; color: var(--ink-muted); text-align: right; padding: 4px 2px; }
 .offline-box { margin-top: 10px; padding: 12px; border: 1px solid var(--rule); }
 .offline-box .btn { margin-top: 10px; }
+.search-busy { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; }
 .confirm-card { border: 1px solid var(--navy); padding: 12px; }
 .confirm-card > * + * { margin-top: 6px; }
 .card-name { font-size: 21px; line-height: 1.2; }
@@ -348,6 +349,8 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 .auth { display: flex; flex-direction: column; gap: 14px; padding-top: 32px; }
 .auth h1 { font-size: 30px; line-height: 1.1; }
 .auth-seal { color: var(--navy); }
+.agenda { border-top: 1px solid var(--navy); border-bottom: 1px solid var(--navy); padding: 12px 0; }
+.agenda ol { margin: 8px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
 .recovery-code { font: 500 22px/1.5 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .06em; padding: 16px; border: 1px solid var(--navy); text-align: center; word-break: break-all; }
 .prose h1 { font-size: 34px; line-height: 1.1; margin: 8px 0 14px; }
 .prose h2 { font-size: 23px; margin: 26px 0 8px; }

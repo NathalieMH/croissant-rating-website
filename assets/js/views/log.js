@@ -19,6 +19,8 @@ const PENDING_KEY = 'bic.pending';
 const NEAR_M = 300;
 const SEARCH_TIMEOUT_MS = 4000;
 const DEBOUNCE_MS = 300;
+/** Waits before searching again: the free search service is sometimes busy for a moment. */
+const SEARCH_RETRY_MS = [600, 1500];
 
 let form = null;
 let mem = null; // in-memory only: GPS position and search state
@@ -199,10 +201,14 @@ function searchBox() {
     clearTimeout(mem.timer);
     mem.abort?.abort();
     const q = input.value.trim();
-    if (mem.offline) {
+    if (mem.offline && !navigator.onLine) {
       form.name = q;
       saveForm();
       return;
+    }
+    if (mem.offline) {
+      mem.offline = false;
+      input.closest('.search').querySelector('.offline-box')?.remove();
     }
     if (q.length < 3) {
       clear(list);
@@ -228,19 +234,19 @@ async function runSearch(q, list, state, attribution, input) {
   mem.abort = ctrl;
   state.textContent = d.searching;
   state.classList.add('busy');
-  const timeout = setTimeout(() => ctrl.abort(new DOMException('timeout', 'TimeoutError')), SEARCH_TIMEOUT_MS);
-  let results;
-  try {
-    results = await photonSearch(q, mem.gps, { signal: ctrl.signal });
-  } catch {
-    if (mem.abort !== ctrl) return;
-    clearTimeout(timeout);
+  const results = await searchWithRetry(q, ctrl.signal);
+  if (mem.abort !== ctrl || ctrl.signal.aborted) return;
+  if (!results) {
     state.classList.remove('busy');
-    goOffline(input);
+    if (!navigator.onLine) return goOffline(input);
+    state.textContent = d.searchBusy;
+    attribution.hidden = true;
+    clear(list).append(h('li', { class: 'search-busy', role: 'none' },
+      h('button', { type: 'button', class: 'btn', 'data-testid': 'search-retry', text: d.retry, onclick: () => runSearch(q, list, state, attribution, input) }),
+      h('button', { type: 'button', class: 'btn', 'data-testid': 'not-listed', text: d.enterYourself, onclick: () => pickManual(q) }),
+      h('button', { type: 'button', class: 'btn', 'data-testid': 'keep-draft', text: d.keepDraft, onclick: keepAsPendingDraft })));
     return;
   }
-  clearTimeout(timeout);
-  if (mem.abort !== ctrl) return;
   state.classList.remove('busy');
   results.sort((a, b) => (a.distanceMeters ?? Infinity) - (b.distanceMeters ?? Infinity));
   state.textContent = results.length ? '' : d.noResults;
@@ -260,6 +266,27 @@ async function runSearch(q, list, state, attribution, input) {
     h('button', { type: 'button', class: 'link small not-listed', 'data-testid': 'not-listed', text: d.notListed, onclick: () => pickManual(q) })));
   attribution.hidden = !results.length;
   attribution.textContent = `© OpenStreetMap · ${d.osmSearchNote}`;
+}
+
+/** Search results, or null when the service doesn't answer after several tries (or the search was aborted). */
+async function searchWithRetry(q, signal) {
+  for (let attempt = 0; ; attempt++) {
+    const ctrl = new AbortController();
+    const abort = () => ctrl.abort();
+    const timeout = setTimeout(abort, SEARCH_TIMEOUT_MS);
+    signal.addEventListener('abort', abort);
+    try {
+      return await photonSearch(q, mem.gps, { signal: ctrl.signal });
+    } catch (e) {
+      if (!signal.aborted) console.warn('bakery search failed', e);
+    } finally {
+      clearTimeout(timeout);
+      signal.removeEventListener('abort', abort);
+    }
+    if (signal.aborted || !navigator.onLine || attempt >= SEARCH_RETRY_MS.length) return null;
+    await new Promise((r) => setTimeout(r, SEARCH_RETRY_MS[attempt]));
+    if (signal.aborted) return null;
+  }
 }
 
 function goOffline(input) {

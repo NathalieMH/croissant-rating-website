@@ -47,7 +47,13 @@ test.describe.serial('inspector', () => {
   test.afterAll(async () => page.context().close());
 
   test('enrolls with the invite link, shows the recovery code once, and signs in', async () => {
-    await page.goto(`/#/enroll/${invites().on}`);
+    await page.goto(`/?lang=de#/enroll/${invites().on}`);
+    await expect(page.locator('h1')).toHaveText('Willkommen, Inspektor Alexander Hager!');
+    await expect(page.getByTestId('welcome')).toContainText('nur einen Inspektor');
+    await screenshot(page, 'iphone-enroll-de');
+    await page.getByTestId('lang-toggle').click();
+    await expect(page.locator('h1')).toHaveText('Welcome, Inspector Alexander Hager!');
+    await screenshot(page, 'iphone-enroll-en');
     await page.getByTestId('enroll').click();
     recoveryCode = await page.getByTestId('recovery-code').textContent();
     expect(recoveryCode).toMatch(/^([0-9A-Z]{4}-){7}[0-9A-Z]{4}$/);
@@ -60,6 +66,9 @@ test.describe.serial('inspector', () => {
   test('an invite link works only once', async () => {
     const res = await page.evaluate(async ([w, token]) => (await fetch(`${w}/auth/enroll/options`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ invite: token }) })).json(), [W, invites().on]);
     expect(res.error).toBe('invalid_invite');
+    await page.goto(`/#/enroll/${invites().on}`);
+    await expect(page.getByTestId('invite-invalid')).toBeVisible();
+    await page.goto('/#/map');
   });
 
   test('logs a new bakery: OpenStreetMap search, GPS position, photo without EXIF', async () => {
@@ -267,16 +276,37 @@ test.describe.serial('inspector', () => {
     expect(state.files.filter((f) => f.startsWith('photos/'))).toEqual([]);
   });
 
-  test('offline: the bakery is typed freely and kept as a draft until the connection is back', async () => {
-    await page.route('https://photon.komoot.io/**', (r) => r.abort());
+  test('a busy search is retried; if it stays busy, he can retry, enter the bakery himself or keep a draft', async () => {
+    let failures = 1;
+    const busy = (r) => (failures-- > 0 ? r.fulfill({ status: 503, body: 'busy' }) : r.fallback());
+    await page.route('https://photon.komoot.io/**', busy);
     await page.goto('/#/log');
+    await page.getByTestId('bakery-search').fill('Kōji');
+    await expect(page.getByTestId('suggestion')).toHaveCount(2);
+    failures = 3;
+    await page.getByTestId('bakery-search').fill('Kōji Bak');
+    await expect(page.locator('.search-state')).toHaveText('The bakery search is not answering right now.');
+    await expect(page.getByTestId('keep-draft')).toBeVisible();
+    await expect(page.getByTestId('not-listed')).toBeVisible();
+    await screenshot(page, 'iphone-search-busy-en');
+    await page.getByTestId('search-retry').click();
+    await expect(page.getByTestId('suggestion')).toHaveCount(2);
+    await page.unroute('https://photon.komoot.io/**', busy);
+    await page.goto('/#/map');
+  });
+
+  test('offline: the bakery is typed freely and kept as a draft until the connection is back', async () => {
+    await page.goto('/#/log');
+    const down = (r) => r.abort();
+    await page.route('https://photon.komoot.io/**', down);
+    await page.context().setOffline(true);
     await page.getByTestId('bakery-search').fill('Bäckerei Ohne Netz');
     await expect(page.locator('.offline-box')).toBeVisible();
     await page.getByRole('radio', { name: 'Grade 2\u2212, good minus' }).click();
     await page.getByTestId('keep-draft').click();
     await expect(page.getByTestId('pending-banner')).toContainText('1 inspection is waiting to be filed.');
-    await page.unroute('https://photon.komoot.io/**');
-    await stubOsm(page, { photon: osm });
+    await page.context().setOffline(false);
+    await page.unroute('https://photon.komoot.io/**', down);
     await page.getByTestId('pending-banner').getByRole('link').click();
     await expect(page.getByTestId('bakery-search')).toHaveValue('Bäckerei Ohne Netz');
     await expect(page.getByRole('radio', { name: 'Grade 2\u2212, good minus' })).toHaveAttribute('aria-checked', 'true');
