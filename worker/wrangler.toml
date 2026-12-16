@@ -7,11 +7,11 @@ preview_urls = false
 
 [vars]
 # The site's origin (scheme + host, no path) and its passkey relying-party ID (the host).
-SITE_ORIGIN = "https://nathaliemh.github.io"
-RP_ID = "nathaliemh.github.io"
+SITE_ORIGIN = "https://croissants.schokoladenfabrikanten.com"
+RP_ID = "croissants.schokoladenfabrikanten.com"
 RP_NAME = "Bureau International des Croissants"
 # Full URL of the site, used for enrollment links.
-SITE_URL = "https://nathaliemh.github.io/croissant-rating-website/"
+SITE_URL = "https://croissants.schokoladenfabrikanten.com/"
 # The repository the Worker commits to, and its branch.
 GITHUB_REPO = "NathalieMH/croissant-rating-website"
 GITHUB_BRANCH = "main"
