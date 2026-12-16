@@ -441,9 +441,12 @@
           "timeZone": "America/New_York"
         }
       ],
-      "address": "",
-      "city": "",
-      "draft": true
+      "address": "Motor Parkway",
+      "city": "Town of Islip",
+      "lat": 40.813439,
+      "lng": -73.172082,
+      "country": "US",
+      "continent": "north-america"
     }
   ]
 }
