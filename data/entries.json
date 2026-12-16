@@ -215,6 +215,7 @@
     },
     {
       "id": "bakeri-queens-new-york-omqz",
+      "demo": true,
       "name": "Bakeri Queens",
       "nameSource": "osm",
       "address": "Woodward Avenue 8-18",
@@ -236,6 +237,7 @@
     },
     {
       "id": "odd-fox-new-york-yfeu",
+      "demo": true,
       "name": "Odd Fox",
       "nameSource": "osm",
       "address": "Manhattan Avenue",
@@ -257,6 +259,7 @@
     },
     {
       "id": "radio-bakery-new-york-eepw",
+      "demo": true,
       "name": "Radio Bakery",
       "nameSource": "osm",
       "address": "India Street 135",
@@ -278,6 +281,7 @@
     },
     {
       "id": "sweetleaf-coffee-new-york-cz44",
+      "demo": true,
       "name": "Sweetleaf Coffee",
       "nameSource": "osm",
       "address": "Freeman Street 159",
@@ -299,6 +303,7 @@
     },
     {
       "id": "welcome-home-new-york-90m1",
+      "demo": true,
       "name": "Welcome Home",
       "nameSource": "osm",
       "address": "Bedford Avenue 1047",
