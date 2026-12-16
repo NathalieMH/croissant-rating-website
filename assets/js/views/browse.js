@@ -7,7 +7,7 @@ import { applyFilters, sortPlaces, ranks, rankingCompare, stats, anyFilterActive
 import { getFilters, getSort, subscribe, queryString } from '../store.js';
 import { app, visiblePlaces, mappablePlaces, thumbUrl, googleMapsUrl } from '../data.js';
 import { regionFrame } from '../framing.js';
-import { groupPlaces, zoomStep, miniSlots, bunchSize, MINI_BOX } from '../clusters.js';
+import { groupPlaces, miniSlots, bunchSize, MINI_BOX } from '../clusters.js';
 import { maplibregl, createMap, dotMarker, gradeMarker, STREET_ZOOM } from '../basemap.js';
 import { filterButton, gradeChips, activeFilterChips, sortSelect, gradeNumeral, gradeMarkWithLabel, quoted, placeLine } from '../components.js';
 import { pendingDraftsBanner } from './log.js';
@@ -269,9 +269,8 @@ function bunchMarker({ places, shown }) {
 /** Keeps one HTML marker per pin or bunch in step with the zoom. */
 function syncMarkers() {
   const zoom = map.getZoom();
-  const step = Math.min(zoomStep(zoom), APART_ZOOM);
-  if (step === groupedAt) return;
-  groupedAt = step;
+  if (zoom === groupedAt) return;
+  groupedAt = zoom;
   const groups = zoom >= APART_ZOOM ? points.map((p) => ({ places: [p], lng: p.lng, lat: p.lat })) : groupPlaces(points, zoom);
   const wanted = new Map(groups.map((g) => [`${g.shown} ${g.places.map((p) => p.id).sort().join(' ')}`, g]));
   for (const [key, marker] of markers) {

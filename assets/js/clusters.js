@@ -2,12 +2,10 @@
 
 /** Two pins stay apart down to this distance (px). Their heads are 24 px wide, so both croissants still show. */
 export const PIN_GAP = 16;
-/** Zoom is rounded down to these steps, so groups hold still within a step. */
-const STEP = 0.25;
 
 /** A bunch shows at most this many pins; "+N" below it counts the rest. */
 export const MAX_SHOWN = 9;
-/** Bunches join when they would collide even showing only this many pins each. */
+/** A crowded bunch shows fewer pins, but never fewer than this. */
 const MIN_SHOWN = 5;
 const PIN = { w: 24, h: 33 };
 /** The drawing size of the mini pins around the full one, and the size of the pin in it (px). */
@@ -31,8 +29,6 @@ const SLOTS = {
 /** Two neighbours may overlap by this much (px). */
 const TOUCH = 4;
 
-export const zoomStep = (zoom) => Math.floor(zoom / STEP) * STEP;
-
 export const miniSlots = (shown) => SLOTS[shown - 1].map(([x, y]) => ({ x, y }));
 
 const SIZES = Object.fromEntries([[1, PIN], ...Object.entries(SLOTS).map(([minis, slots]) => [Number(minis) + 1, {
@@ -49,55 +45,55 @@ function project({ lng, lat }, zoom) {
   return { x: ((lng + 180) / 360) * size, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * size };
 }
 
-const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-
-/** A bunch stands where its best place is, so that pin holds still while others join and leave. */
-function join(a, b) {
-  const members = [...a.members, ...b.members].sort((m, n) => m.rank - n.rank);
-  return { ...members[0], members };
+/** Whether the drawing of a bunch covers the spot of `m`, so that a pin of its own there would be lost in it. */
+function covers(leader, m, shown) {
+  const x = m.x - leader.x;
+  const y = m.y - leader.y;
+  if (Math.hypot(x, y) < PIN_GAP) return true;
+  if (shown < 3) return false;
+  const inside = (pin, tip) => Math.abs(x - tip.x) <= pin.w / 2 && y <= tip.y && y >= tip.y - pin.h;
+  return inside(PIN, { x: 0, y: 0 }) || miniSlots(shown).some((tip) => inside(MINI, tip));
 }
 
-function collide(a, b, shownA, shownB) {
-  if (a.members.length + b.members.length === 2) return distance(a, b) < PIN_GAP;
+/** The others that stand in the leader's bunch. Fewer members make a smaller bunch, which may cover fewer of them. */
+function membersOf(leader, others) {
+  let members = others;
+  for (;;) {
+    const shown = Math.min(members.length + 1, MAX_SHOWN);
+    const covered = members.filter((m) => covers(leader, m, shown));
+    if (covered.length === members.length) return members;
+    members = covered;
+  }
+}
+
+function collide(a, b, shownA) {
   const sizeA = SIZES[shownA];
-  const sizeB = SIZES[shownB];
+  const sizeB = SIZES[b.shown];
   const bottom = (g, shown) => g.y + (shown < g.members.length ? COUNT_HEIGHT : 0);
   return Math.abs(a.x - b.x) < (sizeA.w + sizeB.w) / 2 - TOUCH
-    && Math.min(bottom(a, shownA), bottom(b, shownB)) - Math.max(a.y - sizeA.h, b.y - sizeB.h) > TOUCH;
+    && Math.min(bottom(a, shownA), bottom(b, b.shown)) - Math.max(a.y - sizeA.h, b.y - sizeB.h) > TOUCH;
 }
 
-const least = (g) => Math.min(g.members.length, MIN_SHOWN);
-
 /**
- * Groups of places (given best first) at a zoom level, each { places, lng, lat, shown }, best first too. The closest two that are in each other's
- * way join first, until nothing is. Then every bunch shows as many pins as it has room for, up to MAX_SHOWN.
+ * Groups of places (given best first) at a zoom level, each { places, lng, lat, shown }, best first too. Every
+ * bunch stands at its best place, so that pin holds still, and holds only places whose own spot it covers.
+ * It shows as many pins as it has room for, up to MAX_SHOWN.
  */
 export function groupPlaces(places, zoom) {
-  const z = zoomStep(zoom);
-  const groups = places.map((p, rank) => {
-    const member = { place: p, rank, lng: p.lng, lat: p.lat, ...project(p, z) };
-    return { ...member, members: [member] };
-  });
-  for (;;) {
-    let best = null;
-    for (let i = 0; i < groups.length; i++) {
-      for (let j = i + 1; j < groups.length; j++) {
-        const a = groups[i];
-        const b = groups[j];
-        const d = (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
-        if ((!best || d < best.d) && collide(a, b, least(a), least(b))) best = { d, i, j };
-      }
-    }
-    if (!best) break;
-    const [b] = groups.splice(best.j, 1);
-    groups[best.i] = join(groups[best.i], b);
+  let left = places.map((place) => ({ place, ...project(place, zoom) }));
+  const groups = [];
+  while (left.length) {
+    const [leader, ...others] = left;
+    const members = membersOf(leader, others);
+    const taken = new Set(members);
+    groups.push({ x: leader.x, y: leader.y, members: [leader, ...members], shown: Math.min(members.length + 1, MIN_SHOWN) });
+    left = others.filter((m) => !taken.has(m));
   }
-  for (const g of groups) g.shown = least(g);
   // One more pin each in turn, so neighbours share the room between them.
   for (let shown = MIN_SHOWN + 1; shown <= MAX_SHOWN; shown++) {
     for (const g of groups) {
-      if (g.members.length >= shown && groups.every((o) => o === g || !collide(g, o, shown, o.shown))) g.shown = shown;
+      if (g.members.length >= shown && groups.every((o) => o === g || !collide(g, o, shown))) g.shown = shown;
     }
   }
-  return groups.map(({ members, lng, lat, shown }) => ({ places: members.map((m) => m.place), lng, lat, shown }));
+  return groups.map(({ members, shown }) => ({ places: members.map((m) => m.place), lng: members[0].place.lng, lat: members[0].place.lat, shown }));
 }

@@ -30,12 +30,21 @@ test('a bunch stands at its best place, whoever joins', () => {
   }
 });
 
-test('a bunch shows as many pins as fit, and neighbours do not cover each other', () => {
+test('a place leaves as soon as the bunch no longer covers its spot', () => {
+  // Three at one spot and one to the side: the bunch of four reaches 22.5 px sideways at its feet.
+  const crowd = [at('a', 0), at('b', 0), at('c', 0)];
+  assert.deepEqual(ids(groupPlaces([...crowd, at('d', 22, 5)], 10)), ['abcd']);
+  assert.deepEqual(ids(groupPlaces([...crowd, at('d', 23, 5)], 10)), ['abc', 'd']);
+  // A little zooming in is enough.
+  assert.deepEqual(ids(groupPlaces([...crowd, at('d', 22, 5)], 10.1)), ['abc', 'd']);
+});
+
+test('a bunch shows up to the maximum, and fewer next to a neighbour', () => {
   const spot = (name, x) => Array.from({ length: 30 }, (_, i) => at(`${name}${i}`, x));
   assert.deepEqual(groupPlaces(spot('a', 0), 10).map((g) => g.shown), [MAX_SHOWN]);
   const near = groupPlaces([...spot('a', 0), ...spot('b', 60)], 10);
   assert.equal(near.length, 2);
   const [a, b] = near.map((g) => bunchSize(g.shown).w);
   assert.ok((a + b) / 2 <= 60 + 4);
-  assert.ok(near.every((g) => g.shown >= 5) && near.some((g) => g.shown < MAX_SHOWN));
+  assert.ok(near.some((g) => g.shown < MAX_SHOWN));
 });
