@@ -365,6 +365,27 @@
           "timeZone": "America/New_York"
         }
       ]
+    },
+    {
+      "id": "bakeri-new-york-xej1",
+      "name": "Bakeri",
+      "nameSource": "osm",
+      "address": "Freeman Street",
+      "city": "New York",
+      "lat": 40.734305,
+      "lng": -73.95753,
+      "country": "US",
+      "continent": "north-america",
+      "inspections": [
+        {
+          "number": 18,
+          "date": "2026-12-15",
+          "grade": "1-",
+          "inspectorId": "nathalie",
+          "createdAt": "2026-12-16T02:50:49.973Z",
+          "timeZone": "America/New_York"
+        }
+      ]
     }
   ]
 }
