@@ -430,6 +430,7 @@ test.describe.serial('inspector', () => {
   test('recovery code sets up a new passkey on a new device, once', async () => {
     await page.goto('/#/login');
     await page.getByTestId('logout').click();
+    await expect(page).toHaveURL(/#\/map/);
     await auth.cdp.send('WebAuthn.removeVirtualAuthenticator', { authenticatorId: auth.authenticatorId });
     auth = await addAuthenticator(page);
     await page.goto('/#/recover');
@@ -447,6 +448,7 @@ test.describe.serial('inspector', () => {
   test('a second device can be added with a new invite link', async () => {
     await page.goto('/#/login');
     await page.getByTestId('logout').click();
+    await expect(page).toHaveURL(/#\/map/);
     await auth.cdp.send('WebAuthn.removeVirtualAuthenticator', { authenticatorId: auth.authenticatorId });
     auth = await addAuthenticator(page);
     await page.goto(`/#/enroll/${invites().on2}`);
