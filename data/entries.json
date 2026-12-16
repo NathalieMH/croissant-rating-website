@@ -426,6 +426,24 @@
           "updatedAt": "2026-12-16T05:05:00.148Z"
         }
       ]
+    },
+    {
+      "id": "test-place-gvs6",
+      "name": "Test",
+      "nameSource": "inspector",
+      "inspections": [
+        {
+          "number": 22,
+          "date": "2026-12-16",
+          "grade": "3",
+          "inspectorId": "nathalie",
+          "createdAt": "2026-12-16T17:42:49.861Z",
+          "timeZone": "America/New_York"
+        }
+      ],
+      "address": "",
+      "city": "",
+      "draft": true
     }
   ]
 }
