@@ -148,6 +148,14 @@ test.describe.serial('inspector', () => {
     await expect(box).toContainText('Current verdict: 1+ (');
     await expect(box).toContainText('Your previous verdict will be kept in the inspection history.');
     await screenshot(page, 'iphone-reinspect-en');
+    // Nothing else can be used until he answers.
+    const grade = page.locator('.grade-btn').first();
+    await expect(page.getByTestId('log-verdict')).toHaveAttribute('inert', '');
+    await grade.click({ force: true });
+    await expect(page.locator('.grade-btn.on')).toHaveCount(0);
+    await box.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByTestId('log-verdict')).not.toHaveAttribute('inert', '');
+    await page.getByTestId('suggestion').first().click();
     await page.getByTestId('file-updated').click();
     await expect(page.locator('.log-head h1')).toHaveText('Kōji Bakery');
     await page.getByRole('radio', { name: 'Grade 1, excellent' }).click();

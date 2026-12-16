@@ -348,6 +348,8 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 .distance { font-size: 14px; }
 .hint { margin-top: 4px; }
 .reinspect { border: 1px solid var(--navy); padding: 14px; }
+.log-verdict { transition: opacity var(--fast); }
+.log-verdict[inert] { opacity: .3; }
 .reinspect h2 { font-size: 20px; line-height: 1.2; margin-bottom: 6px; }
 .inline-grade { font-size: 17px; }
 .grade-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }

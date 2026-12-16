@@ -6,7 +6,7 @@ import { uiIcon, gradeMarkIcon } from '../icons.js';
 import { GRADES, displayGrade, gradeTone } from '../shared/grades.js';
 import { distanceMeters } from '../shared/geo.js';
 import { todayIn } from '../shared/mutations.js';
-import { app, findPlace, adoptDoc, photoUrl } from '../data.js';
+import { app, findPlace, adoptDoc, loadLatest, photoUrl } from '../data.js';
 import { call } from '../api.js';
 import { storage } from '../storage.js';
 import { photonSearch, photonNearby, reverseGeocode } from '../osm.js';
@@ -128,16 +128,15 @@ export async function renderLog(root, route, params) {
   els.status = h('p', { class: 'form-status small', role: 'status', 'aria-live': 'polite' });
   els.submit = h('button', { type: 'submit', class: 'btn btn-primary btn-block btn-large', 'data-testid': 'file-verdict', text: mode === 'edit' ? d.saveChanges : d.fileVerdict });
 
-  const formEl = h('form', { class: 'log-form', novalidate: true },
-    els.bakery,
+  els.verdict = h('div', { class: 'log-verdict', 'data-testid': 'log-verdict' },
     h('h2', { class: 'kicker', id: 'grade-label', text: d.officialVerdict }),
     els.grades,
     h('label', { class: 'kicker', for: 'note', text: d.remarksOptional }),
     els.note,
     els.photo,
     els.date,
-    els.submit,
-    els.status);
+    els.submit);
+  const formEl = h('form', { class: 'log-form', novalidate: true }, els.bakery, els.verdict, els.status);
   formEl.addEventListener('submit', (e) => {
     e.preventDefault();
     submit();
@@ -216,6 +215,7 @@ function renderBakery() {
   mem.search = null;
   mem.cardInfo = null;
   els.location = null;
+  els.verdict.inert = false;
   clear(els.bakery);
   if (form.mode !== 'new') {
     if (form.mode === 'edit') els.bakery.append(nameEditor(d.nameEdit));
@@ -449,7 +449,10 @@ function pickManual(q) {
   setTimeout(() => document.getElementById('place-name')?.focus(), 0);
 }
 
-/** If the picked bakery is already in the register, offer an updated verdict instead. */
+/**
+ * If the picked bakery is already in the register, ask whether to issue an updated verdict instead. The rest of
+ * the form is greyed out until he answers.
+ */
 async function offerExisting(existingId) {
   const place = existingId
     ? findPlace(existingId)
@@ -471,8 +474,13 @@ async function offerExisting(existingId) {
         saveForm();
         location.hash = `#/log/${encodeURIComponent(place.id)}`;
       } })));
+  // Puts the phone's keyboard away first: taps can miss the buttons while the page still moves with it.
+  document.activeElement?.blur();
+  els.verdict.inert = true;
+  setStatus('');
   clear(els.bakery).append(box);
-  box.querySelector('.btn-primary').focus();
+  box.querySelector('.btn-primary').focus({ preventScroll: true });
+  box.scrollIntoView({ block: 'center' });
   return true;
 }
 
@@ -677,6 +685,8 @@ async function submit() {
     els.submit.disabled = false;
     els.submit.textContent = form.mode === 'edit' ? d.saveChanges : d.fileVerdict;
     if (e.status === 409 && e.code === 'already_inspected') {
+      // The bakery may have been filed on another device since this page loaded.
+      if (!findPlace(e.extra.placeId)) await loadLatest();
       await offerExisting(e.extra.placeId);
       return;
     }
