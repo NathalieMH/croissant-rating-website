@@ -323,6 +323,27 @@
           "note": "Pain au chocolat"
         }
       ]
+    },
+    {
+      "id": "cape-town-fish-market-windhoek-1xyk",
+      "name": "Cape Town Fish Market",
+      "nameSource": "osm",
+      "address": "Jan Jonker Weg 13",
+      "city": "Windhoek",
+      "lat": -22.576209,
+      "lng": 17.108941,
+      "country": "NA",
+      "continent": "africa",
+      "inspections": [
+        {
+          "number": 16,
+          "date": "2026-12-15",
+          "grade": "4+",
+          "inspectorId": "nathalie",
+          "createdAt": "2026-12-16T01:38:09.908Z",
+          "timeZone": "America/New_York"
+        }
+      ]
     }
   ]
 }
