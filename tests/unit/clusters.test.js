@@ -22,10 +22,12 @@ test('only the crowded places share a bunch', () => {
   assert.deepEqual(ids(groupPlaces([at('a', 0), at('b', 8), at('c', 60), at('d', 100)], 10)), ['ab', 'c', 'd']);
 });
 
-test('a bunch of three or more stands at one of its places', () => {
-  const places = [at('a', 0), at('b', 6), at('c', 13, 4)];
-  const [g] = groupPlaces(places, 10);
-  assert.ok(places.some((p) => p.lng === g.lng && p.lat === g.lat));
+test('a bunch stands at its best place, whoever joins', () => {
+  const places = [at('best', 13, 4), at('b', 6), at('c', 0)];
+  for (const zoom of [10, 8]) {
+    const [g] = groupPlaces(places, zoom);
+    assert.deepEqual([g.places[0].id, g.lng, g.lat], ['best', places[0].lng, places[0].lat]);
+  }
 });
 
 test('a bunch shows as many pins as fit, and neighbours do not cover each other', () => {
@@ -35,5 +37,5 @@ test('a bunch shows as many pins as fit, and neighbours do not cover each other'
   assert.equal(near.length, 2);
   const [a, b] = near.map((g) => bunchSize(g.shown).w);
   assert.ok((a + b) / 2 <= 60 + 4);
-  assert.ok(near.every((g) => g.shown >= 3 && g.shown < MAX_SHOWN));
+  assert.ok(near.every((g) => g.shown >= 5) && near.some((g) => g.shown < MAX_SHOWN));
 });

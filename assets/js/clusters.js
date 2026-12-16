@@ -8,27 +8,39 @@ const STEP = 0.25;
 /** A bunch shows at most this many pins; "+N" below it counts the rest. */
 export const MAX_SHOWN = 9;
 /** Bunches join when they would collide even showing only this many pins each. */
-const MIN_SHOWN = 3;
+const MIN_SHOWN = 5;
 const PIN = { w: 24, h: 33 };
-/** From pin to pin in a bunch (px), across and up: just far enough for every croissant to show. */
-const ACROSS = 21;
-const UP = 18;
+/** The drawing size of the mini pins around the full one, and the size of the pin in it (px). */
+export const MINI_BOX = 28;
+const MINI = { w: 15, h: 21 };
 const COUNT_HEIGHT = 15;
-/** Pins per row, front row first. They narrow towards the spot on the map, like a bouquet. */
-const ROWS = { 1: [1], 2: [2], 3: [1, 2], 4: [1, 3], 5: [2, 3], 6: [1, 2, 3], 7: [3, 4], 8: [1, 3, 4], 9: [2, 3, 4] };
+/** Where the tips of the mini pins go, in px from the tip of the full one (x right, y down), by how many there are. */
+const FEET = [[-15, -1], [15, -1]];
+const SIDES = [...FEET, [-16, -16], [16, -16]];
+const WINGS = [[-28, -8], [28, -8]];
+const SLOTS = {
+  1: [[15, -1]],
+  2: FEET,
+  3: [...FEET, [0, -27]],
+  4: SIDES,
+  5: [...SIDES, [0, -27]],
+  6: [...SIDES, [-8, -28], [8, -28]],
+  7: [...SIDES, ...WINGS, [0, -27]],
+  8: [...SIDES, ...WINGS, [-8, -28], [8, -28]],
+};
 /** Two neighbours may overlap by this much (px). */
 const TOUCH = 4;
 
 export const zoomStep = (zoom) => Math.floor(zoom / STEP) * STEP;
 
-/** Where the tips of a bunch's pins go, in px from its spot on the map (x right, y down), front row first. */
-export function bunchSlots(shown) {
-  return ROWS[shown].flatMap((n, row) => Array.from({ length: n }, (_, i) => ({ x: (i - (n - 1) / 2) * ACROSS, y: -row * UP, row })));
-}
+export const miniSlots = (shown) => SLOTS[shown - 1].map(([x, y]) => ({ x, y }));
 
-const SIZES = Object.fromEntries(Object.entries(ROWS).map(([shown, rows]) => [shown, { w: (Math.max(...rows) - 1) * ACROSS + PIN.w, h: (rows.length - 1) * UP + PIN.h }]));
+const SIZES = Object.fromEntries([[1, PIN], ...Object.entries(SLOTS).map(([minis, slots]) => [Number(minis) + 1, {
+  w: 2 * Math.max(...slots.map(([x]) => Math.abs(x))) + MINI.w,
+  h: Math.max(PIN.h, ...slots.map(([, y]) => MINI.h - y)),
+}])]);
 
-/** The size of a bunch's pins in px. Its spot is at the bottom centre. */
+/** The size of a bunch's pins in px. The full pin's tip is at the bottom centre. */
 export const bunchSize = (shown) => SIZES[shown];
 
 function project({ lng, lat }, zoom) {
@@ -39,13 +51,10 @@ function project({ lng, lat }, zoom) {
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/** Two stand at the point between them, more at the one nearest their middle, so a bunch is always at a real place. */
+/** A bunch stands where its best place is, so that pin holds still while others join and leave. */
 function join(a, b) {
-  const members = [...a.members, ...b.members];
-  const mean = (k) => members.reduce((sum, m) => sum + m[k], 0) / members.length;
-  const middle = { x: mean('x'), y: mean('y'), lng: mean('lng'), lat: mean('lat') };
-  const at = members.length === 2 ? middle : members.reduce((best, m) => (distance(m, middle) < distance(best, middle) ? m : best));
-  return { members, x: at.x, y: at.y, lng: at.lng, lat: at.lat };
+  const members = [...a.members, ...b.members].sort((m, n) => m.rank - n.rank);
+  return { ...members[0], members };
 }
 
 function collide(a, b, shownA, shownB) {
@@ -60,13 +69,13 @@ function collide(a, b, shownA, shownB) {
 const least = (g) => Math.min(g.members.length, MIN_SHOWN);
 
 /**
- * Groups of places at a zoom level, each { places, lng, lat, shown }. The closest two that are in each other's
+ * Groups of places (given best first) at a zoom level, each { places, lng, lat, shown }, best first too. The closest two that are in each other's
  * way join first, until nothing is. Then every bunch shows as many pins as it has room for, up to MAX_SHOWN.
  */
 export function groupPlaces(places, zoom) {
   const z = zoomStep(zoom);
-  const groups = places.map((p) => {
-    const member = { place: p, lng: p.lng, lat: p.lat, ...project(p, z) };
+  const groups = places.map((p, rank) => {
+    const member = { place: p, rank, lng: p.lng, lat: p.lat, ...project(p, z) };
     return { ...member, members: [member] };
   });
   for (;;) {

@@ -7,7 +7,7 @@ import { applyFilters, sortPlaces, ranks, rankingCompare, stats, anyFilterActive
 import { getFilters, getSort, subscribe, queryString } from '../store.js';
 import { app, visiblePlaces, mappablePlaces, thumbUrl, googleMapsUrl } from '../data.js';
 import { regionFrame } from '../framing.js';
-import { groupPlaces, zoomStep, bunchSlots, bunchSize } from '../clusters.js';
+import { groupPlaces, zoomStep, miniSlots, bunchSize, MINI_BOX } from '../clusters.js';
 import { maplibregl, createMap, dotMarker, gradeMarker, STREET_ZOOM } from '../basemap.js';
 import { filterButton, gradeChips, activeFilterChips, sortSelect, gradeNumeral, gradeMarkWithLabel, quoted, placeLine } from '../components.js';
 import { pendingDraftsBanner } from './log.js';
@@ -226,38 +226,35 @@ function fixedPoint(center, zoom) {
 }
 
 /**
- * Places too close for pins of their own: a bunch of their pins, best grades in front. If only some fit, they are
- * picked evenly from best to worst, so the colours stay true to the mix, and "+N" counts the others.
+ * Places too close for pins of their own: the best one's pin, with mini pins of the others around it. If only some
+ * fit, they are picked evenly from best to worst, so the colours stay true to the mix, and "+N" counts the rest.
  */
 function bunchMarker({ places, shown }) {
-  const ranked = [...places].sort(rankingCompare);
-  const picked = Array.from({ length: shown }, (_, i) => ranked[Math.round((i * (ranked.length - 1)) / (shown - 1))]);
-  const slots = bunchSlots(shown);
+  const [best, ...others] = Array.from({ length: shown }, (_, i) => places[Math.round((i * (places.length - 1)) / (shown - 1))]);
   const { w, h: height } = bunchSize(shown);
   const el = h('div', { class: 'bunch', role: 'button', tabindex: '0', 'aria-label': t().clusterLabel(places.length) });
   Object.assign(el.style, { width: `${w}px`, height: `${height}px`, zIndex: '3' });
-  const add = (grade, slot, drawnAs = grade) => {
-    const { box, anchor } = pinMetrics(grade);
+  const add = (grade, { x, y }, size) => {
+    const { box, anchor } = pinMetrics(grade, size);
     const pin = h('span', { class: 'bunch-pin' });
-    Object.assign(pin.style, { left: `${w / 2 + slot.x - anchor[0]}px`, top: `${height + slot.y - anchor[1]}px` });
-    pin.innerHTML = pinSvg(drawnAs, { size: box }); // our own static SVG; no user text
+    Object.assign(pin.style, { left: `${w / 2 + x - anchor[0]}px`, top: `${height + y - anchor[1]}px` });
+    pin.innerHTML = pinSvg(grade, { size: box }); // our own static SVG; no user text
     el.append(pin);
   };
-  const pins = [];
-  // Rows from the back to the front; within a row from west to east, as on the map.
-  for (let row = slots.at(-1).row; row >= 0; row--) {
-    const inRow = slots.flatMap((slot, i) => (slot.row === row ? [{ slot, place: picked[i] }] : []));
-    const westToEast = inRow.map(({ place }) => place).sort((a, b) => a.lng - b.lng);
-    inRow.forEach(({ slot }, i) => {
-      const { grade } = westToEast[i].inspections[0];
-      // The small grey pins stand higher in the back rows, or the pins in front would hide them.
-      pins.push({ grade, slot: row > 0 && gradeGroup(grade) >= 4 ? { ...slot, y: slot.y - 8 } : slot });
-    });
-  }
-  // The rays of grade 1 go behind every pin, so they cover no croissant: the same pin without rays goes on top.
-  const top = (grade) => gradeGroup(grade) === 1;
-  for (const { slot, grade } of pins) if (top(grade)) add(grade, slot);
-  for (const { slot, grade } of pins) add(grade, slot, top(grade) ? '2' : grade);
+  const rayless = (grade) => (gradeGroup(grade) === 1 ? '2' : grade);
+  const tip = { x: 0, y: 0 };
+  const { grade } = best.inspections[0];
+  // Back to front: the best one's rays, the mini pins from the top down, then its pin without the rays.
+  if (gradeGroup(grade) === 1) add(grade, tip);
+  const slots = miniSlots(shown);
+  if (slots.length === 1 && others[0].lng < best.lng) slots[0].x *= -1;
+  // West to east, as on the map.
+  slots.sort((a, b) => a.x - b.x || a.y - b.y);
+  others.sort((a, b) => a.lng - b.lng);
+  slots.map((slot, i) => ({ slot, grade: others[i].inspections[0].grade }))
+    .sort((a, b) => a.slot.y - b.slot.y)
+    .forEach((mini) => add(rayless(mini.grade), mini.slot, MINI_BOX));
+  add(rayless(grade), tip, pinMetrics(grade).box);
   if (places.length > shown) el.append(h('span', { class: 'bunch-more serif', text: `+${places.length - shown}` }));
   const open = (e) => {
     e.stopPropagation();
@@ -297,7 +294,7 @@ function geoKey(f) {
 }
 
 function updateMap(shown, all) {
-  points = mappablePlaces(shown);
+  points = mappablePlaces(shown).sort(rankingCompare);
   allPlaces = mappablePlaces(all);
   for (const marker of markers.values()) marker.remove();
   markers.clear();
