@@ -1,7 +1,7 @@
 export default {
   locale: 'en-GB',
   siteName: 'Bureau International des Croissants',
-  tagline: 'The world’s only official croissant authority.',
+  tagline: 'The only self-appointed official croissant authority operating worldwide.',
   skipToContent: 'Skip to content',
   language: 'Language',
   switchTo: 'Deutsch',
@@ -58,6 +58,7 @@ export default {
   sortWorst: 'Worst grade first',
   sortNewest: 'Newest inspection first',
   sortOldest: 'Oldest inspection first',
+  lastInspected: (date) => `Last inspected: ${date}`,
   sortAZ: 'Name A–Z',
   sortZA: 'Name Z–A',
 
@@ -212,7 +213,7 @@ export default {
   genericError: 'Something went wrong. Please try again.',
   conflictError: 'The register changed in the meantime. Please try again.',
 
-  footerAbout: 'About the Bureau',
+  footerAbout: 'About the BIC',
   footerLegal: 'Privacy and contact',
 
   continents: {
@@ -226,7 +227,7 @@ export default {
   },
 
   about: {
-    title: 'About the Bureau',
+    title: 'About the BIC',
     intro: [
       'The Bureau International des Croissants is the only self-appointed official croissant authority operating worldwide. It inspects croissants wherever they are served and records its verdicts in a public register.',
       'Every inspection is carried out in person, unannounced and at the Bureau’s own expense, by the Chief Croissant Inspector.',

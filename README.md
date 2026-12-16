@@ -1,6 +1,6 @@
 # Bureau International des Croissants
 
-*The world's only official croissant authority.*
+*The only self-appointed official croissant authority operating worldwide.*
 
 A public website where Alexander Hager, Chief Croissant Inspector, files his verdicts on croissants around the world. Visitors see a world map, a ranking and one page per place. Only a signed-in inspector can add, update or remove anything.
 

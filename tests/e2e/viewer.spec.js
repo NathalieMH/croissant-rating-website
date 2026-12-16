@@ -67,7 +67,7 @@ test.describe('viewer on iPhone', () => {
   test('about and legal pages exist in both languages', async ({ page }) => {
     const errs = watchErrors(page);
     await page.goto('/#/about');
-    await expect(page.locator('h1')).toHaveText('About the Bureau');
+    await expect(page.locator('h1')).toHaveText('About the BIC');
     await expect(page.locator('.scale li')).toHaveCount(16);
     await screenshot(page, 'iphone-about-en');
     await page.goto('/?lang=de#/legal');
@@ -137,8 +137,21 @@ test.describe('circles on the map', () => {
     await stubSite(page);
     await page.route('**/data/entries.json*', (r) => r.fulfill({ json: doc }));
     await page.goto('/#/map');
-    await page.locator('.cluster-icon').click();
-    await page.waitForTimeout(1500);
+    await page.locator('.cluster-icon').click({ trial: true });
+    await page.waitForTimeout(800);
+    // All the way in, some of its places stay on the map.
+    const leastInView = await page.evaluate(async () => {
+      const m = document.querySelector('.map').getBoundingClientRect();
+      document.querySelector('.cluster-icon').click();
+      let least = Infinity;
+      for (const end = performance.now() + 2500; performance.now() < end;) {
+        await new Promise(requestAnimationFrame);
+        const rects = [...document.querySelectorAll('.pin, .cluster-icon')].map((e) => e.getBoundingClientRect());
+        least = Math.min(least, rects.filter((r) => r.right > m.left && r.left < m.right && r.bottom > m.top && r.top < m.bottom).length);
+      }
+      return least;
+    });
+    expect(leastInView).toBeGreaterThan(0);
     const { map, marks, total } = await page.evaluate(() => {
       const m = document.querySelector('.map').getBoundingClientRect();
       const inside = [...document.querySelectorAll('.pin, .cluster-icon')].map((e) => ({ r: e.getBoundingClientRect(), n: Number(e.textContent) || 1 }))
@@ -260,6 +273,8 @@ test.describe('rankings and filters', () => {
     const names = () => page.locator('.row .name').allTextContents();
     expect(await names()).toEqual(['Boulangerie Exemple (Demo)', 'Kissaten Mihon (Demo)', 'Sample Street Bakery (Demo)']);
     await expect(page.locator('.row .row-grade')).toHaveText(['1+', '2−', '4']);
+    // Two inspections, in March 2025 and November 2026: the latest counts.
+    await expect(page.locator('.row').first()).toContainText('Last inspected: 3 Nov 2026');
     await expect(page.locator('.sort-select .select-face')).toHaveText('Best grade first');
     const options = await page.getByTestId('sort').locator('option').allTextContents();
     expect(options).toEqual(['Best grade first (default)', 'Worst grade first', 'Newest inspection first', 'Oldest inspection first', 'Name A–Z', 'Name Z–A']);

@@ -20,18 +20,18 @@ Read this whole brief before you start. Plan first, then build in stages, test a
 
 A public website where my dad, **Alexander Hager**, logs and rates the croissants he eats around the world. It is a personal, much simpler take on Beli: no social features, no comparison-based auto-ranking. He eats a croissant, opens the site on his phone, picks the bakery, gives it a German school grade from 1+ to 6, optionally writes a note and adds a photo, and it shows up on a world map and in a ranked list.
 
-**The concept and tone are the whole point.** The site presents itself, completely deadpan, as the *Bureau International des Croissants*: the world's only official, perfectly objective croissant authority. Alexander Hager is its **Chief Croissant Inspector**. That title stays in English in both language versions. Every rating is an "official verdict", every entry is a numbered inspection with a date stamp. The joke works because the design is serious and elegant, like a classic restaurant guidebook, and never winks. Not cute, not cartoonish.
+**The concept and tone are the whole point.** The site presents itself, completely deadpan, as the *Bureau International des Croissants*: the only self-appointed official, perfectly objective croissant authority operating worldwide. Alexander Hager is its **Chief Croissant Inspector**. That title stays in English in both language versions. Every rating is an "official verdict", every entry is a numbered inspection with a date stamp. The joke works because the design is serious and elegant, like a classic restaurant guidebook, and never winks. Not cute, not cartoonish.
 
 - Name: **Bureau International des Croissants** (always in French, in both languages). The short form "BIC" may appear in small print, e.g. in inspection numbers.
-- English tagline: *The world's only official croissant authority.*
-- German tagline: *Die weltweit einzige offizielle Croissant-Prüfstelle.*
+- English tagline: *The only self-appointed official croissant authority operating worldwide.*
+- German tagline: *Die einzige weltweit tätige offizielle Croissant-Prüfstelle.*
 - Do **not** use the word "Stiftung" anywhere (it is a legal term in Germany). Avoid other words that imply a real legal entity or registered organization, such as e.V., GmbH or "registered".
 
 Interface copy. Use these exact strings, and write any others in the same voice. Address visitors and the inspector formally ("Sie") in German, the way an official bureau would.
 
 | Purpose | English | German |
 |---|---|---|
-| Tagline | The world's only official croissant authority. | Die weltweit einzige offizielle Croissant-Prüfstelle. |
+| Tagline | The only self-appointed official croissant authority operating worldwide. | Die einzige weltweit tätige offizielle Croissant-Prüfstelle. |
 | Map tab | Inspection map | Inspektionskarte |
 | Rankings tab and page | Rankings | Rangliste |
 | Stats line | 37 croissants inspected in 14 countries | 37 Croissants in 14 Ländern geprüft |
@@ -67,7 +67,7 @@ Notes on wording:
 - Use German typographic quotes („…“) and German date and number formats (14. Dez. 2026, 4,1 km) in German. `Intl` handles dates and numbers.
 - **The German must read as if a native German speaker wrote it.** When you write or change German text, launch a **separate sub-agent** (with the Task/Agent tool) whose only job is to review every German string in the app, including error messages, empty states, the About page, the README's German section and `aria-label`s, as a native German copy editor. It should flag anything that sounds translated, stiff or unidiomatic, check grammar, the consistent formal "Sie", punctuation and quote marks, and propose fixes. Apply the fixes, run the review once more on the changed strings, and include the reviewer's final report in `DECISIONS.md`. The strings in the table above are a strong starting point, but the reviewer may improve them. List every change it makes to the table in that report.
 
-Also write an **About the Bureau** page (both languages) explaining the grading scale and the Bureau's "rigorous methodology", in the same deadpan voice. Keep it short and dry.
+Also write an **About the BIC** page (both languages) explaining the grading scale and the Bureau's "rigorous methodology", in the same deadpan voice. Keep it short and dry.
 
 ---
 
@@ -114,6 +114,7 @@ Also write an **About the Bureau** page (both languages) explaining the grading 
 
 ### 3.2 Rankings view ("Rankings" / "Rangliste")
 - The ranked list of places. The **default order is the ranking**: best current grade first (see 3.4), then most recent inspection date. Each place's rank number always reflects this ranking, even when the list is sorted differently.
+- Under each place's location, on its own line: the date of its latest inspection ("Last inspected: …" / "Zuletzt geprüft: …").
 - **Controls, top to bottom** (see lookbook screen 4):
   1. A row with a **Filter** button (Lucide `funnel` icon, plus a small navy badge with the number of active filters) and the **Sort** dropdown next to it.
   2. **Active filter chips** (e.g. "Inspected in 2026 ×"), each removable with one tap, plus a "Clear all" link. Hidden when no filter is active.

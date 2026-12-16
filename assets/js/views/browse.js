@@ -159,7 +159,8 @@ function renderList(list, shown, all) {
           gradeMarkWithLabel(g, 36),
           h('span', { class: 'row-main' },
             h('span', { class: `name serif${failing ? ' tone-gray' : ''}`, text: p.name }),
-            h('span', { class: 'muted small', text: placeLine(p) || (p.draft ? d.draftTag : '') })),
+            h('span', { class: 'muted small', text: placeLine(p) || (p.draft ? d.draftTag : '') }),
+            h('span', { class: 'muted small', text: d.lastInspected(formatDate(p.inspections[0].date)) })),
           gradeNumeral(g, 'row-grade'))),
     );
   }
@@ -208,7 +209,20 @@ function zoomToAll(places) {
   const bounds = new maplibregl.LngLatBounds();
   for (const p of places) bounds.extend([p.lng, p.lat]);
   const closest = map.cameraForBounds(bounds, { padding: { top: 60, left: 40, right: 70, bottom: 60 } });
-  map.easeTo({ center: closest.center, zoom: Math.min(closest.zoom - 1, APART_ZOOM), duration: prefersReducedMotion() ? 0 : 700 });
+  const zoom = Math.min(closest.zoom - 1, APART_ZOOM);
+  map.easeTo({ zoom, around: fixedPoint(closest.center, zoom), duration: prefersReducedMotion() ? 0 : Math.min(1400, 500 + 100 * Math.abs(zoom - map.getZoom())) });
+}
+
+/**
+ * The one point that has the same place on the screen now and in the view of `center` at `zoom`. Zooming around
+ * it goes straight there. Easing the centre and the zoom separately swings the target off the screen on the way.
+ */
+function fixedPoint(center, zoom) {
+  const from = maplibregl.MercatorCoordinate.fromLngLat(map.getCenter());
+  const to = maplibregl.MercatorCoordinate.fromLngLat(center);
+  const r = 2 ** (zoom - map.getZoom());
+  const at = (k) => (to[k] * r - from[k]) / (r - 1);
+  return new maplibregl.MercatorCoordinate(at('x'), at('y')).toLngLat();
 }
 
 function clusterMarker(places) {

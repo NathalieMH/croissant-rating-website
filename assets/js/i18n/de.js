@@ -1,7 +1,7 @@
 export default {
   locale: 'de-DE',
   siteName: 'Bureau International des Croissants',
-  tagline: 'Die weltweit einzige offizielle Croissant-Prüfstelle.',
+  tagline: 'Die einzige weltweit tätige offizielle Croissant-Prüfstelle.',
   skipToContent: 'Zum Inhalt springen',
   language: 'Sprache',
   switchTo: 'English',
@@ -59,6 +59,7 @@ export default {
   sortWorst: 'Schlechteste Note zuerst',
   sortNewest: 'Neueste Inspektion zuerst',
   sortOldest: 'Älteste Inspektion zuerst',
+  lastInspected: (date) => `Zuletzt geprüft: ${date}`,
   sortAZ: 'Name A–Z',
   sortZA: 'Name Z–A',
 
@@ -213,7 +214,7 @@ export default {
   genericError: 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.',
   conflictError: 'Das Register wurde zwischenzeitlich geändert. Bitte versuchen Sie es erneut.',
 
-  footerAbout: 'Über das Bureau',
+  footerAbout: 'Über das BIC',
   footerLegal: 'Datenschutz und Kontakt',
 
   continents: {
@@ -227,7 +228,7 @@ export default {
   },
 
   about: {
-    title: 'Über das Bureau',
+    title: 'Über das BIC',
     intro: [
       'Das Bureau International des Croissants ist die einzige weltweit tätige, selbsternannte offizielle Croissant-Prüfstelle. Es prüft Croissants überall dort, wo sie angeboten werden, und hält seine Urteile in einem öffentlichen Register fest.',
       'Jede Inspektion erfolgt persönlich durch den Chief Croissant Inspector, unangekündigt und auf Kosten des Bureaus.',
