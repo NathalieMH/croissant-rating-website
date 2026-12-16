@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { datelineShift, frameBounds, displayLng, regionFrame } from '../../assets/js/framing.js';
+import { emptyFilters } from '../../assets/js/filters.js';
 
 const tokyo = { lat: 35.66, lng: 139.7 };
 const sf = { lat: 37.77, lng: -122.42 };
@@ -66,4 +68,13 @@ test('two countries frame both and everything between them', () => {
 test('regions on both sides of the date line are framed across the Pacific', () => {
   const [[, w], [, e]] = regionFrame({ continents: ['oceania'], countries: ['US'], cities: [] }, places, { US: [-168, 24.5, -67, 71.4] });
   assert.ok(w > 100 && e < 310);
+});
+
+test('filtering by Australia frames the mainland and Tasmania', () => {
+  const countryBounds = JSON.parse(readFileSync('data/country-bounds.json', 'utf8'));
+  const place = { country: 'AU', continent: 'oceania', city: 'Melbourne', lat: -37.81, lng: 144.96 };
+  const [[s, w], [n, e]] = regionFrame({ ...emptyFilters(), countries: ['AU'] }, [place], countryBounds);
+  for (const [lat, lng] of [[-31.95, 115.86], [-42.88, 147.33], [-12.46, 130.84], [-27.47, 153.03]]) {
+    assert.ok(s < lat && lat < n && w < lng && lng < e);
+  }
 });
