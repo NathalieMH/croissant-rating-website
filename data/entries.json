@@ -409,11 +409,12 @@
         {
           "number": 19,
           "date": "2026-12-15",
-          "grade": "4-",
+          "grade": "6",
           "inspectorId": "nathalie",
           "createdAt": "2026-12-16T03:38:10.098Z",
           "timeZone": "America/New_York",
-          "note": "There was no croissant!"
+          "note": "There was no croissant!",
+          "updatedAt": "2026-12-16T05:05:00.148Z"
         }
       ]
     }
