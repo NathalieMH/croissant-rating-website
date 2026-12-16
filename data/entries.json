@@ -344,6 +344,27 @@
           "timeZone": "America/New_York"
         }
       ]
+    },
+    {
+      "id": "slowtown-coffee-roasters-windhoek-dg1v",
+      "name": "Slowtown Coffee Roasters",
+      "nameSource": "osm",
+      "address": "Independence Avenue 130",
+      "city": "Windhoek",
+      "lat": -22.568341,
+      "lng": 17.0847,
+      "country": "NA",
+      "continent": "africa",
+      "inspections": [
+        {
+          "number": 17,
+          "date": "2026-12-15",
+          "grade": "1-",
+          "inspectorId": "nathalie",
+          "createdAt": "2026-12-16T01:44:05.664Z",
+          "timeZone": "America/New_York"
+        }
+      ]
     }
   ]
 }
