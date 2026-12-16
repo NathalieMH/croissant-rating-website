@@ -56,6 +56,8 @@ export default {
   sortBest: 'Best grade first (default)',
   sortBestShort: 'Best grade first',
   sortWorst: 'Worst grade first',
+  sortNewest: 'Newest inspection first',
+  sortOldest: 'Oldest inspection first',
   sortAZ: 'Name A–Z',
   sortZA: 'Name Z–A',
 

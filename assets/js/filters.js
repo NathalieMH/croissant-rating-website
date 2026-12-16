@@ -1,7 +1,8 @@
 // Pure filtering, ranking and sorting. One filter state drives both the map and the rankings.
 import { gradeValue, gradeGroup } from './shared/grades.js';
+import { sortInspections } from './shared/model.js';
 
-export const SORTS = ['best', 'worst', 'az', 'za'];
+export const SORTS = ['best', 'worst', 'newest', 'oldest', 'az', 'za'];
 
 export function emptyFilters() {
   return { grades: [], continents: [], countries: [], cities: [], years: [], months: [], photo: false, multi: false, inspectors: [] };
@@ -32,6 +33,10 @@ export function sortPlaces(places, sort, collator) {
       if (d !== 0) return d;
       return current(a).date < current(b).date ? 1 : current(a).date > current(b).date ? -1 : 0;
     });
+  }
+  if (sort === 'newest' || sort === 'oldest') {
+    const newestFirst = sortInspections(list.map((p) => ({ ...current(p), place: p }))).map((i) => i.place);
+    return sort === 'newest' ? newestFirst : newestFirst.reverse();
   }
   if (sort === 'az') return list.sort((a, b) => collator.compare(a.name, b.name));
   if (sort === 'za') return list.sort((a, b) => collator.compare(b.name, a.name));

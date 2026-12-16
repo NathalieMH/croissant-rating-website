@@ -57,7 +57,7 @@ Interface copy. Use these exact strings, and write any others in the same voice.
 | Remove from history | Remove from history | Aus den früheren Urteilen entfernen |
 | Map card buttons | Full verdict / Open in Google Maps | Zum Urteil / In Google Maps öffnen |
 | Filters | Filter / All continents / All countries / All cities / Grade / Inspected in / All months / With photo only / Inspected more than once / Clear all / Show 12 places | Filter / Alle Kontinente / Alle Länder / Alle Städte / Note / Geprüft im Zeitraum / Alle Monate / Nur mit Foto / Mehrfach geprüft / Zurücksetzen / 12 Orte anzeigen |
-| Sort label and options | Sort: Best grade first (default) / Worst grade first / Name A–Z / Name Z–A | Sortierung: Beste Note zuerst (Standard) / Schlechteste Note zuerst / Name A–Z / Name Z–A |
+| Sort label and options | Sort: Best grade first (default) / Worst grade first / Newest inspection first / Oldest inspection first / Name A–Z / Name Z–A | Sortierung: Beste Note zuerst (Standard) / Schlechteste Note zuerst / Neueste Inspektion zuerst / Älteste Inspektion zuerst / Name A–Z / Name Z–A |
 | Byline | Inspected by Alexander Hager, Chief Croissant Inspector | Geprüft von Alexander Hager, Chief Croissant Inspector |
 | Empty state | No croissants have been inspected here yet. | Hier wurde noch kein Croissant geprüft. |
 
@@ -128,6 +128,8 @@ Also write an **About the Bureau** page (both languages) explaining the grading 
 - **Sort**, next to the Filter button: one dropdown labelled "Sort" / "Sortierung", with explicit options instead of bare ascending/descending arrows (for grades "ascending" is ambiguous, because 1 is the best). Each option has a small Lucide icon in front:
   - "Best grade first (default)" / "Beste Note zuerst (Standard)", selected by default; this *is* the ranking order (`arrow-up-narrow-wide`)
   - "Worst grade first" / "Schlechteste Note zuerst" (`arrow-down-wide-narrow`)
+  - "Newest inspection first" / "Neueste Inspektion zuerst" (`calendar-arrow-down`)
+  - "Oldest inspection first" / "Älteste Inspektion zuerst" (`calendar-arrow-up`)
   - "Name A–Z" (`arrow-down-a-z`)
   - "Name Z–A" (`arrow-up-z-a`)
 

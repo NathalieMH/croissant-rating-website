@@ -34,7 +34,7 @@ export function placeLine(place, ...extra) {
 
 // ---------- Filter controls ----------
 
-const SORT_ICONS = { best: 'arrow-up-narrow-wide', worst: 'arrow-down-wide-narrow', az: 'arrow-down-a-z', za: 'arrow-up-z-a' };
+const SORT_ICONS = { best: 'arrow-up-narrow-wide', worst: 'arrow-down-wide-narrow', newest: 'calendar-arrow-down', oldest: 'calendar-arrow-up', az: 'arrow-down-a-z', za: 'arrow-up-z-a' };
 
 export function filterButton(view, places, { compact = false } = {}) {
   const n = panelFilterCount(getFilters());
@@ -106,7 +106,7 @@ export function activeFilterChips(view, { countLine } = {}) {
 export function sortSelect(view) {
   const d = t();
   const s = getSort();
-  const labels = { best: d.sortBest, worst: d.sortWorst, az: d.sortAZ, za: d.sortZA };
+  const labels = { best: d.sortBest, worst: d.sortWorst, newest: d.sortNewest, oldest: d.sortOldest, az: d.sortAZ, za: d.sortZA };
   const select = h(
     'select',
     { class: 'select-native', 'aria-label': d.sort, 'data-testid': 'sort' },

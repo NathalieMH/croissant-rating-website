@@ -262,12 +262,16 @@ test.describe('rankings and filters', () => {
     await expect(page.locator('.row .row-grade')).toHaveText(['1+', '2−', '4']);
     await expect(page.locator('.sort-select .select-face')).toHaveText('Best grade first');
     const options = await page.getByTestId('sort').locator('option').allTextContents();
-    expect(options).toEqual(['Best grade first (default)', 'Worst grade first', 'Name A–Z', 'Name Z–A']);
+    expect(options).toEqual(['Best grade first (default)', 'Worst grade first', 'Newest inspection first', 'Oldest inspection first', 'Name A–Z', 'Name Z–A']);
     await page.getByTestId('sort').selectOption('worst');
     expect(await names()).toEqual(['Sample Street Bakery (Demo)', 'Kissaten Mihon (Demo)', 'Boulangerie Exemple (Demo)']);
     // Rank numbers keep reflecting the ranking.
     await expect(page.locator('.row .rank')).toHaveText(['3', '2', '1']);
     await expect(page).toHaveURL(/sort=worst/);
+    await page.getByTestId('sort').selectOption('newest');
+    expect(await names()).toEqual(['Sample Street Bakery (Demo)', 'Boulangerie Exemple (Demo)', 'Kissaten Mihon (Demo)']);
+    await page.getByTestId('sort').selectOption('oldest');
+    expect(await names()).toEqual(['Kissaten Mihon (Demo)', 'Boulangerie Exemple (Demo)', 'Sample Street Bakery (Demo)']);
     await page.getByTestId('sort').selectOption('za');
     expect(await names()).toEqual(['Sample Street Bakery (Demo)', 'Kissaten Mihon (Demo)', 'Boulangerie Exemple (Demo)']);
     await page.getByTestId('sort').selectOption('az');

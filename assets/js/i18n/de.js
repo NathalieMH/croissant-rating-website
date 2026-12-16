@@ -57,6 +57,8 @@ export default {
   sortBest: 'Beste Note zuerst (Standard)',
   sortBestShort: 'Beste Note zuerst',
   sortWorst: 'Schlechteste Note zuerst',
+  sortNewest: 'Neueste Inspektion zuerst',
+  sortOldest: 'Älteste Inspektion zuerst',
   sortAZ: 'Name A–Z',
   sortZA: 'Name Z–A',
 
