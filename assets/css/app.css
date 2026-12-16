@@ -211,18 +211,16 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 .card-grade { display: flex; flex-direction: column; align-items: center; }
 .card-grade .grade-num { font-size: 24px; line-height: 1; }
 
-/* Map (MapLibre) pins and clusters */
+/* Map (MapLibre) pins and bunches */
 .pin { cursor: pointer; line-height: 0; }
 .pin svg { display: block; overflow: visible; }
 .pin:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
-.cluster-icon { cursor: pointer; }
-.cluster {
-  display: flex; align-items: center; justify-content: center;
-  width: 34px; height: 34px; border-radius: 50%;
-  background: var(--navy); color: #fff; font: 15px/1 var(--serif);
-  border: 2px solid var(--paper);
-}
-.cluster-top { box-shadow: 0 0 0 1.5px var(--red); }
+.bunch { position: absolute; cursor: pointer; line-height: 0; }
+.bunch:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+/* A thin light edge keeps pins of one colour apart where they overlap. */
+.bunch-pin { position: absolute; filter: drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff); }
+.bunch-pin svg { display: block; overflow: visible; }
+.bunch-more { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); color: #4A4F59; font-size: 14px; line-height: 15px; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 6px #fff; }
 .map-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 2px #fff; }
 .maplibregl-map { font: 12px/1.4 var(--sans); background: #F6F7F9; }
 /* Phones: steep swipes scroll the page past the map (see shareSwipes in browse.js). */

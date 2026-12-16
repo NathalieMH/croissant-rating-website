@@ -1,13 +1,13 @@
 // The landing views: inspection map and rankings. Side by side on tablet and desktop.
 import { h, append, clear, prefersReducedMotion, toast } from '../dom.js';
 import { t, formatDate, collator } from '../i18n.js';
-import { bicIcon, uiIcon } from '../icons.js';
+import { bicIcon, uiIcon, pinMetrics, pinSvg } from '../icons.js';
 import { gradeGroup } from '../shared/grades.js';
-import { applyFilters, sortPlaces, ranks, stats, anyFilterActive } from '../filters.js';
+import { applyFilters, sortPlaces, ranks, rankingCompare, stats, anyFilterActive } from '../filters.js';
 import { getFilters, getSort, subscribe, queryString } from '../store.js';
 import { app, visiblePlaces, mappablePlaces, thumbUrl, googleMapsUrl } from '../data.js';
 import { regionFrame } from '../framing.js';
-import { groupPlaces, zoomStep } from '../clusters.js';
+import { groupPlaces, zoomStep, bunchSlots, bunchSize } from '../clusters.js';
 import { maplibregl, createMap, dotMarker, gradeMarker, STREET_ZOOM } from '../basemap.js';
 import { filterButton, gradeChips, activeFilterChips, sortSelect, gradeNumeral, gradeMarkWithLabel, quoted, placeLine } from '../components.js';
 import { pendingDraftsBanner } from './log.js';
@@ -225,34 +225,58 @@ function fixedPoint(center, zoom) {
   return new maplibregl.MercatorCoordinate(at('x'), at('y')).toLngLat();
 }
 
-function clusterMarker(places) {
-  const el = document.createElement('div');
-  el.className = 'cluster-icon';
-  el.style.zIndex = '4';
-  const inner = document.createElement('span');
-  inner.className = places.some((p) => gradeGroup(p.inspections[0].grade) === 1) ? 'cluster cluster-top' : 'cluster';
-  const n = document.createElement('span');
-  n.textContent = String(places.length);
-  inner.append(n);
-  el.append(inner);
-  el.addEventListener('click', (e) => {
+/**
+ * Places too close for pins of their own: a bunch of their pins, best grades in front. If only some fit, they are
+ * picked evenly from best to worst, so the colours stay true to the mix, and "+N" counts the others.
+ */
+function bunchMarker({ places, shown }) {
+  const ranked = [...places].sort(rankingCompare);
+  const picked = Array.from({ length: shown }, (_, i) => ranked[Math.round((i * (ranked.length - 1)) / (shown - 1))]);
+  const slots = bunchSlots(shown);
+  const { w, h: height } = bunchSize(shown);
+  const el = h('div', { class: 'bunch', role: 'button', tabindex: '0', 'aria-label': t().clusterLabel(places.length) });
+  Object.assign(el.style, { width: `${w}px`, height: `${height}px`, zIndex: '3' });
+  const add = (grade, slot, drawnAs = grade) => {
+    const { box, anchor } = pinMetrics(grade);
+    const pin = h('span', { class: 'bunch-pin' });
+    Object.assign(pin.style, { left: `${w / 2 + slot.x - anchor[0]}px`, top: `${height + slot.y - anchor[1]}px` });
+    pin.innerHTML = pinSvg(drawnAs, { size: box }); // our own static SVG; no user text
+    el.append(pin);
+  };
+  const pins = [];
+  // Rows from the back to the front; within a row from west to east, as on the map.
+  for (let row = slots.at(-1).row; row >= 0; row--) {
+    const inRow = slots.flatMap((slot, i) => (slot.row === row ? [{ slot, place: picked[i] }] : []));
+    const westToEast = inRow.map(({ place }) => place).sort((a, b) => a.lng - b.lng);
+    inRow.forEach(({ slot }, i) => {
+      const { grade } = westToEast[i].inspections[0];
+      // The small grey pins stand higher in the back rows, or the pins in front would hide them.
+      pins.push({ grade, slot: row > 0 && gradeGroup(grade) >= 4 ? { ...slot, y: slot.y - 8 } : slot });
+    });
+  }
+  // The rays of grade 1 go behind every pin, so they cover no croissant: the same pin without rays goes on top.
+  const top = (grade) => gradeGroup(grade) === 1;
+  for (const { slot, grade } of pins) if (top(grade)) add(grade, slot);
+  for (const { slot, grade } of pins) add(grade, slot, top(grade) ? '2' : grade);
+  if (places.length > shown) el.append(h('span', { class: 'bunch-more serif', text: `+${places.length - shown}` }));
+  const open = (e) => {
     e.stopPropagation();
     hideCard();
     zoomToAll(places);
-  });
-  return new maplibregl.Marker({ element: el });
+  };
+  el.addEventListener('click', open);
+  el.addEventListener('keydown', (e) => e.key === 'Enter' && open(e));
+  return new maplibregl.Marker({ element: el, anchor: 'bottom' });
 }
 
-const centre = (places) => ['lng', 'lat'].map((k) => places.reduce((sum, p) => sum + p[k], 0) / places.length);
-
-/** Keeps one HTML marker per pin or circle in step with the zoom. */
+/** Keeps one HTML marker per pin or bunch in step with the zoom. */
 function syncMarkers() {
   const zoom = map.getZoom();
   const step = Math.min(zoomStep(zoom), APART_ZOOM);
   if (step === groupedAt) return;
   groupedAt = step;
-  const groups = zoom >= APART_ZOOM ? points.map((p) => [p]) : groupPlaces(points, zoom);
-  const wanted = new Map(groups.map((g) => [g.map((p) => p.id).sort().join(' '), g]));
+  const groups = zoom >= APART_ZOOM ? points.map((p) => ({ places: [p], lng: p.lng, lat: p.lat })) : groupPlaces(points, zoom);
+  const wanted = new Map(groups.map((g) => [`${g.shown} ${g.places.map((p) => p.id).sort().join(' ')}`, g]));
   for (const [key, marker] of markers) {
     if (!wanted.has(key)) {
       marker.remove();
@@ -260,7 +284,7 @@ function syncMarkers() {
     }
   }
   for (const [key, g] of wanted) {
-    if (!markers.has(key)) markers.set(key, (g.length > 1 ? clusterMarker(g) : pinElement(g[0])).setLngLat(centre(g)).addTo(map));
+    if (!markers.has(key)) markers.set(key, (g.places.length > 1 ? bunchMarker(g) : pinElement(g.places[0])).setLngLat(g).addTo(map));
   }
 }
 

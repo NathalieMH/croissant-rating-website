@@ -125,10 +125,10 @@ test.describe('language', () => {
   });
 });
 
-test.describe('circles on the map', () => {
+test.describe('bunches on the map', () => {
   test.use({ viewport: VIEWPORTS.iphone, locale: 'en-US' });
 
-  test('tapping a circle zooms in close, with all its places in view', async ({ page }) => {
+  test('tapping a bunch zooms in close, with all its places in view', async ({ page }) => {
     const doc = JSON.parse(readFileSync('tests/fixtures/entries.json', 'utf8'));
     const first = doc.places.find((p) => p.id === 'boulangerie-exemple-demo-paris-d001');
     const spots = [[0, 0], [0.004, 0.003], [0.03, 0.05], [-0.02, 0.04]];
@@ -137,16 +137,16 @@ test.describe('circles on the map', () => {
     await stubSite(page);
     await page.route('**/data/entries.json*', (r) => r.fulfill({ json: doc }));
     await page.goto('/#/map');
-    await page.locator('.cluster-icon').click({ trial: true });
+    await page.locator('.bunch').click({ trial: true });
     await page.waitForTimeout(800);
     // All the way in, some of its places stay on the map.
     const leastInView = await page.evaluate(async () => {
       const m = document.querySelector('.map').getBoundingClientRect();
-      document.querySelector('.cluster-icon').click();
+      document.querySelector('.bunch').click();
       let least = Infinity;
       for (const end = performance.now() + 2500; performance.now() < end;) {
         await new Promise(requestAnimationFrame);
-        const rects = [...document.querySelectorAll('.pin, .cluster-icon')].map((e) => e.getBoundingClientRect());
+        const rects = [...document.querySelectorAll('.pin, .bunch')].map((e) => e.getBoundingClientRect());
         least = Math.min(least, rects.filter((r) => r.right > m.left && r.left < m.right && r.bottom > m.top && r.top < m.bottom).length);
       }
       return least;
@@ -154,13 +154,30 @@ test.describe('circles on the map', () => {
     expect(leastInView).toBeGreaterThan(0);
     const { map, marks, total } = await page.evaluate(() => {
       const m = document.querySelector('.map').getBoundingClientRect();
-      const inside = [...document.querySelectorAll('.pin, .cluster-icon')].map((e) => ({ r: e.getBoundingClientRect(), n: Number(e.textContent) || 1 }))
+      const inside = [...document.querySelectorAll('.pin, .bunch')].map((e) => ({ r: e.getBoundingClientRect(), n: parseInt(e.getAttribute('aria-label'), 10) || 1 }))
         .filter(({ r }) => r.left >= m.left && r.right <= m.right && r.top >= m.top && r.bottom <= m.bottom);
       return { map: m.width, marks: inside.map(({ r }) => r.left + r.width / 2), total: inside.reduce((sum, { n }) => sum + n, 0) };
     });
     expect(total).toBe(4);
     expect(Math.max(...marks) - Math.min(...marks)).toBeGreaterThan(map / 4);
   });
+
+  for (const [places, pins, more] of [[2, 2, null], [9, 9, null], [40, 9, '+31']]) {
+    test(`${places} places in one spot show ${pins} pins${more ? ` and ${more}` : ''}`, async ({ page }) => {
+      const doc = JSON.parse(readFileSync('tests/fixtures/entries.json', 'utf8'));
+      const [first] = doc.places;
+      doc.places = Array.from({ length: places }, (_, i) => ({ ...first, id: `p${i}`, inspections: [{ ...first.inspections[0], number: i + 1, grade: '2' }] }));
+      await stubSite(page);
+      await page.route('**/data/entries.json*', (r) => r.fulfill({ json: doc }));
+      await page.goto('/#/map');
+      const bunch = page.getByRole('button', { name: `${places} places; zoom in` });
+      await expect(bunch.locator('.bunch-pin')).toHaveCount(pins);
+      if (more) await expect(bunch).toHaveText(more);
+      // The keyboard opens it too: fully zoomed in, every place has its own pin.
+      await bunch.press('Enter');
+      await expect(page.locator('.pin')).toHaveCount(places);
+    });
+  }
 });
 
 test.describe('narrow phone', () => {

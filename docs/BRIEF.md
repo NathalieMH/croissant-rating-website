@@ -90,7 +90,7 @@ Also write an **About the BIC** page (both languages) explaining the grading sca
 ## 3. Features
 
 ### 3.1 Map view (default landing view)
-- A world map with one pin per **place** (bakery or café), clustered when zoomed out.
+- A world map with one pin per **place** (bakery or café), gathered into bunches of pins when zoomed out.
 - Pins use the croissant system in section 6.4, so the best places stand out immediately.
 - Tapping a pin opens a compact card: photo thumbnail (if there is one), place name, city and country, date, the first line of the note, the grade mark and grade, a **Full verdict** link, and an **Open in Google Maps** button.
 - **The same Filter button and grade chips as on the rankings page** sit just above the map, in a compact row, with the active filter chips below them and a "12 of 37 croissants shown" line. Pins that don't match the filters are hidden, and clusters count only the matching places. There's no sort control on the map, since order doesn't apply there.
@@ -320,7 +320,7 @@ The look is a classic, serious European restaurant guidebook (think Michelin Gui
 | Token | Hex | Use |
 |---|---|---|
 | `--navy` | `#1E2A44` | Headings, body text, icons, structure, default pins |
-| `--red` | `#B3261E` | **Only** grades and grade marks, top-tier pins and the ring on clusters that contain them, the 4 px top rule, the "inspected" and "filed" stamps, and the single destructive confirm button |
+| `--red` | `#B3261E` | **Only** grades and grade marks, top-tier pins, the 4 px top rule, the "inspected" and "filed" stamps, and the single destructive confirm button |
 | `--paper` | `#FFFFFF` | Background |
 | `--ink-muted` | `#6B7280` | Secondary text (addresses, dates) |
 | `--rule` | `#E5E5E5` | Hairlines and dividers |
