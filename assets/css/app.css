@@ -277,9 +277,12 @@ a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 2
 .remarks { font-size: 19px; line-height: 1.42; margin: 6px 0 18px; }
 .history-list { list-style: none; margin: 0; padding: 0; }
 .history-row { padding: 10px 0; border-bottom: 1px solid #eee; }
-.history-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
+.history-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; min-height: 32px; }
+.history-grade-line { display: inline-flex; align-items: baseline; gap: 6px; }
+.history-label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-muted); }
 .history-grade { font-size: 17px; }
-.history-row p { margin-top: 2px; }
+.history-remove { width: 36px; height: 36px; margin: -6px -8px -6px 2px; align-self: center; }
+.history-note { margin-top: 4px; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
 .byline { text-align: center; }
 .inspector-actions { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--rule); }
 .quiet-actions { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--ink-muted); }

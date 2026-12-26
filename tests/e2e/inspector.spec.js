@@ -205,7 +205,7 @@ test.describe.serial('inspector', () => {
   test('removing a history entry warns that it cannot be undone', async () => {
     await page.getByTestId('remove-history').click();
     const dlg = page.locator('dialog.dialog');
-    await expect(dlg).toContainText('Remove this inspection from the history? This can’t be undone.');
+    await expect(dlg).toContainText(/Are you sure you want to delete verdict No\. 0005 from .+ with grade .+\? This can’t be undone\./);
     await expect(dlg.locator('.btn-destructive')).toHaveCSS('background-color', 'rgb(179, 38, 30)');
     await screenshot(page, 'iphone-remove-history-en');
     await dlg.locator('.btn-destructive').click();

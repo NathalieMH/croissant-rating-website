@@ -6,7 +6,7 @@ import { uiIcon, bicIcon } from '../icons.js';
 import { app, findPlace, inspectorOf, photoUrl, googleMapsUrl, adoptDoc, visiblePlaces } from '../data.js';
 import { ornament, gradeNumeral, gradeMarkWithLabel, quoted } from '../components.js';
 import { call } from '../api.js';
-import { gradeGroup } from '../shared/grades.js';
+import { gradeGroup, displayGrade } from '../shared/grades.js';
 import { reverseGeocode } from '../osm.js';
 import { errorMessage } from './errors.js';
 
@@ -106,16 +106,20 @@ function historyRow(place, i) {
   return h('li', { class: 'history-row', 'data-testid': 'history-row' },
     h('div', { class: 'history-head' },
       h('span', { text: `${d.noShort(number4(i.number))} · ${formatDate(i.date)}` }),
-      gradeNumeral(i.grade, 'history-grade')),
-    i.note ? h('p', { class: 'muted small italic', text: quoted(i.note) }) : null,
-    app.inspector
-      ? h('button', { type: 'button', class: 'link small', 'data-testid': 'remove-history', text: d.removeFromHistory, onclick: () => removeHistory(place, i) })
-      : null);
+      h('span', { class: 'history-grade-line' },
+        h('span', { class: 'history-label', text: d.grade }),
+        gradeNumeral(i.grade, 'history-grade'),
+        app.inspector
+          ? h('button', { type: 'button', class: 'icon-btn history-remove', 'data-testid': 'remove-history', 'aria-label': d.removeFromHistory, title: d.removeFromHistory, onclick: () => removeHistory(place, i) }, uiIcon('trash-2', 18))
+          : null)),
+    i.note
+      ? h('p', { class: 'history-note' }, h('span', { class: 'history-label', text: `${d.remarksShort}: ` }), h('span', { class: 'italic', text: quoted(i.note) }))
+      : h('p', { class: 'history-note muted', 'data-testid': 'history-no-remarks', text: d.noRemarks }));
 }
 
 async function removeHistory(place, i) {
   const d = t();
-  const ok = await confirmDialog({ text: d.removeHistoryConfirm, note: d.gitNote, confirmLabel: d.removeButton, destructive: true });
+  const ok = await confirmDialog({ text: d.removeHistoryConfirm(number4(i.number), formatDate(i.date), displayGrade(i.grade)), note: d.gitNote, confirmLabel: d.deleteButton, destructive: true });
   if (!ok) return;
   await mutate(() => call(`/api/places/${encodeURIComponent(place.id)}/inspections/${i.number}`, { method: 'DELETE' }), `#/place/${place.id}`);
 }
