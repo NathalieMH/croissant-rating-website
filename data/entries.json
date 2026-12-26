@@ -33,29 +33,6 @@
       ]
     },
     {
-      "id": "little-armenia-cafe-new-york-7ykh",
-      "name": "Little Armenia Cafe",
-      "nameSource": "osm",
-      "address": "Manhattan Avenue",
-      "city": "New York",
-      "lat": 40.734183,
-      "lng": -73.95507,
-      "country": "US",
-      "continent": "north-america",
-      "inspections": [
-        {
-          "number": 19,
-          "date": "2026-12-15",
-          "grade": "6",
-          "inspectorId": "nathalie",
-          "createdAt": "2026-12-16T03:38:10.098Z",
-          "timeZone": "America/New_York",
-          "note": "There was no croissant!",
-          "updatedAt": "2026-12-16T05:05:00.148Z"
-        }
-      ]
-    },
-    {
       "id": "test-place-gvs6",
       "name": "Test",
       "nameSource": "inspector",
