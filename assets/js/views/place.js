@@ -41,7 +41,10 @@ export function renderPlace(root, id, { backHref }) {
           gradeNumeral(v.grade, 'verdict-grade'),
           h('p', { class: 'grade-word', text: `${d.grade}: ${gradeWord(v.grade)}` })),
         h('div', { class: 'stamp', role: 'img', 'aria-label': d.stampLabel }, h('span', { text: d.stampTop }), h('span', { text: d.stampBottom }))),
-      v.note ? [h('p', { class: 'kicker', text: d.remarks }), h('blockquote', { class: 'remarks serif', text: quoted(v.note) })] : null,
+      h('p', { class: 'kicker', text: d.remarks }),
+      v.note
+        ? h('blockquote', { class: 'remarks serif', text: quoted(v.note) })
+        : h('p', { class: 'remarks remarks-none serif muted', 'data-testid': 'no-remarks', text: d.noRemarks }),
       place.draft ? null : locationMap(place),
       place.draft ? null : h('a', { class: 'btn btn-primary btn-block', href: googleMapsUrl(place), target: '_blank', rel: 'noopener', 'data-testid': 'gmaps' },
         uiIcon('map-pin', 15), h('span', { text: d.openInGoogleMaps })),
@@ -114,12 +117,18 @@ function historyRow(place, i) {
           : null)),
     i.note
       ? h('p', { class: 'history-note' }, h('span', { class: 'history-label', text: `${d.remarksShort}: ` }), h('span', { class: 'italic', text: quoted(i.note) }))
-      : h('p', { class: 'history-note muted', 'data-testid': 'history-no-remarks', text: d.noRemarks }));
+      : h('p', { class: 'history-note muted', 'data-testid': 'no-remarks', text: d.noRemarks }));
 }
 
 async function removeHistory(place, i) {
   const d = t();
-  const ok = await confirmDialog({ text: d.removeHistoryConfirm(number4(i.number), formatDate(i.date), displayGrade(i.grade)), note: d.gitNote, confirmLabel: d.deleteButton, destructive: true });
+  const ok = await confirmDialog({
+    title: d.removeHistoryConfirm(number4(i.number), formatDate(i.date), displayGrade(i.grade)),
+    text: i.note ? `${d.remarksShort}: ${quoted(i.note)}` : d.noRemarks,
+    note: d.gitNote,
+    confirmLabel: d.deleteButton,
+    destructive: true,
+  });
   if (!ok) return;
   await mutate(() => call(`/api/places/${encodeURIComponent(place.id)}/inspections/${i.number}`, { method: 'DELETE' }), `#/place/${place.id}`);
 }

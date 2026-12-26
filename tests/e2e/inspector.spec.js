@@ -206,6 +206,7 @@ test.describe.serial('inspector', () => {
     await page.getByTestId('remove-history').click();
     const dlg = page.locator('dialog.dialog');
     await expect(dlg).toContainText(/Are you sure you want to delete verdict No\. 0005 from .+ with grade .+\? This can’t be undone\./);
+    await expect(dlg).toContainText('Remarks: “Shatters like a dropped chandelier.”');
     await expect(dlg.locator('.btn-destructive')).toHaveCSS('background-color', 'rgb(179, 38, 30)');
     await screenshot(page, 'iphone-remove-history-en');
     await dlg.locator('.btn-destructive').click();
