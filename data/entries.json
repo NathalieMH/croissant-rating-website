@@ -31,6 +31,14 @@
           "timeZone": "America/New_York",
           "note": "Zu fest und zu schwer",
           "updatedAt": "2026-12-26T17:32:41.818Z"
+        },
+        {
+          "number": 2,
+          "date": "2026-12-19",
+          "grade": "2",
+          "inspectorId": "alexander",
+          "createdAt": "2026-12-26T17:34:52.946Z",
+          "timeZone": "America/New_York"
         }
       ],
       "photo": "photos/bakeri-new-york-gjeq.jpg",
