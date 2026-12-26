@@ -10,5 +10,30 @@
       "title": "Unofficial Inspector"
     }
   },
-  "places": []
+  "places": [
+    {
+      "id": "bakeri-new-york-gjeq",
+      "name": "Bakeri",
+      "nameSource": "osm",
+      "address": "Freeman Street",
+      "city": "New York",
+      "lat": 40.734305,
+      "lng": -73.95753,
+      "country": "US",
+      "continent": "north-america",
+      "inspections": [
+        {
+          "number": 1,
+          "date": "2026-12-26",
+          "grade": "3+",
+          "inspectorId": "alexander",
+          "createdAt": "2026-12-26T17:31:49.222Z",
+          "timeZone": "America/New_York",
+          "note": "Zu fest und zu schwer"
+        }
+      ],
+      "photo": "photos/bakeri-new-york-gjeq.jpg",
+      "photoVersion": "2026-12-26T17:31:49.222Z"
+    }
+  ]
 }
