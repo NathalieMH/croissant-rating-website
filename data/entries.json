@@ -43,6 +43,29 @@
       ],
       "photo": "photos/bakeri-new-york-gjeq.jpg",
       "photoVersion": "2026-12-26T17:31:49.222Z"
+    },
+    {
+      "id": "sweetleaf-coffee-new-york-w8hh",
+      "name": "Sweetleaf Coffee",
+      "nameSource": "osm",
+      "address": "Freeman Street 159",
+      "city": "New York",
+      "lat": 40.734535,
+      "lng": -73.95538,
+      "country": "US",
+      "continent": "north-america",
+      "inspections": [
+        {
+          "number": 3,
+          "date": "2026-12-29",
+          "grade": "2-",
+          "inspectorId": "alexander",
+          "createdAt": "2026-12-29T15:26:00.297Z",
+          "timeZone": "America/New_York"
+        }
+      ],
+      "photo": "photos/sweetleaf-coffee-new-york-w8hh.jpg",
+      "photoVersion": "2026-12-29T15:26:00.297Z"
     }
   ]
 }
