@@ -29,7 +29,8 @@
           "inspectorId": "alexander",
           "createdAt": "2026-12-30T16:44:14.314Z",
           "timeZone": "America/New_York",
-          "note": "Das ist deutlich besser als Letzten. Schöne Färbung und angenehme im Biss, etwas zu buttrig!"
+          "note": "Das ist deutlich besser als Letzten. Schöne Färbung und angenehme im Biss, etwas zu buttrig!",
+          "updatedAt": "2026-12-30T16:45:30.842Z"
         },
         {
           "number": 1,
@@ -51,7 +52,7 @@
         }
       ],
       "photo": "photos/bakeri-new-york-gjeq.jpg",
-      "photoVersion": "2026-12-26T17:31:49.222Z"
+      "photoVersion": "2026-12-30T16:45:30.842Z"
     },
     {
       "id": "sweetleaf-coffee-new-york-w8hh",
