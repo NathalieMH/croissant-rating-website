@@ -23,6 +23,15 @@
       "continent": "north-america",
       "inspections": [
         {
+          "number": 4,
+          "date": "2026-12-30",
+          "grade": "2+",
+          "inspectorId": "alexander",
+          "createdAt": "2026-12-30T16:44:14.314Z",
+          "timeZone": "America/New_York",
+          "note": "Das ist deutlich besser als Letzten. Schöne Färbung und angenehme im Biss, etwas zu buttrig!"
+        },
+        {
           "number": 1,
           "date": "2026-12-26",
           "grade": "3+",
